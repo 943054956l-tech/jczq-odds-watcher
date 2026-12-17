@@ -2,7 +2,7 @@
   "watch_date": "2026-12-17",
   "title": "周四唯一首推竞足2串1：003中日德兰主胜 × 001贝红星[主胜+平]",
   "cutoff_cst": "2026-12-17 22:00",
-  "pre_cutoff_window_cst": ["2026-12-17 21:05", "2026-12-17 21:55"],
+  "golden_buy_window_cst": ["2026-12-17 19:55", "2026-12-17 21:15"],
   "stake_rmb": 100,
   "total_units": 50,
   "alert_thresholds": {
@@ -23,7 +23,17 @@
       "away_en_keywords": ["hajduk", "split"],
       "pick_label": "0球 主胜",
       "pick_indices": [0],
-      "fallback_jczq_spf": [1.41, 4.20, 5.20]
+      "fallback_jczq_spf": [1.41, 4.20, 5.20],
+      "grab_rule": {
+        "ext_home_max": 1.50,
+        "ah_line_max": -1.25,
+        "ah_same_line_odds_max": [-1.0, 1.80],
+        "jczq_home_min_still_uncut": 1.38
+      },
+      "abort_rule": {
+        "ext_home_min": 1.65,
+        "ah_line_weaker_than": -1.0
+      }
     },
     {
       "jczq_num": "周四001",
@@ -37,7 +47,18 @@
       "away_en_keywords": ["trabzonspor"],
       "pick_label": "0球 [主胜 + 平]",
       "pick_indices": [0, 1],
-      "fallback_jczq_spf": [2.11, 3.30, 2.76]
+      "fallback_jczq_spf": [2.11, 3.30, 2.76],
+      "grab_rule": {
+        "ext_home_max": 2.08,
+        "ah_line_max": -0.50,
+        "ah_same_line_odds_max": [-0.25, 1.82],
+        "jczq_home_min_still_uncut": 2.04
+      },
+      "abort_rule": {
+        "ext_home_min": 2.40,
+        "ext_away_max": 2.80,
+        "ah_line_weaker_than": -0.25
+      }
     }
   ],
   "backup_matches": [

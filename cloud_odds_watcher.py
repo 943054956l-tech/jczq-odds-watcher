@@ -478,8 +478,9 @@ def main() -> int:
     now_dt = datetime.now(CST)
     now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S CST")
     cutoff_dt = parse_cst(cfg["cutoff_cst"])
-    win_start_dt = parse_cst(cfg["pre_cutoff_window_cst"][0])
-    win_end_dt = parse_cst(cfg["pre_cutoff_window_cst"][1])
+    gwin = cfg.get("golden_buy_window_cst") or cfg.get("pre_cutoff_window_cst")
+    win_start_dt = parse_cst(gwin[0])
+    win_end_dt = parse_cst(gwin[1])
 
     if args.mode == "auto" and now_dt > cutoff_dt + timedelta(minutes=5):
         print(f"[{now_str}] Past JCZQ cutoff ({cfg['cutoff_cst']}). Exiting silently.")
@@ -568,33 +569,76 @@ def main() -> int:
         2,
     )
 
-    # Evaluate triggers on primary legs
+    # Evaluate explicit action events: GRAB HIGH ODDS (🟢) / ABORT WARNING (🔴) / GOLDEN WINDOW (🟡)
     th = cfg["alert_thresholds"]
     alert_reasons: List[str] = []
-    adverse_warning = False
+    grab_reasons: List[str] = []
+    abort_reasons: List[str] = []
+
     for m_cfg in cfg["primary_legs"]:
         code = m_cfg["jczq_num"]
         cur = snapshots[code]
         b0 = baseline_matches.get(code) or cur
         prev_a = last_alerted.get(code) or b0
+        ext_now = cur.get("ext_now_1x2") or []
+        ah = cur.get("ah")
+        spf = cur["jczq_spf"]
 
+        # 1. Explicit Abort / Red-Line Check (🔴)
+        ab_rule = m_cfg.get("abort_rule") or {}
+        if len(ext_now) == 3:
+            if ab_rule.get("ext_home_min") and ext_now[0] >= float(ab_rule["ext_home_min"]):
+                abort_reasons.append(
+                    f"{code} ({m_cfg['home_cn']}) 外盘主胜反向暴涨至 {ext_now[0]:.2f} (触及刹车红线 >={ab_rule['ext_home_min']})"
+                )
+            if ab_rule.get("ext_away_max") and ext_now[2] <= float(ab_rule["ext_away_max"]):
+                abort_reasons.append(
+                    f"{code} ({m_cfg['away_cn']}) 外盘客胜下砸至 {ext_now[2]:.2f} (触及刹车红线 <={ab_rule['ext_away_max']})"
+                )
+        if ah and ab_rule.get("ah_line_weaker_than") is not None and ah[0] > float(ab_rule["ah_line_weaker_than"]):
+            abort_reasons.append(
+                f"{code} ({m_cfg['home_cn']}) Pinnacle 亚盘退盘至 {ah} (弱于底线 {ab_rule['ah_line_weaker_than']})"
+            )
+
+        # 2. Explicit Grab-High-Odds Check (🟢: External steamed past target while Sporttery hasn't cut yet!)
+        gr_rule = m_cfg.get("grab_rule") or {}
+        jc_uncut = True
+        if gr_rule.get("jczq_home_min_still_uncut") and spf[0] < float(gr_rule["jczq_home_min_still_uncut"]):
+            jc_uncut = False
+
+        if jc_uncut:
+            if len(ext_now) == 3 and gr_rule.get("ext_home_max") and ext_now[0] <= float(gr_rule["ext_home_max"]):
+                grab_reasons.append(
+                    f"🟢 {code} ({m_cfg['home_cn']}) 外盘主胜已率先砸破触发线至 {ext_now[0]:.2f} (<={gr_rule['ext_home_max']})，"
+                    f"而体彩仍停在 {spf[0]:.2f} 尚未跟进砍水！"
+                )
+            if ah and gr_rule.get("ah_line_max") is not None and ah[0] <= float(gr_rule["ah_line_max"]):
+                grab_reasons.append(
+                    f"🟢 {code} ({m_cfg['home_cn']}) Pinnacle 亚盘已升盘至 {ah}，体彩仍停在 {spf[0]:.2f} 未砍水！"
+                )
+            same_ah = gr_rule.get("ah_same_line_odds_max")
+            if ah and same_ah and ah[0] <= float(same_ah[0]) and ah[1] <= float(same_ah[1]):
+                grab_reasons.append(
+                    f"🟢 {code} ({m_cfg['home_cn']}) Pinnacle 亚盘 {ah[0]} 水位已压低至超低水 {ah[1]:.2f} (<={same_ah[1]})，即将升盘/体彩即将砍水！"
+                )
+
+        # 3. General Probability / Handicap / SP Drift Check
         d_base = round(cur["pick_prob_pct"] - b0["pick_prob_pct"], 2)
         d_last = round(cur["pick_prob_pct"] - prev_a["pick_prob_pct"], 2)
 
         if abs(d_base) >= th["ext_prob_delta_from_baseline_pp"] and abs(d_last) >= th["ext_prob_delta_from_last_alert_pp"]:
-            direction = "正向利好升温" if d_base > 0 else "反向退水预警"
             if d_base < 0:
-                adverse_warning = True
-            alert_reasons.append(
-                f"{code} ({m_cfg['home_cn']}) 外盘推荐真胜率较基线变动 {d_base:+.2f}pp "
-                f"(现 {cur['ext_now_1x2']} -> {cur['pick_prob_pct']:.2f}%，{direction})"
-            )
+                abort_reasons.append(
+                    f"{code} ({m_cfg['home_cn']}) 外盘推荐真胜率较基线回落 {d_base:+.2f}pp (现 {cur['ext_now_1x2']} -> {cur['pick_prob_pct']:.2f}%)"
+                )
+            else:
+                alert_reasons.append(
+                    f"{code} ({m_cfg['home_cn']}) 外盘推荐真胜率较基线升温 {d_base:+.2f}pp (现 {cur['ext_now_1x2']} -> {cur['pick_prob_pct']:.2f}%)"
+                )
 
         if cur.get("ah") and b0.get("ah") and cur["ah"][0] != b0["ah"][0] and cur["ah"][0] != (prev_a.get("ah") or [None])[0]:
-            if cur["ah"][0] > b0["ah"][0]:  # e.g., -1.0 -> -0.75 means home weakened
-                adverse_warning = True
             alert_reasons.append(
-                f"{code} ({m_cfg['home_cn']}) Pinnacle 亚盘盘口线变盘：基线 {b0['ah']} -> 最新 {cur['ah']}"
+                f"{code} ({m_cfg['home_cn']}) Pinnacle 亚盘盘口线变动：基线 {b0['ah']} -> 最新 {cur['ah']}"
             )
 
         for idx in m_cfg["pick_indices"]:
@@ -605,16 +649,36 @@ def main() -> int:
                     f"{code} 竞彩【{OUTCOME_NAMES[idx]}】SP 调整：{b0['jczq_spf'][idx]:.2f} -> {cur['jczq_spf'][idx]:.2f} ({sp_diff:+.2f})"
                 )
 
-    in_pre_cutoff = (win_start_dt <= now_dt <= win_end_dt) and not state.get("cutoff_summary_sent", False)
+    adverse_warning = bool(abort_reasons)
+    grab_ready = bool(grab_reasons) and (not adverse_warning) and (not state.get("grab_signal_sent", False))
+    in_golden_window = (
+        (win_start_dt <= now_dt <= win_end_dt)
+        and (not state.get("cutoff_summary_sent", False))
+        and (not state.get("grab_signal_sent", False))
+    )
+    new_abort_to_send = adverse_warning and (abort_reasons != state.get("last_abort_reasons"))
+
+    combined_reasons = abort_reasons + grab_reasons + alert_reasons
 
     if adverse_warning:
         verdict_note = (
-            f"检测到首推场次出现外盘退水/退盘信号！当前联合真胜率 {joint_prob:.1f}%，"
-            f"建议下单前核对是否突发主力伤停（备选周四008阿贾克斯实时外盘已附表供参考）。"
+            f"🔴【暂停别买！】检测到首推场次触及外盘反向退水/退盘红线（当前联合真胜率 {joint_prob:.1f}%），"
+            f"请勿盲目出票，建议今晚放弃空仓或换腿备选008阿贾克斯！"
+        )
+    elif grab_reasons:
+        verdict_note = (
+            f"🟢【现在直接出手买！抢高水窗口】外盘已率先下砸破线而体彩尚未跟进砍水（联合真胜率 {joint_prob:.1f}%），"
+            f"现在正是吃赔率时间差的最佳买点，直接按下方配注出票！"
+        )
+    elif in_golden_window:
+        verdict_note = (
+            f"🟡【现在可以买了！晚间黄金窗口】欧洲白天排雷完毕，两腿外盘支撑稳固（联合真胜率 {joint_prob:.1f}%），"
+            f"无需死等21:50最后一刻，现在即可按下方配注从容出票！"
         )
     else:
         verdict_note = (
-            f"首推两腿外盘支撑稳固（联合真胜率 {joint_prob:.1f}%），维持原定唯一方案【003主胜 × 001胜+平】不变！"
+            f"首推两腿外盘支撑稳固（联合真胜率 {joint_prob:.1f}%），目前尚未触发提前抢水线，"
+            f"继续替你紧盯；一旦触发抢高水或到今晚 20:00 黄金买点会第一时间发信通知你出手！"
         )
 
     should_send = False
@@ -623,19 +687,30 @@ def main() -> int:
 
     if args.mode == "test":
         should_send = True
-        subject = f"✅ [云端盯盘已就绪] {cfg['watch_date']} 首推2串1实时盘口基线（可放心关机）"
-        banner = "云端自动盯盘启动成功 · 实时外盘与竞彩基线"
-    elif in_pre_cutoff:
+        subject = f"✅ [云端盯盘已就绪] {cfg['watch_date']} 抢高水事件盯盘中（可放心关机）"
+        banner = "云端抢高水事件盯盘已接管 · 触发买点立即通知"
+    elif new_abort_to_send:
         should_send = True
-        subject = f"🎯 [22:00停售前拍板] {cfg['title']} 临场定稿与配注"
-        banner = "22:00 竞彩停售前最终盘口核验与精确配注"
+        subject = f"🔴 [暂停别买·退盘警报] {cfg['watch_date']} 首推2串1外盘反向异动！"
+        banner = "🔴 外盘反向退水/退盘刹车警报 · 请暂停出票"
+        state["last_abort_reasons"] = abort_reasons
+        state["last_alerted_matches"] = snapshots
+    elif grab_ready:
+        should_send = True
+        subject = f"🟢 [现在出手买·抢高水!] {cfg['watch_date']} 外盘率先下砸体彩未砍，立即锁票"
+        banner = "🟢 抢高水买点触发 · 外盘已破线而体彩尚未砍水"
+        state["grab_signal_sent"] = True
+        state["last_alerted_matches"] = snapshots
+    elif in_golden_window:
+        should_send = True
+        subject = f"🟡 [现在可以买了·黄金窗口] {cfg['title']} 排雷完毕按此配注出票"
+        banner = "🟡 晚间 20:00 黄金出手窗口 · 盘口稳固可从容打票"
         state["cutoff_summary_sent"] = True
         state["last_alerted_matches"] = snapshots
     elif alert_reasons:
         should_send = True
-        tag = "🚨 [外盘退水预警]" if adverse_warning else "📈 [盘口异动播报]"
-        subject = f"{tag} {cfg['watch_date']} 首推2串1盘口变化提醒"
-        banner = f"{tag} 首推场次实时赔率异动报告"
+        subject = f"📈 [盘口异动播报] {cfg['watch_date']} 首推2串1赔率显著变化提醒"
+        banner = "📈 首推场次实时赔率异动报告"
         state["last_alerted_matches"] = snapshots
 
     text_body, html_body = build_email_content(
@@ -646,7 +721,7 @@ def main() -> int:
         snapshots=snapshots,
         baseline_matches=baseline_matches,
         dutching=dutching,
-        alert_reasons=alert_reasons,
+        alert_reasons=combined_reasons,
         verdict_note=verdict_note,
     )
 
