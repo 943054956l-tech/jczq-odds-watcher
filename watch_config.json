@@ -23,7 +23,7 @@
       "away_en_keywords": ["hajduk", "split"],
       "pick_label": "0球 主胜",
       "pick_indices": [0],
-      "fallback_jczq_spf": [1.45, 4.15, 4.80]
+      "fallback_jczq_spf": [1.41, 4.20, 5.20]
     },
     {
       "jczq_num": "周四001",
