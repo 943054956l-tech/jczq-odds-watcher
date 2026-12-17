@@ -1,0 +1,42 @@
+{
+  "watch_date": "2026-12-17",
+  "cutoff_summary_sent": false,
+  "last_alert_signature": "",
+  "baseline": {
+    "ts_cst": "2026-12-17 12:07:08 CST",
+    "matches": {
+      "周四003": {
+        "jczq_spf": [1.45, 4.15, 4.80],
+        "ext_source": "Pinnacle",
+        "ext_open_1x2": [1.63, 4.10, 4.97],
+        "ext_now_1x2": [1.55, 4.38, 5.75],
+        "ext_probs_pct": [63.04, 21.11, 15.85],
+        "pick_prob_pct": 63.04,
+        "ah": [-1.0, 1.90, 1.97],
+        "ou": [2.75, 1.93, 1.92]
+      },
+      "周四001": {
+        "jczq_spf": [2.11, 3.30, 2.76],
+        "ext_source": "Pinnacle",
+        "ext_open_1x2": [2.26, 3.66, 2.97],
+        "ext_now_1x2": [2.20, 3.71, 3.15],
+        "ext_probs_pct": [44.06, 25.60, 30.34],
+        "pick_prob_pct": 69.66,
+        "ah": [-0.25, 1.93, 1.94],
+        "ou": [3.0, 2.00, 1.85]
+      },
+      "周四008": {
+        "jczq_spf": [1.30, 4.45, 6.85],
+        "ext_source": "Pinnacle",
+        "ext_open_1x2": [1.54, 4.23, 5.78],
+        "ext_now_1x2": [1.44, 4.85, 6.83],
+        "ext_probs_pct": [68.02, 18.85, 13.13],
+        "pick_prob_pct": 68.02,
+        "ah": [-1.25, 1.93, 1.93],
+        "ou": [3.0, 1.85, 2.00]
+      }
+    }
+  },
+  "last_alerted_matches": {},
+  "last_check": null
+}

@@ -1,0 +1,59 @@
+{
+  "watch_date": "2026-12-17",
+  "title": "周四唯一首推竞足2串1：003中日德兰主胜 × 001贝红星[主胜+平]",
+  "cutoff_cst": "2026-12-17 22:00",
+  "pre_cutoff_window_cst": ["2026-12-17 21:05", "2026-12-17 21:55"],
+  "stake_rmb": 100,
+  "total_units": 50,
+  "alert_thresholds": {
+    "ext_prob_delta_from_baseline_pp": 1.5,
+    "ext_prob_delta_from_last_alert_pp": 1.0,
+    "jczq_sp_change_abs": 0.05
+  },
+  "primary_legs": [
+    {
+      "jczq_num": "周四003",
+      "league": "欧协联",
+      "espn_slug": "uefa.europa.conf",
+      "steamwatch_path": "/league/conference-league",
+      "kickoff_cst": "2026-12-18 04:00",
+      "home_cn": "中日德兰",
+      "away_cn": "哈伊杜克",
+      "home_en_keywords": ["midtjylland"],
+      "away_en_keywords": ["hajduk", "split"],
+      "pick_label": "0球 主胜",
+      "pick_indices": [0],
+      "fallback_jczq_spf": [1.45, 4.15, 4.80]
+    },
+    {
+      "jczq_num": "周四001",
+      "league": "欧协联",
+      "espn_slug": "uefa.europa.conf",
+      "steamwatch_path": "/league/conference-league",
+      "kickoff_cst": "2026-12-18 04:00",
+      "home_cn": "贝尔格莱德红星",
+      "away_cn": "特拉布宗体育",
+      "home_en_keywords": ["crvena zvezda", "red star"],
+      "away_en_keywords": ["trabzonspor"],
+      "pick_label": "0球 [主胜 + 平]",
+      "pick_indices": [0, 1],
+      "fallback_jczq_spf": [2.11, 3.30, 2.76]
+    }
+  ],
+  "backup_matches": [
+    {
+      "jczq_num": "周四008",
+      "league": "欧协联",
+      "espn_slug": "uefa.europa.conf",
+      "steamwatch_path": "/league/conference-league",
+      "kickoff_cst": "2026-12-18 04:00",
+      "home_cn": "阿贾克斯",
+      "away_cn": "赫塔费",
+      "home_en_keywords": ["ajax"],
+      "away_en_keywords": ["getafe"],
+      "pick_label": "备选观察：0球 主胜",
+      "pick_indices": [0],
+      "fallback_jczq_spf": [1.30, 4.45, 6.85]
+    }
+  ]
+}

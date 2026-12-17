@@ -1,0 +1,55 @@
+name: JCZQ Cloud Odds Watcher
+
+on:
+  schedule:
+    # Runs every 20 minutes in GitHub Cloud (24/7 even when local PC is turned off)
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "运行模式：test=立即发送测试与当前盘口邮件；auto=仅异动或停售前发送"
+        required: true
+        default: "test"
+        type: choice
+        options:
+          - test
+          - auto
+
+permissions:
+  contents: write
+
+jobs:
+  watch-odds:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install lightweight HTTP client
+        run: pip install --quiet -r requirements.txt
+
+      - name: Run external odds & JCZQ SP monitor
+        env:
+          QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
+          QQ_SMTP_AUTH_CODE: ${{ secrets.QQ_SMTP_AUTH_CODE }}
+          NOTIFY_TO_EMAIL: ${{ secrets.NOTIFY_TO_EMAIL }}
+        run: |
+          MODE="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}"
+          python cloud_odds_watcher.py --mode "$MODE"
+
+      - name: Save alert state (prevent duplicate alert emails)
+        run: |
+          if ! git diff --quiet state/watch_state.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add state/watch_state.json
+            git commit -m "chore(state): record sent odds alert [skip ci]"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
