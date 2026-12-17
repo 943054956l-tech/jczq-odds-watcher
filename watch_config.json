@@ -47,12 +47,12 @@
       "away_en_keywords": ["trabzonspor"],
       "pick_label": "0球 [主胜 + 平]",
       "pick_indices": [0, 1],
-      "fallback_jczq_spf": [2.11, 3.30, 2.76],
+      "fallback_jczq_spf": [2.08, 3.20, 2.89],
       "grab_rule": {
         "ext_home_max": 2.08,
         "ah_line_max": -0.50,
         "ah_same_line_odds_max": [-0.25, 1.82],
-        "jczq_home_min_still_uncut": 2.04
+        "jczq_home_min_still_uncut": 2.00
       },
       "abort_rule": {
         "ext_home_min": 2.40,
