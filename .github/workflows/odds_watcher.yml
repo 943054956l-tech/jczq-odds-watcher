@@ -2,8 +2,8 @@ name: JCZQ Cloud Odds Watcher
 
 on:
   schedule:
-    # Runs every 20 minutes in GitHub Cloud (24/7 even when local PC is turned off)
-    - cron: "*/20 * * * *"
+    # Runs every 10 minutes during active JCZQ selling hours (10:00 ~ 23:50 CST = 02:00 ~ 15:50 UTC)
+    - cron: "*/10 2-15 * * *"
   workflow_dispatch:
     inputs:
       mode:
