@@ -391,9 +391,10 @@ def select_dynamic_best_2x1(
         d_open_h, d_open_a = cur["drift_from_open_pp"]
         d_morn_h, d_morn_a = cur["drift_from_morning_pp"]
         nm = f"{code} {m_cfg['home_cn']}"
+        allowed_side = (m_cfg.get("allowed_side") or "both").lower()
 
         # Home-side options (block if heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
-        if spf and d_open_h > -3.0 and d_morn_h > -2.2:
+        if allowed_side in ("both", "home") and spf and d_open_h > -3.0 and d_morn_h > -2.2:
             if p0[0] >= 0.46 and spf[0] >= 1.26:
                 cand_legs.append((code, f"{nm} 主胜@{spf[0]:.2f}", False, [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0])]))
             if (p0[0] + p0[1]) >= 0.67:
@@ -405,11 +406,11 @@ def select_dynamic_best_2x1(
                         [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
                     )
                 )
-        if rq == 1 and rqspf and d_open_h > -3.0 and d_morn_h > -2.2 and prq[0] >= 0.48:
+        if allowed_side in ("both", "home") and rq == 1 and rqspf and d_open_h > -3.0 and d_morn_h > -2.2 and prq[0] >= 0.50:
             cand_legs.append((code, f"{nm} (+1)让胜@{rqspf[0]:.2f}", True, [(f"{code}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0])]))
 
         # Away-side options (block if away heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
-        if spf and d_open_a > -3.0 and d_morn_a > -2.2:
+        if allowed_side in ("both", "away") and spf and d_open_a > -3.0 and d_morn_a > -2.2:
             if p0[2] >= 0.46 and spf[2] >= 1.35:
                 cand_legs.append((code, f"{code} {m_cfg['away_cn']} 客胜@{spf[2]:.2f}", False, [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2])]))
             if (p0[2] + p0[1]) >= 0.66:
@@ -421,7 +422,7 @@ def select_dynamic_best_2x1(
                         [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
                     )
                 )
-        if rq == -1 and rqspf and d_open_a > -3.0 and d_morn_a > -2.2 and prq[2] >= 0.49:
+        if allowed_side in ("both", "away") and rq == -1 and rqspf and d_open_a > -3.0 and d_morn_a > -2.2 and prq[2] >= 0.50:
             cand_legs.append((code, f"{code} {m_cfg['away_cn']} (-1)让负@{rqspf[2]:.2f}", True, [(f"{code}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2])]))
 
     ranked = []

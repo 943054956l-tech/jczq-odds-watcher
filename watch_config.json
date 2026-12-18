@@ -27,6 +27,7 @@
       "rq": -1,
       "default_total_goals": 2.85,
       "eligible_for_parlay": true,
+      "allowed_side": "home",
       "watch_role": "早场观察(16:40开赛)",
       "fallback_jczq_spf": [1.58, 3.65, 4.30],
       "fallback_jczq_rqspf": [2.84, 3.40, 2.03]
@@ -64,6 +65,7 @@
       "rq": -1,
       "default_total_goals": 2.98,
       "eligible_for_parlay": true,
+      "allowed_side": "home",
       "watch_role": "全盘动态候选",
       "fallback_jczq_spf": [1.62, 3.72, 3.95],
       "fallback_jczq_rqspf": [2.90, 3.55, 1.95]
@@ -82,7 +84,8 @@
       "rq": 1,
       "default_total_goals": 3.35,
       "eligible_for_parlay": true,
-      "watch_role": "头号备选候选(拉齐奥15轮不败)",
+      "allowed_side": "away",
+      "watch_role": "头号备选候选(拉齐奥15轮不败·禁反顶榜首)",
       "fallback_jczq_spf": [2.71, 3.85, 1.96],
       "fallback_jczq_rqspf": [1.61, 4.10, 3.65]
     },
@@ -99,8 +102,9 @@
       "away_en_keywords": ["heracles"],
       "rq": 1,
       "default_total_goals": 3.45,
-      "eligible_for_parlay": true,
-      "watch_role": "全盘动态候选",
+      "eligible_for_parlay": false,
+      "exclude_reason": "V7.4五维引擎报警：客伪强盘口虚高(-18pp)且外盘退水",
+      "watch_role": "伪强虚高隔离",
       "fallback_jczq_spf": [4.18, 4.20, 1.51],
       "fallback_jczq_rqspf": [2.17, 3.70, 2.45]
     },
@@ -137,7 +141,8 @@
       "rq": -1,
       "default_total_goals": 2.30,
       "eligible_for_parlay": true,
-      "watch_role": "⭐早盘初选第1腿(谢菲联让负@1.79)",
+      "allowed_side": "away",
+      "watch_role": "⭐早盘初选第1腿(谢菲联让负)",
       "fallback_jczq_spf": [1.77, 3.20, 3.82],
       "fallback_jczq_rqspf": [3.45, 3.45, 1.79]
     },
@@ -155,6 +160,7 @@
       "rq": -1,
       "default_total_goals": 2.85,
       "eligible_for_parlay": true,
+      "allowed_side": "home",
       "watch_role": "⭐早盘初选第2腿(温哥华[胜+平])",
       "fallback_jczq_spf": [1.43, 3.75, 5.75],
       "fallback_jczq_rqspf": [2.38, 3.36, 2.37]
