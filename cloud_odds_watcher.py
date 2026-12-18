@@ -28,6 +28,8 @@ import re
 import smtplib
 import ssl
 from typing import Any, Dict, List, Optional, Sequence, Tuple
+import urllib.parse
+import xml.etree.ElementTree as ET
 
 import requests
 
@@ -588,6 +590,174 @@ def detect_time_lag_sniper(
     return None
 
 
+SEO_SPAM_BLACKLIST = (
+    "mightytips",
+    "forebet",
+    "footballpredictions",
+    "betora",
+    "sportsgambler",
+    "freesupertips",
+    "betimate",
+    "vitibet",
+    "windrawwin",
+)
+
+
+def fetch_live_match_intel(
+    sess: requests.Session,
+    m_cfg: Dict[str, Any],
+    date_tokens: Sequence[str],
+) -> str:
+    """Fetch last-24h authoritative team news headlines (excluding SEO prediction sites) + ESPN lineup status."""
+    bullets: List[str] = []
+    slug = m_cfg.get("espn_slug") or ""
+    h_kw = (m_cfg.get("home_en_keywords") or [""])[0]
+    a_kw = (m_cfg.get("away_en_keywords") or [""])[0]
+
+    # 1. Check ESPN official 11v11 starting lineup status if close to kickoff
+    if slug and h_kw:
+        for dt in date_tokens:
+            try:
+                r = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={dt}&limit=50", timeout=5)
+                if r.status_code != 200:
+                    continue
+                for ev in (r.json().get("events") or []):
+                    nm = (ev.get("name") or "").lower()
+                    if h_kw.lower() in nm or a_kw.lower() in nm:
+                        eid = ev.get("id")
+                        if eid:
+                            sr = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={eid}", timeout=5)
+                            if sr.status_code == 200:
+                                ros = sr.json().get("rosters") or []
+                                st_info = []
+                                for t in ros:
+                                    starters = [p.get("athlete", {}).get("displayName", "") for p in (t.get("roster") or []) if p.get("starter")]
+                                    if starters:
+                                        st_info.append(f"{t.get('team',{}).get('displayName','')}: {', '.join(starters[:11])}")
+                                if st_info:
+                                    bullets.append("ESPN官宣首发已出: " + " | ".join(st_info))
+                                else:
+                                    bullets.append("ESPN首发状态: 尚未到赛前1小时官宣窗口")
+                        break
+            except Exception:
+                continue
+            if bullets:
+                break
+
+    # 2. Fetch last-24h breaking news headlines via Google News RSS (US English sports press)
+    if h_kw and a_kw:
+        q = urllib.parse.quote(f'"{h_kw}" "{a_kw}" team news OR injury OR lineup when:1d')
+        rss_url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+        try:
+            rr = sess.get(rss_url, timeout=6)
+            if rr.status_code == 200 and rr.text.strip():
+                root = ET.fromstring(rr.content)
+                cnt = 0
+                for item in root.findall("./channel/item"):
+                    title = (item.findtext("title") or "").strip()
+                    source = (item.findtext("source") or "").strip()
+                    pub = (item.findtext("pubDate") or "").strip()
+                    combined_low = f"{title} {source}".lower()
+                    if any(bad in combined_low for bad in SEO_SPAM_BLACKLIST):
+                        continue
+                    if title:
+                        bullets.append(f"媒体快讯[{source or 'News'}]: {title} ({pub[:16]})")
+                        cnt += 1
+                    if cnt >= 4:
+                        break
+        except Exception:
+            pass
+
+    return "；".join(bullets) if bullets else "近24h未见新增突发伤停快讯（维持早盘已知阵容状态）"
+
+
+def run_cloud_ai_chief_verdict(
+    sess: requests.Session,
+    trigger_type: str,
+    best: Optional[Dict[str, Any]],
+    sniper_info: Optional[Dict[str, Any]],
+    all_cfgs: Sequence[Dict[str, Any]],
+    snapshots: Dict[str, Dict[str, Any]],
+    baseline_matches: Dict[str, Dict[str, Any]],
+    date_tokens: Sequence[str],
+) -> Optional[str]:
+    """
+    Before sending any buy/evening alert email, invoke GitHub Models LLM (openai/gpt-4.1 / gpt-4o)
+    with live news RSS + ESPN status + intraday Pinnacle/Sporttery odds trajectory to make an autonomous AI buying decision.
+    """
+    gh_token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("MODELS_TOKEN") or "").strip()
+    if not gh_token or not best:
+        return None
+
+    cfg_map = {m["jczq_num"]: m for m in all_cfgs}
+    intel_blocks = []
+    for code in best["codes"]:
+        m_cfg = cfg_map[code]
+        cur = snapshots[code]
+        b0 = baseline_matches.get(code) or cur
+        live_news = fetch_live_match_intel(sess, m_cfg, date_tokens)
+        intel_blocks.append(
+            f"- 【{code} {m_cfg['league']} {m_cfg['home_cn']} vs {m_cfg['away_cn']}】\n"
+            f"  * 早盘已核实基本面(盘口已定价，禁重复扣分): {m_cfg.get('fundamental_note', '已过早盘硬实力筛查')}\n"
+            f"  * 外盘({cur['ext_source']})走势: 初盘{cur.get('ext_open_1x2')} -> 早盘{b0.get('ext_now_1x2')} -> 现盘{cur.get('ext_now_1x2')} "
+            f"(日内主{cur['drift_from_morning_pp'][0]:+.2f}pp/客{cur['drift_from_morning_pp'][1]:+.2f}pp，最新去水真概率={cur['ext_probs_pct']}%)\n"
+            f"  * 体彩竞彩SP: 早0球{b0.get('jczq_spf')}->现{cur.get('jczq_spf')} | 早让球{b0.get('jczq_rqspf')}->现{cur.get('jczq_rqspf')}\n"
+            f"  * 刚刚实时检索的24h媒体快讯与首发动态: {live_news}"
+        )
+
+    sniper_ctx = (
+        "\n".join(sniper_info["analysis_lines"])
+        if sniper_info
+        else "当前无滞后未砍漏洞，属常规变盘或20:00晚盘终审节点。"
+    )
+
+    sys_prompt = (
+        "你是顶级的量化竞彩足球首席风控与交易裁决AI（遵循V7.4实战纪律）。"
+        "你的任务是在邮件发出前，替用户完成最后一道【实时新闻排雷 + 买点时机拍板】裁决。\n"
+        "严守三条铁律：\n"
+        "1. 严禁说“足球是圆的/谨慎参考”等模棱两可的免责套话！必须给出唯一明确动作指令（【✅ 建议现在直接按单锁票】或【⏳ 赔率已砍/未熟，建议继续等20:00终审】或【⚠️ 发现突发重大利空，建议暂缓/换备选】）。\n"
+        "2. 严禁对“早盘已核实基本面”里的旧伤停做二次扣分（尖端外盘早已100%定价）；只甄别“刚刚实时检索的24h媒体快讯”里有没有早盘未知的核心突发重伤/门将缺阵/暗箱大轮换。\n"
+        "3. 用简体中文大白话输出3行精炼结论（总字数控制在180字以内）：\n"
+        "   - 【AI拍板结论】：明确能不能现在直接买；\n"
+        "   - 【实时情报核验】：两场有无突发未定价暗雷；\n"
+        "   - 【买点性价比】：点明体彩当前赔率值不值得出手。"
+    )
+    user_prompt = (
+        f"本次触发类型：{trigger_type}\n"
+        f"当前动态第1推荐方案：{best['title']}（联合真胜率 {best['hit_pct']:.2f}%，100元返 {best['min_100']:.2f}~{best['max_100']:.2f}元）\n"
+        f"时间差狙击检测：{sniper_ctx}\n\n"
+        f"入选两场实时盘口与新闻情报：\n" + "\n".join(intel_blocks)
+    )
+
+    for model_id in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
+        try:
+            resp = sess.post(
+                "https://models.github.ai/inference/chat/completions",
+                headers={
+                    "Authorization": f"Bearer {gh_token}",
+                    "Accept": "application/vnd.github+json",
+                    "Content-Type": "application/json",
+                },
+                json={
+                    "model": model_id,
+                    "temperature": 0.2,
+                    "max_tokens": 360,
+                    "messages": [
+                        {"role": "system", "content": sys_prompt},
+                        {"role": "user", "content": user_prompt},
+                    ],
+                },
+                timeout=15,
+            )
+            if resp.status_code == 200:
+                content = (((resp.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
+                if content:
+                    return f"（模型内核：{model_id} · 发信前实时联网核验）\n{content}"
+        except Exception:
+            continue
+    return None
+
+
 def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
     qq_email = (os.environ.get("QQ_EMAIL") or "").strip()
     auth_code = (os.environ.get("QQ_SMTP_AUTH_CODE") or "").strip()
@@ -619,6 +789,7 @@ def build_email_report(
     alert_reasons: Sequence[str],
     verdict_note: str,
     sniper_info: Optional[Dict[str, Any]] = None,
+    ai_verdict_text: Optional[str] = None,
 ) -> Tuple[str, str]:
     best = opt_res.get("best")
     lines = [
@@ -627,6 +798,12 @@ def build_email_report(
         f"最终拍板结论：{verdict_note}",
         "",
     ]
+    if ai_verdict_text:
+        lines.append("🧠【AI 云端发信前实时新闻+盘口独立终审】（免人工二次确认）：")
+        for al in ai_verdict_text.splitlines():
+            if al.strip():
+                lines.append(f"  {al.strip()}")
+        lines.append("")
     if sniper_info:
         lines.append("⚡🟢【黄金时间差抢水买点 · 即时深度分析】：")
         for sl in sniper_info["analysis_lines"]:
@@ -701,6 +878,16 @@ def build_email_report(
         </div>
         """
 
+    ai_html = ""
+    if ai_verdict_text:
+        ai_lines_html = "<br>".join(html_lib.escape(line.strip()) for line in ai_verdict_text.splitlines() if line.strip())
+        ai_html = f"""
+        <div style="background:#faf5ff;border:2px solid #8b5cf6;border-radius:8px;padding:12px 16px;margin:12px 0;">
+          <div style="font-size:15px;font-weight:700;color:#5b21b6;">🧠 AI 大模型发信前实时情报+买点终审（可直接照此执行）</div>
+          <div style="margin-top:6px;font-size:13.5px;color:#3b0764;line-height:1.6;">{ai_lines_html}</div>
+        </div>
+        """
+
     sniper_html = ""
     if sniper_info:
         s_items = "".join(f"<li style='margin-bottom:5px;'>{html_lib.escape(sl)}</li>" for sl in sniper_info["analysis_lines"])
@@ -723,6 +910,7 @@ def build_email_report(
       <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0;">
         <b>📌 拍板裁决：</b>{html_lib.escape(verdict_note)}
       </div>
+      {ai_html}
       {sniper_html}
       {alert_html}
       {best_html}
@@ -951,6 +1139,19 @@ def main() -> int:
         banner = "📡 日内重点场次外盘变盘与当前动态最优方案重算"
         state["last_alerted_matches"] = snapshots
 
+    ai_verdict_text: Optional[str] = None
+    if should_send and best is not None:
+        ai_verdict_text = run_cloud_ai_chief_verdict(
+            sess=sess,
+            trigger_type=banner or subject or "盘口巡检拍板",
+            best=best,
+            sniper_info=sniper_info,
+            all_cfgs=all_matches,
+            snapshots=snapshots,
+            baseline_matches=baseline_matches,
+            date_tokens=date_tokens,
+        )
+
     text_body, html_body = build_email_report(
         banner_title=banner or "全盘8场静默巡检（盘口平稳·等待时间差抢水信号或20:00晚盘终审拍板）",
         cfg=cfg,
@@ -962,6 +1163,7 @@ def main() -> int:
         alert_reasons=alert_reasons,
         verdict_note=verdict_note,
         sniper_info=sniper_info,
+        ai_verdict_text=ai_verdict_text,
     )
 
     print(text_body)

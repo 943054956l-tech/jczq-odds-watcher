@@ -86,6 +86,7 @@
       "eligible_for_parlay": true,
       "allowed_side": "away",
       "watch_role": "头号备选候选(拉齐奥15轮不败·禁反顶榜首)",
+      "fundamental_note": "已知基本面：意甲榜首拉齐奥12胜3平0负不败(客6-1-0)，加图索确认扎卡尼恢复跟队；弗洛西诺内主力中卫Monterisi停赛。",
       "fallback_jczq_spf": [2.71, 3.85, 1.96],
       "fallback_jczq_rqspf": [1.61, 4.10, 3.65]
     },
@@ -143,6 +144,7 @@
       "eligible_for_parlay": true,
       "allowed_side": "away",
       "watch_role": "⭐早盘初选第1腿(谢菲联让负)",
+      "fundamental_note": "已知基本面：西布朗左后卫Townsend伤停3-4周及Collyer等5人缺阵(此前连胜多场靠对手早红牌)；谢菲联近5轮不败(刚3-0伯恩利)，怀尔德确认Rothwell复出且Chong/Bamford/Donovan两人合练复出，踢完休8天零留力。",
       "fallback_jczq_spf": [1.77, 3.20, 3.82],
       "fallback_jczq_rqspf": [3.45, 3.45, 1.79]
     },
@@ -162,6 +164,7 @@
       "eligible_for_parlay": true,
       "allowed_side": "home",
       "watch_role": "⭐早盘初选第2腿(温哥华[胜+平])",
+      "fundamental_note": "已知基本面：2026美职联总决赛(单场决冠军，竞彩算90分钟)，西部第1温哥华坐镇BC Place室内人工草真主场，穆勒/高尔德/怀特/库巴斯四大核心全员健康；新英格兰边锋Jack Harrison已伤愈合练(盘口已消化)。",
       "fallback_jczq_spf": [1.43, 3.75, 5.75],
       "fallback_jczq_rqspf": [2.38, 3.36, 2.37]
     }
