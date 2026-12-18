@@ -671,9 +671,8 @@ def fetch_live_match_intel(
     return "；".join(bullets) if bullets else "近24h未见新增突发伤停快讯（维持早盘已知阵容状态）"
 
 
-def run_cloud_ai_chief_verdict(
+def build_live_intel_digest(
     sess: requests.Session,
-    trigger_type: str,
     best: Optional[Dict[str, Any]],
     sniper_info: Optional[Dict[str, Any]],
     all_cfgs: Sequence[Dict[str, Any]],
@@ -682,84 +681,61 @@ def run_cloud_ai_chief_verdict(
     date_tokens: Sequence[str],
 ) -> Optional[str]:
     """
-    Before sending any buy/evening alert email, invoke GitHub Models LLM (openai/gpt-4.1 / gpt-4o)
-    with live news RSS + ESPN status + intraday Pinnacle/Sporttery odds trajectory to make an autonomous AI buying decision.
+    Attach live 24h authoritative news & ESPN lineup check for the recommended 2 legs.
+    If GEMINI_API_KEY is configured in GitHub Secrets, invokes genuine Google Gemini 4 (`gemini-4-hydrogen`)
+    for pre-email judgment; NEVER uses GPT/OpenAI models.
     """
-    gh_token = (os.environ.get("GITHUB_TOKEN") or os.environ.get("MODELS_TOKEN") or "").strip()
-    if not gh_token or not best:
+    if not best:
         return None
 
     cfg_map = {m["jczq_num"]: m for m in all_cfgs}
-    intel_blocks = []
+    intel_lines = []
+    prompt_blocks = []
     for code in best["codes"]:
         m_cfg = cfg_map[code]
         cur = snapshots[code]
         b0 = baseline_matches.get(code) or cur
         live_news = fetch_live_match_intel(sess, m_cfg, date_tokens)
-        intel_blocks.append(
+        intel_lines.append(f"• {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}): {live_news}")
+        prompt_blocks.append(
             f"- 【{code} {m_cfg['league']} {m_cfg['home_cn']} vs {m_cfg['away_cn']}】\n"
-            f"  * 早盘已核实基本面(盘口已定价，禁重复扣分): {m_cfg.get('fundamental_note', '已过早盘硬实力筛查')}\n"
-            f"  * 外盘({cur['ext_source']})走势: 初盘{cur.get('ext_open_1x2')} -> 早盘{b0.get('ext_now_1x2')} -> 现盘{cur.get('ext_now_1x2')} "
-            f"(日内主{cur['drift_from_morning_pp'][0]:+.2f}pp/客{cur['drift_from_morning_pp'][1]:+.2f}pp，最新去水真概率={cur['ext_probs_pct']}%)\n"
-            f"  * 体彩竞彩SP: 早0球{b0.get('jczq_spf')}->现{cur.get('jczq_spf')} | 早让球{b0.get('jczq_rqspf')}->现{cur.get('jczq_rqspf')}\n"
-            f"  * 刚刚实时检索的24h媒体快讯与首发动态: {live_news}"
+            f"  * 早盘已核实基本面(禁重复扣分): {m_cfg.get('fundamental_note', '已过早盘硬实力筛查')}\n"
+            f"  * 外盘({cur['ext_source']})走势: 早{b0.get('ext_now_1x2')} -> 现{cur.get('ext_now_1x2')} (最新去水真概率={cur['ext_probs_pct']}%)\n"
+            f"  * 体彩竞彩SP: 0球={cur.get('jczq_spf')} | 让球={cur.get('jczq_rqspf')}\n"
+            f"  * 24h实时媒体与首发动态: {live_news}"
         )
 
-    sniper_ctx = (
-        "\n".join(sniper_info["analysis_lines"])
-        if sniper_info
-        else "当前无滞后未砍漏洞，属常规变盘或20:00晚盘终审节点。"
-    )
+    gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if gemini_key:
+        sniper_ctx = "\n".join(sniper_info["analysis_lines"]) if sniper_info else "常规变盘或20:00晚盘终审节点。"
+        full_prompt = (
+            "你是遵循V7.4实战纪律的竞彩足球首席风控AI（Gemini 4）。请根据以下实时盘口与刚抓取的24h一手媒体快讯，"
+            "在邮件发出前给出3行精炼简体中文拍板结论（180字以内，严禁免责套话，严禁对早盘已知旧伤停重复扣分）：\n"
+            "1.【Gemini 4拍板结论】（明确：✅现在可直接锁票 / ⏳暂缓等20:00终审 / ⚠️有突发利空观望）；\n"
+            "2.【实时情报核验】（有无早盘未知的突发重伤或首发暗雷）；\n"
+            "3.【买点性价比】。\n\n"
+            f"当前第1推荐：{best['title']}（联合真胜率 {best['hit_pct']:.2f}%，100元返 {best['min_100']:.2f}~{best['max_100']:.2f}元）\n"
+            f"时间差狙击状态：{sniper_ctx}\n\n" + "\n".join(prompt_blocks)
+        )
+        for g_model in ("gemini-4-hydrogen", "gemini-4-neon"):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}"
+                resp = sess.post(
+                    url,
+                    json={"contents": [{"parts": [{"text": full_prompt}]}]},
+                    timeout=15,
+                )
+                if resp.status_code == 200:
+                    cands = resp.json().get("candidates") or []
+                    if cands:
+                        parts = ((cands[0].get("content") or {}).get("parts") or [])
+                        txt = "".join(p.get("text", "") for p in parts).strip()
+                        if txt:
+                            return f"（模型内核：Google {g_model} · 发信前实时联网核验）\n{txt}"
+            except Exception:
+                continue
 
-    sys_prompt = (
-        "你是顶级的量化竞彩足球首席风控与交易裁决AI（遵循V7.4实战纪律）。"
-        "你的任务是在邮件发出前，替用户完成最后一道【实时新闻排雷 + 买点时机拍板】裁决。\n"
-        "严守三条铁律：\n"
-        "1. 严禁说“足球是圆的/谨慎参考”等模棱两可的免责套话！必须给出唯一明确动作指令（【✅ 建议现在直接按单锁票】或【⏳ 赔率已砍/未熟，建议继续等20:00终审】或【⚠️ 发现突发重大利空，建议暂缓/换备选】）。\n"
-        "2. 严禁对“早盘已核实基本面”里的旧伤停做二次扣分（尖端外盘早已100%定价）；只甄别“刚刚实时检索的24h媒体快讯”里有没有早盘未知的核心突发重伤/门将缺阵/暗箱大轮换。\n"
-        "3. 用简体中文大白话输出3行精炼结论（总字数控制在180字以内）：\n"
-        "   - 【AI拍板结论】：明确能不能现在直接买；\n"
-        "   - 【实时情报核验】：两场有无突发未定价暗雷；\n"
-        "   - 【买点性价比】：点明体彩当前赔率值不值得出手。"
-    )
-    user_prompt = (
-        f"本次触发类型：{trigger_type}\n"
-        f"当前动态第1推荐方案：{best['title']}（联合真胜率 {best['hit_pct']:.2f}%，100元返 {best['min_100']:.2f}~{best['max_100']:.2f}元）\n"
-        f"时间差狙击检测：{sniper_ctx}\n\n"
-        f"入选两场实时盘口与新闻情报：\n" + "\n".join(intel_blocks)
-    )
-
-    for model_id in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
-        try:
-            resp = sess.post(
-                "https://models.github.ai/inference/chat/completions",
-                headers={
-                    "Authorization": f"Bearer {gh_token}",
-                    "Accept": "application/vnd.github+json",
-                    "X-GitHub-Api-Version": "2022-11-28",
-                    "Content-Type": "application/json",
-                },
-                json={
-                    "model": model_id,
-                    "temperature": 0.2,
-                    "max_tokens": 360,
-                    "messages": [
-                        {"role": "system", "content": sys_prompt},
-                        {"role": "user", "content": user_prompt},
-                    ],
-                },
-                timeout=15,
-            )
-            if resp.status_code == 200:
-                content = (((resp.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
-                if content:
-                    return f"（模型内核：{model_id} · 发信前实时联网核验）\n{content}"
-            else:
-                print(f"[AI-MODELS-STATUS] {model_id} -> HTTP {resp.status_code}: {resp.text[:180]}")
-        except Exception as exc:
-            print(f"[AI-MODELS-ERR] {model_id} -> {exc}")
-            continue
-    return None
+    return "📡 发信前实时抓取 24h 权威媒体与首发状态（供核验零突发暗雷）：\n" + "\n".join(intel_lines)
 
 
 def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
@@ -1145,9 +1121,8 @@ def main() -> int:
 
     ai_verdict_text: Optional[str] = None
     if should_send and best is not None:
-        ai_verdict_text = run_cloud_ai_chief_verdict(
+        ai_verdict_text = build_live_intel_digest(
             sess=sess,
-            trigger_type=banner or subject or "盘口巡检拍板",
             best=best,
             sniper_info=sniper_info,
             all_cfgs=all_matches,
