@@ -2,8 +2,12 @@ name: JCZQ Cloud Odds Watcher
 
 on:
   schedule:
-    # Runs every 10 minutes during active JCZQ selling hours (10:00 ~ 23:50 CST = 02:00 ~ 15:50 UTC)
-    - cron: "*/10 2-15 * * *"
+    # Off-peak prime minutes (:07,:17,:27,:37,:47,:57) avoid GitHub's :00/:10/:30 global cron congestion drops
+    - cron: "7,17,27,37,47,57 2-14 * * *"
+    # Dedicated redundant prime-minute triggers across the 19:58~21:15 CST evening golden verdict window
+    - cron: "58 11 * * *"
+    - cron: "13,28,43,58 12 * * *"
+    - cron: "12 13 * * *"
   workflow_dispatch:
     inputs:
       mode:
