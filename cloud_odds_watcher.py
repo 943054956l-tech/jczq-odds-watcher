@@ -736,6 +736,7 @@ def run_cloud_ai_chief_verdict(
                 headers={
                     "Authorization": f"Bearer {gh_token}",
                     "Accept": "application/vnd.github+json",
+                    "X-GitHub-Api-Version": "2022-11-28",
                     "Content-Type": "application/json",
                 },
                 json={
@@ -753,7 +754,10 @@ def run_cloud_ai_chief_verdict(
                 content = (((resp.json().get("choices") or [{}])[0].get("message") or {}).get("content") or "").strip()
                 if content:
                     return f"（模型内核：{model_id} · 发信前实时联网核验）\n{content}"
-        except Exception:
+            else:
+                print(f"[AI-MODELS-STATUS] {model_id} -> HTTP {resp.status_code}: {resp.text[:180]}")
+        except Exception as exc:
+            print(f"[AI-MODELS-ERR] {model_id} -> {exc}")
             continue
     return None
 
