@@ -1006,55 +1006,105 @@ def main() -> int:
     best = opt_res.get("best")
     morn_pair = sorted(cfg.get("morning_primary_code_pair") or [])
 
-    # Check daytime event alerts across all 8 matches (both external odds & Sporttery SP cuts!)
+    # Check daytime event alerts across EVERY SINGLE OPEN MATCH on today's JCZQ slate (ZERO VIP-only filtering!)
     th = cfg["alert_thresholds"]
     alert_reasons: List[str] = []
+    full_board_lag_signals: List[str] = []
     inversion_grab = False
+    inv_titles: List[str] = []
 
     for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
+        kick_dt = parse_cst(m_cfg.get("kickoff_cst") or "2099-01-01 00:00")
+        if now_dt >= kick_dt - timedelta(minutes=3):
+            # Already kicked off: keep in table for reference, do not trigger post-kickoff noise
+            continue
+
         cur = snapshots[code]
         b0 = baseline_matches.get(code) or cur
         prev_a = last_alerted.get(code) or b0
         dh_m, da_m = cur["drift_from_morning_pp"]
+        dh_o, da_o = cur["drift_from_open_pp"]
         prev_p = prev_a.get("ext_probs_pct") or cur["ext_probs_pct"]
         dh_last = round(cur["ext_probs_pct"][0] - prev_p[0], 2)
         da_last = round(cur["ext_probs_pct"][2] - prev_p[2], 2)
 
-        if m_cfg.get("eligible_for_parlay", True):
-            if max(abs(dh_m), abs(da_m)) >= th["ext_prob_delta_from_baseline_pp"] and max(abs(dh_last), abs(da_last)) >= th["ext_prob_delta_from_last_alert_pp"]:
+        # 1. External sharp odds movement on ANY match on today's JCZQ board
+        if max(abs(dh_m), abs(da_m)) >= th["ext_prob_delta_from_baseline_pp"] and max(abs(dh_last), abs(da_last)) >= th["ext_prob_delta_from_last_alert_pp"]:
+            alert_reasons.append(
+                f"{code} ({m_cfg['league']} {m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘日内显著变盘：早盘 {b0.get('ext_now_1x2')} -> 现 {cur['ext_now_1x2']} (主{dh_m:+.2f}pp / 客{da_m:+.2f}pp)"
+            )
+
+        # 2. China Sporttery 0-ball SPF & Handicap RQSPF movement on ANY match on today's JCZQ board
+        b_spf, c_spf, p_spf = b0.get("jczq_spf") or [], cur.get("jczq_spf") or [], prev_a.get("jczq_spf") or []
+        b_rq, c_rq, p_rq = b0.get("jczq_rqspf") or [], cur.get("jczq_rqspf") or [], prev_a.get("jczq_rqspf") or []
+        sp_th = float(th.get("jczq_sp_change_abs", 0.06))
+        if len(b_spf) == 3 and len(c_spf) == 3 and len(p_spf) == 3:
+            max_sp_d = max(abs(c_spf[0] - b_spf[0]), abs(c_spf[2] - b_spf[2]), 0.5 * abs(c_spf[1] - b_spf[1]))
+            last_sp_d = max(abs(c_spf[0] - p_spf[0]), abs(c_spf[2] - p_spf[2]), 0.5 * abs(c_spf[1] - p_spf[1]))
+            if max_sp_d >= sp_th and last_sp_d >= 0.04:
                 alert_reasons.append(
-                    f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘日内显著变盘：早盘 {b0.get('ext_now_1x2')} -> 现 {cur['ext_now_1x2']} (主{dh_m:+.2f}pp / 客{da_m:+.2f}pp)"
+                    f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩0球SP显著变盘：早盘 {b_spf} -> 现 {c_spf}"
+                )
+        if len(b_rq) == 3 and len(c_rq) == 3 and len(p_rq) == 3:
+            max_rq_d = max(abs(c_rq[0] - b_rq[0]), abs(c_rq[2] - b_rq[2]), 0.5 * abs(c_rq[1] - b_rq[1]))
+            last_rq_d = max(abs(c_rq[0] - p_rq[0]), abs(c_rq[2] - p_rq[2]), 0.5 * abs(c_rq[1] - p_rq[1]))
+            if max_rq_d >= sp_th and last_rq_d >= 0.04:
+                alert_reasons.append(
+                    f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩让球({m_cfg['rq']:+d})SP显著变盘：早盘 {b_rq} -> 现 {c_rq}"
                 )
 
-            # Check Sporttery unilateral SP slash/boost (>= 0.06 from baseline AND >= 0.04 from last alert)
-            b_spf, c_spf, p_spf = b0.get("jczq_spf") or [], cur.get("jczq_spf") or [], prev_a.get("jczq_spf") or []
-            b_rq, c_rq, p_rq = b0.get("jczq_rqspf") or [], cur.get("jczq_rqspf") or [], prev_a.get("jczq_rqspf") or []
-            if len(b_spf) == 3 and len(c_spf) == 3 and len(p_spf) == 3:
-                max_sp_d = max(abs(c_spf[k] - b_spf[k]) for k in (0, 2))
-                last_sp_d = max(abs(c_spf[k] - p_spf[k]) for k in (0, 2))
-                if max_sp_d >= th["jczq_sp_change_abs"] and last_sp_d >= 0.04 and (code in morn_pair or (best and code in best["codes"])):
-                    alert_reasons.append(
-                        f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩0球SP显著调整：早盘 {b_spf} -> 现 {c_spf}"
-                    )
-            if len(b_rq) == 3 and len(c_rq) == 3 and len(p_rq) == 3:
-                max_rq_d = max(abs(c_rq[k] - b_rq[k]) for k in (0, 2))
-                last_rq_d = max(abs(c_rq[k] - p_rq[k]) for k in (0, 2))
-                if max_rq_d >= th["jczq_sp_change_abs"] and last_rq_d >= 0.04 and (code in morn_pair or (best and code in best["codes"])):
-                    alert_reasons.append(
-                        f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩让球SP显著调整：早盘 {b_rq} -> 现 {c_rq}"
-                    )
-
-        # Check true Sporttery > Pinnacle/DK price inversion on active best legs (like last night's 1.95 > 1.93!)
+        # 3. Full-Board Single-Match Price Inversion & Uncut Time-Lag Scan across ALL matches (even non-primary ones!)
         ext_now = cur.get("ext_now_1x2") or []
         spf = cur.get("jczq_spf") or []
-        if best and code in best["codes"] and len(ext_now) == 3 and len(spf) == 3:
-            if spf[0] > ext_now[0] + 0.01 and cur["ext_probs_pct"][0] >= 48.0:
-                inversion_grab = True
-                alert_reasons.append(f"🟢 {code} 出现罕见赔率倒挂：体彩主胜 {spf[0]:.2f} > 外盘 {ext_now[0]:.2f}！")
-            if spf[2] > ext_now[2] + 0.01 and cur["ext_probs_pct"][2] >= 48.0:
-                inversion_grab = True
-                alert_reasons.append(f"🟢 {code} 出现罕见赔率倒挂：体彩客胜 {spf[2]:.2f} > 外盘 {ext_now[2]:.2f}！")
+        rqspf = cur.get("jczq_rqspf") or []
+        p0 = [x / 100.0 for x in cur["ext_probs_pct"]]
+        prq = [x / 100.0 for x in cur["rq_probs_pct"]]
+        rq_val = int(m_cfg.get("rq", -1))
+
+        if len(ext_now) == 3 and len(spf) == 3:
+            if spf[0] > ext_now[0] + 0.01 and p0[0] >= 0.38:
+                inv_key = f"INV:{code}:H:{spf[0]:.2f}"
+                if inv_key not in (state.get("sniper_sent_keys") or []):
+                    inversion_grab = True
+                    inv_titles.append(f"{code}{m_cfg['home_cn']}主胜@{spf[0]:.2f}>外盘{ext_now[0]:.2f}")
+                    full_board_lag_signals.append(inv_key)
+                alert_reasons.append(
+                    f"🟢 {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 赔率倒挂：体彩0球主胜 @{spf[0]:.2f} > 外盘 @{ext_now[0]:.2f} (真胜率{p0[0]*100:.1f}%)！"
+                )
+            if spf[2] > ext_now[2] + 0.01 and p0[2] >= 0.38:
+                inv_key = f"INV:{code}:A:{spf[2]:.2f}"
+                if inv_key not in (state.get("sniper_sent_keys") or []):
+                    inversion_grab = True
+                    inv_titles.append(f"{code}{m_cfg['away_cn']}客胜@{spf[2]:.2f}>外盘{ext_now[2]:.2f}")
+                    full_board_lag_signals.append(inv_key)
+                alert_reasons.append(
+                    f"🟢 {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 赔率倒挂：体彩0球客胜 @{spf[2]:.2f} > 外盘 @{ext_now[2]:.2f} (真胜率{p0[2]*100:.1f}%)！"
+                )
+
+        # Single-match uncut time-lag check on ALL matches (0-ball win >=45% or RQ+1/RQ-1 >=48% with return >=93.5% after external steam!)
+        single_checks = []
+        if len(spf) == 3:
+            single_checks.append((f"{code}{m_cfg['home_cn']}0球主胜@{spf[0]:.2f}", p0[0], spf[0], max(dh_m, dh_o)))
+            single_checks.append((f"{code}{m_cfg['away_cn']}0球客胜@{spf[2]:.2f}", p0[2], spf[2], max(da_m, da_o)))
+        if len(rqspf) == 3:
+            if rq_val == 1:
+                single_checks.append((f"{code}{m_cfg['home_cn']}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0], max(dh_m, dh_o, -da_m)))
+            elif rq_val == -1:
+                single_checks.append((f"{code}{m_cfg['away_cn']}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2], max(da_m, da_o, -dh_m)))
+
+        for lbl, pr, sp_v, stm in single_checks:
+            ret_v = pr * sp_v
+            exp_cut = round(0.89 / max(pr, 0.05), 2)
+            if pr >= 0.45 and ret_v >= 0.935 and (sp_v - exp_cut) >= 0.06 and stm >= 1.3:
+                lag_key = f"LAG:{lbl}"
+                if lag_key not in (state.get("sniper_sent_keys") or []):
+                    inversion_grab = True
+                    inv_titles.append(f"{lbl}(返还{ret_v*100:.1f}%)")
+                    full_board_lag_signals.append(lag_key)
+                alert_reasons.append(
+                    f"⚡🟢 {lbl} 外盘已顺向降水(+{stm:.1f}pp，真胜率{pr*100:.1f}%)而体彩未跟砍，单场真实返还率高达 {ret_v*100:.1f}% (预计随后砍至@{exp_cut:.2f})！"
+                )
 
     sniper_info = detect_time_lag_sniper(opt_res.get("top3") or [], all_matches, snapshots, baseline_matches)
     if sniper_info and sniper_info.get("cand"):
@@ -1109,16 +1159,18 @@ def main() -> int:
         banner = "🎯 晚间 20:00 黄金窗口 · 基于全天赔率变化的最终唯一推荐定稿"
         state["cutoff_summary_sent"] = True
         state["last_alerted_matches"] = snapshots
-    elif inversion_grab and not state.get("grab_signal_sent", False):
+    elif inversion_grab and full_board_lag_signals:
         should_send = True
-        subject = f"🟢 [倒挂抢高水信号!] {best['title']} 体彩赔率倒挂高于外盘"
-        banner = "🟢 捕捉到体彩赔率倒挂外盘错价窗口 · 可提前锁票"
-        state["grab_signal_sent"] = True
+        joined_inv = " / ".join(inv_titles[:2])
+        subject = f"⚡🟢 [全盘时间差/倒挂哨!] {joined_inv} 体彩滞后高水·速找AI拍板"
+        banner = "⚡🟢 全盘扫描发现体彩滞后未砍/倒挂高水场次 · 速找AI核验拍板"
+        sniper_sent_keys.extend(full_board_lag_signals)
+        state["sniper_sent_keys"] = sniper_sent_keys
         state["last_alerted_matches"] = snapshots
     elif alert_reasons:
         should_send = True
-        subject = f"📡 [全盘重要变盘播报] {cfg['watch_date']} 重点场次外盘显著异动"
-        banner = "📡 日内重点场次外盘变盘与当前动态最优方案重算"
+        subject = f"📡 [全盘变盘哨·共{len(alert_reasons)}处异动] {cfg['watch_date']} 竞彩/外盘显著变盘"
+        banner = "📡 当日竞彩全盘场次显著变盘播报 · 可找AI复核买点"
         state["last_alerted_matches"] = snapshots
 
     ai_verdict_text: Optional[str] = None
