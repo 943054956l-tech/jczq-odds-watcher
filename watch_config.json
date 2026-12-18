@@ -1,8 +1,8 @@
 {
-  "watch_date": "2026-12-17",
-  "title": "周四唯一首推竞足2串1：003中日德兰主胜 × 001贝红星[主胜+平]",
-  "cutoff_cst": "2026-12-17 22:00",
-  "golden_buy_window_cst": ["2026-12-17 19:55", "2026-12-17 21:15"],
+  "watch_date": "2026-12-18",
+  "title": "周五唯一首推竞足2串1：007谢菲联(-1)让负 × 008温哥华[主胜+平]",
+  "cutoff_cst": "2026-12-18 22:00",
+  "golden_buy_window_cst": ["2026-12-18 19:55", "2026-12-18 21:15"],
   "stake_rmb": 100,
   "total_units": 50,
   "alert_thresholds": {
@@ -12,69 +12,70 @@
   },
   "primary_legs": [
     {
-      "jczq_num": "周四003",
-      "league": "欧协联",
-      "espn_slug": "uefa.europa.conf",
-      "steamwatch_path": "/league/conference-league",
-      "kickoff_cst": "2026-12-18 04:00",
-      "home_cn": "中日德兰",
-      "away_cn": "哈伊杜克",
-      "home_en_keywords": ["midtjylland"],
-      "away_en_keywords": ["hajduk", "split"],
-      "pick_label": "0球 主胜",
-      "pick_indices": [0],
-      "fallback_jczq_spf": [1.41, 4.20, 5.20],
+      "jczq_num": "周五007",
+      "pool": "RQSPF",
+      "league": "英冠",
+      "espn_slug": "eng.2",
+      "steamwatch_path": "/league/championship",
+      "kickoff_cst": "2026-12-19 04:00",
+      "home_cn": "西布罗姆维奇",
+      "away_cn": "谢菲尔德联",
+      "home_en_keywords": ["west brom"],
+      "away_en_keywords": ["sheffield united"],
+      "pick_label": "(-1)让负 (谢菲联不败)",
+      "pick_indices": [2],
+      "ext_prob_indices": [1, 2],
+      "fallback_jczq_spf": [3.45, 3.45, 1.79],
       "grab_rule": {
-        "ext_home_max": 1.50,
-        "ah_line_max": -1.25,
-        "ah_same_line_odds_max": [-1.0, 1.80],
-        "jczq_home_min_still_uncut": 1.38
+        "ext_home_min_for_away": 2.10,
+        "jczq_check_idx": 2,
+        "jczq_min_still_uncut": 1.74
       },
       "abort_rule": {
-        "ext_home_min": 1.65,
-        "ah_line_weaker_than": -1.0
+        "ext_home_max": 1.85
       }
     },
     {
-      "jczq_num": "周四001",
-      "league": "欧协联",
-      "espn_slug": "uefa.europa.conf",
-      "steamwatch_path": "/league/conference-league",
-      "kickoff_cst": "2026-12-18 04:00",
-      "home_cn": "贝尔格莱德红星",
-      "away_cn": "特拉布宗体育",
-      "home_en_keywords": ["crvena zvezda", "red star"],
-      "away_en_keywords": ["trabzonspor"],
+      "jczq_num": "周五008",
+      "pool": "SPF",
+      "league": "美职联总决赛",
+      "espn_slug": "usa.1",
+      "steamwatch_path": "",
+      "kickoff_cst": "2026-12-19 10:00",
+      "home_cn": "温哥华白浪",
+      "away_cn": "新英格兰革命",
+      "home_en_keywords": ["vancouver"],
+      "away_en_keywords": ["new england"],
       "pick_label": "0球 [主胜 + 平]",
       "pick_indices": [0, 1],
-      "fallback_jczq_spf": [2.08, 3.20, 2.89],
+      "ext_prob_indices": [0, 1],
+      "fallback_jczq_spf": [1.43, 3.75, 5.75],
       "grab_rule": {
-        "ext_home_max": 2.08,
-        "ah_line_max": -0.50,
-        "ah_same_line_odds_max": [-0.25, 1.82],
-        "jczq_home_min_still_uncut": 2.00
+        "ext_home_max": 1.42,
+        "jczq_check_idx": 0,
+        "jczq_min_still_uncut": 1.40
       },
       "abort_rule": {
-        "ext_home_min": 2.40,
-        "ext_away_max": 2.80,
-        "ah_line_weaker_than": -0.25
+        "ext_home_min": 1.62
       }
     }
   ],
   "backup_matches": [
     {
-      "jczq_num": "周四008",
-      "league": "欧协联",
-      "espn_slug": "uefa.europa.conf",
-      "steamwatch_path": "/league/conference-league",
-      "kickoff_cst": "2026-12-18 04:00",
-      "home_cn": "阿贾克斯",
-      "away_cn": "赫塔费",
-      "home_en_keywords": ["ajax"],
-      "away_en_keywords": ["getafe"],
-      "pick_label": "备选观察：0球 主胜",
-      "pick_indices": [0],
-      "fallback_jczq_spf": [1.30, 4.45, 6.85]
+      "jczq_num": "周五004",
+      "pool": "SPF",
+      "league": "意甲",
+      "espn_slug": "ita.1",
+      "steamwatch_path": "/league/serie-a",
+      "kickoff_cst": "2026-12-19 01:30",
+      "home_cn": "弗洛西诺内",
+      "away_cn": "拉齐奥",
+      "home_en_keywords": ["frosinone"],
+      "away_en_keywords": ["lazio"],
+      "pick_label": "备选观察：拉齐奥 [客胜+平]",
+      "pick_indices": [1, 2],
+      "ext_prob_indices": [1, 2],
+      "fallback_jczq_spf": [2.71, 3.85, 1.96]
     }
   ]
 }

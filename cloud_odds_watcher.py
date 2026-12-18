@@ -46,6 +46,7 @@ HEADERS = {
     )
 }
 OUTCOME_NAMES = ("主胜", "平", "客胜")
+RQ_OUTCOME_NAMES = ("让胜", "让平", "让负")
 
 
 def devig_power(odds: Sequence[float]) -> List[float]:
@@ -114,6 +115,10 @@ def fetch_jczq_live_spf(sess: requests.Session) -> Tuple[Dict[str, List[float]],
                     h, d, a = had.get("h"), had.get("d"), had.get("a")
                     if mnum and h and d and a:
                         out[mnum] = [round(float(h), 2), round(float(d), 2), round(float(a), 2)]
+                    hhad = m.get("hhad") or {}
+                    rh, rd, ra = hhad.get("h"), hhad.get("d"), hhad.get("a")
+                    if mnum and rh and rd and ra:
+                        out[f"{mnum}_RQ"] = [round(float(rh), 2), round(float(rd), 2), round(float(ra), 2)]
             if out:
                 return out, "体彩官网实时"
     except Exception:
@@ -137,6 +142,13 @@ def fetch_jczq_live_spf(sess: requests.Session) -> Tuple[Dict[str, List[float]],
                 nmap = {k: float(v) for k, v in sp_pairs if v and v != "--"}
                 if all(k in nmap for k in ("3", "1", "0")):
                     out[mnum] = [round(nmap["3"], 2), round(nmap["1"], 2), round(nmap["0"], 2)]
+                rq_pairs = re.findall(
+                    r'data-type="spf"[^>]*data-value="([^"]+)"[^>]*data-sp="([^"]+)"',
+                    row,
+                )
+                rmap = {k: float(v) for k, v in rq_pairs if v and v != "--"}
+                if all(k in rmap for k in ("3", "1", "0")):
+                    out[f"{mnum}_RQ"] = [round(rmap["3"], 2), round(rmap["1"], 2), round(rmap["0"], 2)]
             if out:
                 return out, "500实时盘口"
     except Exception:
@@ -284,9 +296,10 @@ def compute_optimal_dutching(
     choices_per_leg: List[List[Tuple[str, float]]] = []
     for leg_cfg, snap in legs_data:
         spf = snap["jczq_spf"]
+        names = RQ_OUTCOME_NAMES if leg_cfg.get("pool") == "RQSPF" else OUTCOME_NAMES
         leg_choices = []
         for idx in leg_cfg["pick_indices"]:
-            leg_choices.append((f"{leg_cfg['jczq_num']}{OUTCOME_NAMES[idx]}@{spf[idx]:.2f}", float(spf[idx])))
+            leg_choices.append((f"{leg_cfg['jczq_num']}{names[idx]}@{spf[idx]:.2f}", float(spf[idx])))
         choices_per_leg.append(leg_choices)
 
     for combo in itertools.product(*choices_per_leg):
@@ -513,7 +526,8 @@ def main() -> int:
     for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
         b0 = baseline_matches.get(code) or {}
-        spf = jczq_map.get(code) or b0.get("jczq_spf") or m_cfg["fallback_jczq_spf"]
+        map_key = f"{code}_RQ" if m_cfg.get("pool") == "RQSPF" else code
+        spf = jczq_map.get(map_key) or b0.get("jczq_spf") or m_cfg["fallback_jczq_spf"]
 
         pin_q = next(
             (
@@ -550,7 +564,8 @@ def main() -> int:
             ah = b0.get("ah")
             ou = b0.get("ou")
 
-        pick_prob = round(sum(probs[idx] for idx in m_cfg["pick_indices"]), 2)
+        prob_idxs = m_cfg.get("ext_prob_indices") or m_cfg["pick_indices"]
+        pick_prob = round(sum(probs[idx] for idx in prob_idxs), 2)
         snapshots[code] = {
             "jczq_spf": spf,
             "ext_source": ext_src,
@@ -591,6 +606,10 @@ def main() -> int:
                 abort_reasons.append(
                     f"{code} ({m_cfg['home_cn']}) 外盘主胜反向暴涨至 {ext_now[0]:.2f} (触及刹车红线 >={ab_rule['ext_home_min']})"
                 )
+            if ab_rule.get("ext_home_max") and ext_now[0] <= float(ab_rule["ext_home_max"]):
+                abort_reasons.append(
+                    f"{code} ({m_cfg['home_cn']}) 外盘主胜反向回落至 {ext_now[0]:.2f} (触及受让刹车红线 <={ab_rule['ext_home_max']})"
+                )
             if ab_rule.get("ext_away_max") and ext_now[2] <= float(ab_rule["ext_away_max"]):
                 abort_reasons.append(
                     f"{code} ({m_cfg['away_cn']}) 外盘客胜下砸至 {ext_now[2]:.2f} (触及刹车红线 <={ab_rule['ext_away_max']})"
@@ -603,14 +622,20 @@ def main() -> int:
         # 2. Explicit Grab-High-Odds Check (🟢: External steamed past target while Sporttery hasn't cut yet!)
         gr_rule = m_cfg.get("grab_rule") or {}
         jc_uncut = True
-        if gr_rule.get("jczq_home_min_still_uncut") and spf[0] < float(gr_rule["jczq_home_min_still_uncut"]):
+        check_sp_idx = int(gr_rule.get("jczq_check_idx", 0))
+        if gr_rule.get("jczq_min_still_uncut") and spf[check_sp_idx] < float(gr_rule["jczq_min_still_uncut"]):
             jc_uncut = False
 
         if jc_uncut:
             if len(ext_now) == 3 and gr_rule.get("ext_home_max") and ext_now[0] <= float(gr_rule["ext_home_max"]):
                 grab_reasons.append(
                     f"🟢 {code} ({m_cfg['home_cn']}) 外盘主胜已率先砸破触发线至 {ext_now[0]:.2f} (<={gr_rule['ext_home_max']})，"
-                    f"而体彩仍停在 {spf[0]:.2f} 尚未跟进砍水！"
+                    f"而体彩仍停在 {spf[check_sp_idx]:.2f} 尚未跟进砍水！"
+                )
+            if len(ext_now) == 3 and gr_rule.get("ext_home_min_for_away") and ext_now[0] >= float(gr_rule["ext_home_min_for_away"]):
+                grab_reasons.append(
+                    f"🟢 {code} ({m_cfg['away_cn']}不败) 外盘主队继续退水涨至 {ext_now[0]:.2f} (>={gr_rule['ext_home_min_for_away']})，"
+                    f"而体彩受让仍停在 {spf[check_sp_idx]:.2f} 高水未砍！"
                 )
             if ah and gr_rule.get("ah_line_max") is not None and ah[0] <= float(gr_rule["ah_line_max"]):
                 grab_reasons.append(
