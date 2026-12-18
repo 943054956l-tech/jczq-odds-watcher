@@ -7,13 +7,14 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式：test=立即发送测试与当前盘口邮件；auto=仅异动或停售前发送"
+        description: "运行模式：test=立即发送当前全盘快照邮件；auto=仅重大变盘或20:00晚盘拍板发送；force-evening=立即触发晚盘终审定稿"
         required: true
         default: "test"
         type: choice
         options:
           - test
           - auto
+          - force-evening
 
 permissions:
   contents: write

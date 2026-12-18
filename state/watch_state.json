@@ -2,39 +2,89 @@
   "watch_date": "2026-12-18",
   "cutoff_summary_sent": false,
   "grab_signal_sent": false,
-  "last_alert_signature": "",
+  "last_alert_reasons": [],
   "baseline": {
-    "ts_cst": "2026-12-18 09:15:00 CST",
+    "ts_cst": "2026-12-18 09:20:00 CST",
     "matches": {
+      "周五001": {
+        "jczq_spf": [1.58, 3.65, 4.30],
+        "jczq_rqspf": [2.84, 3.40, 2.03],
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [1.714, 3.75, 4.30],
+        "ext_now_1x2": [1.667, 4.00, 4.70],
+        "ext_probs_pct": [57.99, 22.81, 19.20],
+        "ah": null,
+        "ou": [2.5, 1.714, 2.05]
+      },
+      "周五002": {
+        "jczq_spf": [1.95, 3.45, 2.97],
+        "jczq_rqspf": [3.75, 3.85, 1.63],
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [2.00, 3.55, 3.10],
+        "ext_now_1x2": [2.05, 3.55, 3.05],
+        "ext_probs_pct": [45.55, 24.96, 29.48],
+        "ah": null,
+        "ou": [2.5, 1.606, 2.15]
+      },
+      "周五003": {
+        "jczq_spf": [1.62, 3.72, 3.95],
+        "jczq_rqspf": [2.90, 3.55, 1.95],
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [1.741, 3.90, 3.95],
+        "ext_now_1x2": [1.833, 3.90, 3.90],
+        "ext_probs_pct": [52.65, 23.67, 23.67],
+        "ah": null,
+        "ou": [2.5, 1.588, 2.30]
+      },
+      "周五004": {
+        "jczq_spf": [2.71, 3.85, 1.96],
+        "jczq_rqspf": [1.61, 4.10, 3.65],
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [3.01, 3.60, 2.23],
+        "ext_now_1x2": [3.16, 4.05, 2.14],
+        "ext_probs_pct": [30.60, 23.70, 45.70],
+        "ah": [0.25, 2.02, 1.89],
+        "ou": [3.5, 1.85, 2.05]
+      },
+      "周五005": {
+        "jczq_spf": [4.18, 4.20, 1.51],
+        "jczq_rqspf": [2.17, 3.70, 2.45],
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [4.10, 4.50, 1.625],
+        "ext_now_1x2": [4.10, 4.40, 1.714],
+        "ext_probs_pct": [22.52, 20.90, 56.59],
+        "ah": null,
+        "ou": [3.5, 1.87, 1.87]
+      },
+      "周五006": {
+        "jczq_spf": [1.25, 5.35, 6.55],
+        "jczq_rqspf": [1.74, 4.10, 3.12],
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [1.17, 8.31, 10.27],
+        "ext_now_1x2": [1.36, 6.01, 7.48],
+        "ext_probs_pct": [72.50, 15.32, 12.19],
+        "ah": [-1.5, 1.92, 1.98],
+        "ou": [3.75, 1.91, 1.97]
+      },
       "周五007": {
-        "jczq_spf": [3.45, 3.45, 1.79],
+        "jczq_spf": [1.77, 3.20, 3.82],
+        "jczq_rqspf": [3.45, 3.45, 1.79],
         "ext_source": "Pinnacle+DK",
         "ext_open_1x2": [1.88, 3.47, 4.18],
         "ext_now_1x2": [2.03, 3.41, 3.96],
         "ext_probs_pct": [47.98, 28.02, 24.00],
-        "pick_prob_pct": 52.02,
         "ah": [-0.5, 2.04, 1.85],
         "ou": [2.25, 1.85, 2.02]
       },
       "周五008": {
         "jczq_spf": [1.43, 3.75, 5.75],
+        "jczq_rqspf": [2.38, 3.36, 2.37],
         "ext_source": "DraftKings",
         "ext_open_1x2": [1.526, 4.00, 5.25],
         "ext_now_1x2": [1.476, 4.30, 5.75],
         "ext_probs_pct": [65.21, 20.15, 14.64],
-        "pick_prob_pct": 85.36,
         "ah": null,
         "ou": [2.5, 1.625, 2.25]
-      },
-      "周五004": {
-        "jczq_spf": [2.71, 3.85, 1.96],
-        "ext_source": "Pinnacle+DK",
-        "ext_open_1x2": [3.01, 3.60, 2.23],
-        "ext_now_1x2": [3.16, 4.05, 2.14],
-        "ext_probs_pct": [30.60, 23.70, 45.70],
-        "pick_prob_pct": 69.40,
-        "ah": [0.25, 2.02, 1.89],
-        "ou": [3.5, 1.85, 2.05]
       }
     }
   },
