@@ -16,6 +16,7 @@ on:
           - test
           - auto
           - force-evening
+          - dry-run-ai
 
 permissions:
   contents: write
@@ -45,7 +46,11 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           MODE="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}"
-          python cloud_odds_watcher.py --mode "$MODE"
+          if [ "$MODE" = "dry-run-ai" ]; then
+            python cloud_odds_watcher.py --mode force-evening --dry-run
+          else
+            python cloud_odds_watcher.py --mode "$MODE"
+          fi
 
       - name: Save alert state (prevent duplicate alert emails)
         run: |
