@@ -494,99 +494,94 @@ def select_dynamic_best_2x1(
 
 
 def detect_time_lag_sniper(
-    best: Optional[Dict[str, Any]],
+    top_candidates: Sequence[Dict[str, Any]],
     all_cfgs: Sequence[Dict[str, Any]],
     snapshots: Dict[str, Dict[str, Any]],
     baseline_matches: Dict[str, Dict[str, Any]],
 ) -> Optional[Dict[str, Any]]:
     """
-    Detect a golden 'External Steamed First, Sporttery Has Not Slashed Yet' buying window:
-    1. One leg in `best` has sharp external steam (>= +1.5pp from open OR >= +1.2pp intraday) AND
-       its live Sporttery payout rate (prob * eq_sp) is >= 94.2% (vs normal ~88.5%) with >= 0.07 uncut SP cushion,
-       OR direct 0-ball price inversion (Sporttery SP > Pinnacle/DK live odds).
-    2. The partner leg in `best` is simultaneously rock-solid (intraday drift > -1.2pp, open drift > -1.5pp).
-    Returns a full quantitative sniper diagnostic dict if actionable right now.
+    Scan Top-3 legal candidate parlays across all eligible matches for a golden
+    'External Steamed First, Sporttery Has Not Slashed Yet' buying window.
     """
-    if not best or len(best.get("legs") or []) != 2:
+    if not top_candidates:
         return None
     cfg_map = {m["jczq_num"]: m for m in all_cfgs}
-    legs = best["legs"]
 
-    for idx in (0, 1):
-        target = legs[idx]
-        partner = legs[1 - idx]
-        code = target["code"]
-        p_code = partner["code"]
-        cur = snapshots[code]
-        p_cur = snapshots[p_code]
-        b0 = baseline_matches.get(code) or cur
-
-        # Verify partner leg is stable (no negative drift trap on the other leg!)
-        p_d_morn = p_cur["drift_from_morning_pp"][0 if partner["side"] == "home" else 1]
-        p_d_open = p_cur["drift_from_open_pp"][0 if partner["side"] == "home" else 1]
-        if p_d_morn <= -1.3 or p_d_open <= -1.8:
+    for cand in top_candidates:
+        legs = cand.get("legs") or []
+        if len(legs) != 2:
             continue
+        for idx in (0, 1):
+            target = legs[idx]
+            partner = legs[1 - idx]
+            code = target["code"]
+            p_code = partner["code"]
+            cur = snapshots[code]
+            p_cur = snapshots[p_code]
+            b0 = baseline_matches.get(code) or cur
 
-        # Check external directional steam on target leg
-        # Note: for away (+1/让负), team not losing gains when home prob drops (-d_home) or away prob rises (+d_away)
-        if target["side"] == "home":
-            steam_open_pp = cur["drift_from_open_pp"][0]
-            steam_morn_pp = cur["drift_from_morning_pp"][0]
-        else:
-            steam_open_pp = max(cur["drift_from_open_pp"][1], -cur["drift_from_open_pp"][0])
-            steam_morn_pp = max(cur["drift_from_morning_pp"][1], -cur["drift_from_morning_pp"][0])
+            p_d_morn = p_cur["drift_from_morning_pp"][0 if partner["side"] == "home" else 1]
+            p_d_open = p_cur["drift_from_open_pp"][0 if partner["side"] == "home" else 1]
+            if p_d_morn <= -1.3 or p_d_open <= -1.8:
+                continue
 
-        ret = target["return_rate"]
-        prob = target["prob"]
-        eq_sp = target["eq_sp"]
-        expected_cut_sp = round(0.89 / max(prob, 0.05), 2)
-        uncut_cushion = round(eq_sp - expected_cut_sp, 2)
+            if target["side"] == "home":
+                steam_open_pp = cur["drift_from_open_pp"][0]
+                steam_morn_pp = cur["drift_from_morning_pp"][0]
+            else:
+                steam_open_pp = max(cur["drift_from_open_pp"][1], -cur["drift_from_open_pp"][0])
+                steam_morn_pp = max(cur["drift_from_morning_pp"][1], -cur["drift_from_morning_pp"][0])
 
-        # Direct 0-ball inversion check
-        ext_now = cur.get("ext_now_1x2") or []
-        spf = cur.get("jczq_spf") or []
-        direct_inv = False
-        if len(ext_now) == 3 and len(spf) == 3:
-            if target["side"] == "home" and spf[0] > ext_now[0] + 0.01 and cur["ext_probs_pct"][0] >= 47.0:
-                direct_inv = True
-            if target["side"] == "away" and spf[2] > ext_now[2] + 0.01 and cur["ext_probs_pct"][2] >= 47.0:
-                direct_inv = True
+            ret = target["return_rate"]
+            prob = target["prob"]
+            eq_sp = target["eq_sp"]
+            expected_cut_sp = round(0.89 / max(prob, 0.05), 2)
+            uncut_cushion = round(eq_sp - expected_cut_sp, 2)
 
-        is_lag_window = (
-            (ret >= 0.942 and uncut_cushion >= 0.07 and (steam_open_pp >= 1.5 or steam_morn_pp >= 1.2))
-            or direct_inv
-        )
-        if not is_lag_window:
-            continue
+            ext_now = cur.get("ext_now_1x2") or []
+            spf = cur.get("jczq_spf") or []
+            direct_inv = False
+            if len(ext_now) == 3 and len(spf) == 3:
+                if target["side"] == "home" and spf[0] > ext_now[0] + 0.01 and cur["ext_probs_pct"][0] >= 46.0:
+                    direct_inv = True
+                if target["side"] == "away" and spf[2] > ext_now[2] + 0.01 and cur["ext_probs_pct"][2] >= 46.0:
+                    direct_inv = True
 
-        ratio_after_cut = expected_cut_sp / max(eq_sp, 1.01)
-        est_100_after_cut = round(best["min_100"] * ratio_after_cut, 2)
-        extra_100 = round(max(0.0, best["min_100"] - est_100_after_cut), 2)
-        extra_200 = round(extra_100 * 2.0, 2)
-        m_cfg = cfg_map[code]
-        p_cfg = cfg_map[p_code]
-        sniper_key = f"{code}:{eq_sp:.2f}"
+            is_lag_window = (
+                (ret >= 0.935 and uncut_cushion >= 0.06 and (steam_open_pp >= 1.5 or steam_morn_pp >= 1.2))
+                or direct_inv
+            )
+            if not is_lag_window:
+                continue
 
-        analysis_lines = [
-            f"🎯 捕捉到【外盘先行下砸 · 体彩滞后未跟砍】黄金时间差窗口：{target['title']}",
-            f"1️⃣ 滞后错价实锤：{code}({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘({cur['ext_source']})已从早盘 {b0.get('ext_now_1x2')} 砸至 {cur['ext_now_1x2']} "
-            f"(顺向推升 +{max(steam_morn_pp, steam_open_pp):.1f}pp，最新真胜率达 {prob*100:.1f}%)；而体彩当前仍滞留在等效 @{eq_sp:.2f} 未跟砍，单腿真实返还率飙至 {ret*100:.1f}%（远超体彩常规 88.5% 抽水线）！",
-            f"2️⃣ 体彩砍水预警：按体彩标准 89% 赔付率测算，操盘手反应过来后大概率在 15~45 分钟内将该项从 @{eq_sp:.2f} 砍至 @{expected_cut_sp:.2f} 左右；"
-            f"现在趁未砍提前锁票，100元本金可多锁约 +{extra_100:.1f}元 奖金（200元本金多锁约 +{extra_200:.1f}元）！",
-            f"3️⃣ 搭档腿安全体检：另一腿 {p_code}({p_cfg['home_cn']}vs{p_cfg['away_cn']}) 外盘现为 {p_cur['ext_now_1x2']}（日内波动 {p_d_morn:+.1f}pp），底盘平稳无退水暗雷。",
-            f"4️⃣ 即刻操作裁决：✅ 满足提前抢高水条件！不必死等 20:00 被体彩白砍一刀，可现在直接按下方注数锁票（若在电脑前，也可把本邮件发给 AI 用 10 秒扫一眼最新文字新闻后立即出票）！",
-        ]
-        return {
-            "sniper_key": sniper_key,
-            "target_code": code,
-            "target_title": target["title"],
-            "ret_pct": round(ret * 100.0, 1),
-            "eq_sp": eq_sp,
-            "expected_cut_sp": expected_cut_sp,
-            "extra_100": extra_100,
-            "extra_200": extra_200,
-            "analysis_lines": analysis_lines,
-        }
+            ratio_after_cut = expected_cut_sp / max(eq_sp, 1.01)
+            est_100_after_cut = round(cand["min_100"] * ratio_after_cut, 2)
+            extra_100 = round(max(0.0, cand["min_100"] - est_100_after_cut), 2)
+            extra_200 = round(extra_100 * 2.0, 2)
+            m_cfg = cfg_map[code]
+            p_cfg = cfg_map[p_code]
+            sniper_key = f"{code}:{eq_sp:.2f}"
+
+            analysis_lines = [
+                f"🎯 哨兵捕捉到【外盘先行下砸 · 体彩滞后未砍】时间差窗口：{target['title']}",
+                f"1️⃣ 滞后数据：{code}({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘({cur['ext_source']})已从早盘 {b0.get('ext_now_1x2')} 砸至 {cur['ext_now_1x2']} "
+                f"(顺向 +{max(steam_morn_pp, steam_open_pp):.1f}pp，真胜率 {prob*100:.1f}%)；体彩仍停在 @{eq_sp:.2f} 未砍，单腿真实返还率高达 {ret*100:.1f}%！",
+                f"2️⃣ 砍水倒计时：按体彩 89% 赔付线测算，预计 15~45 分钟内会跟砍至 @{expected_cut_sp:.2f}（趁未砍锁票 200元 可多拿约 +{extra_200:.1f}元）。",
+                f"3️⃣ 搭档腿状态：{p_code}({p_cfg['home_cn']}vs{p_cfg['away_cn']}) 外盘现为 {p_cur['ext_now_1x2']}（日内 {p_d_morn:+.1f}pp），平稳无退水。",
+                f"4️⃣ 行动建议：👉 请立即复制上方【召唤 AI 口令】发给 AI，15秒核完最新突发伤停后即可趁体彩未砍提前锁票！",
+            ]
+            return {
+                "sniper_key": sniper_key,
+                "cand": cand,
+                "target_code": code,
+                "target_title": target["title"],
+                "ret_pct": round(ret * 100.0, 1),
+                "eq_sp": eq_sp,
+                "expected_cut_sp": expected_cut_sp,
+                "extra_100": extra_100,
+                "extra_200": extra_200,
+                "analysis_lines": analysis_lines,
+            }
     return None
 
 
@@ -888,7 +883,11 @@ def build_email_report(
       <h2 style="margin-bottom:4px;color:#1d4ed8;">{html_lib.escape(banner_title)}</h2>
       <p style="margin:2px 0;color:#4b5563;font-size:13px;">巡检时间：{now_str} ｜ 竞彩数据源：{jczq_src}</p>
       <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0;">
-        <b>📌 拍板裁决：</b>{html_lib.escape(verdict_note)}
+        <b>📌 哨兵汇报：</b>{html_lib.escape(verdict_note)}
+      </div>
+      <div style="background:#fff7ed;border:1px dashed #f97316;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#9a3412;">
+        <b>📋 一键召唤 AI 本人拍板（直接复制下面这句发到对话框）：</b><br>
+        <code style="display:block;margin-top:4px;background:#ffedd5;padding:6px 8px;border-radius:4px;color:#7c2d12;">刚收到 {now_str[:16]} 云端盘口哨（当前榜首：{html_lib.escape(best['title'] if best else '全盘低于1.62x')}），帮我联网核一下最新伤停并拍板现在该不该买！</code>
       </div>
       {ai_html}
       {sniper_html}
@@ -1057,7 +1056,10 @@ def main() -> int:
                 inversion_grab = True
                 alert_reasons.append(f"🟢 {code} 出现罕见赔率倒挂：体彩客胜 {spf[2]:.2f} > 外盘 {ext_now[2]:.2f}！")
 
-    sniper_info = detect_time_lag_sniper(best, all_matches, snapshots, baseline_matches)
+    sniper_info = detect_time_lag_sniper(opt_res.get("top3") or [], all_matches, snapshots, baseline_matches)
+    if sniper_info and sniper_info.get("cand"):
+        best = sniper_info["cand"]
+        opt_res["best"] = best
     sniper_sent_keys: List[str] = list(state.get("sniper_sent_keys") or [])
     new_sniper_trigger = bool(sniper_info and sniper_info["sniper_key"] not in sniper_sent_keys)
 
