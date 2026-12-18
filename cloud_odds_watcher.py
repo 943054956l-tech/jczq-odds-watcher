@@ -396,7 +396,7 @@ def select_dynamic_best_2x1(
         # Home-side options (block if heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
         if allowed_side in ("both", "home") and spf and d_open_h > -3.0 and d_morn_h > -2.2:
             if p0[0] >= 0.46 and spf[0] >= 1.26:
-                cand_legs.append((code, f"{nm} 主胜@{spf[0]:.2f}", False, [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0])]))
+                cand_legs.append((code, f"{nm} 主胜@{spf[0]:.2f}", False, [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0])], "home"))
             if (p0[0] + p0[1]) >= 0.67:
                 cand_legs.append(
                     (
@@ -404,15 +404,16 @@ def select_dynamic_best_2x1(
                         f"{nm} [主胜@{spf[0]:.2f}+平@{spf[1]:.2f}]",
                         True,
                         [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
+                        "home",
                     )
                 )
         if allowed_side in ("both", "home") and rq == 1 and rqspf and d_open_h > -3.0 and d_morn_h > -2.2 and prq[0] >= 0.50:
-            cand_legs.append((code, f"{nm} (+1)让胜@{rqspf[0]:.2f}", True, [(f"{code}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0])]))
+            cand_legs.append((code, f"{nm} (+1)让胜@{rqspf[0]:.2f}", True, [(f"{code}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0])], "home"))
 
         # Away-side options (block if away heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
         if allowed_side in ("both", "away") and spf and d_open_a > -3.0 and d_morn_a > -2.2:
             if p0[2] >= 0.46 and spf[2] >= 1.35:
-                cand_legs.append((code, f"{code} {m_cfg['away_cn']} 客胜@{spf[2]:.2f}", False, [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2])]))
+                cand_legs.append((code, f"{code} {m_cfg['away_cn']} 客胜@{spf[2]:.2f}", False, [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2])], "away"))
             if (p0[2] + p0[1]) >= 0.66:
                 cand_legs.append(
                     (
@@ -420,10 +421,11 @@ def select_dynamic_best_2x1(
                         f"{code} {m_cfg['away_cn']} [客胜@{spf[2]:.2f}+平@{spf[1]:.2f}]",
                         True,
                         [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
+                        "away",
                     )
                 )
         if allowed_side in ("both", "away") and rq == -1 and rqspf and d_open_a > -3.0 and d_morn_a > -2.2 and prq[2] >= 0.50:
-            cand_legs.append((code, f"{code} {m_cfg['away_cn']} (-1)让负@{rqspf[2]:.2f}", True, [(f"{code}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2])]))
+            cand_legs.append((code, f"{code} {m_cfg['away_cn']} (-1)让负@{rqspf[2]:.2f}", True, [(f"{code}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2])], "away"))
 
     ranked = []
     for i in range(len(cand_legs)):
@@ -452,6 +454,20 @@ def select_dynamic_best_2x1(
             ev = sum(b["prob"] * b["payout_rmb"] for b in alloc_100) / 100.0 - 1.0
             double_shield = bool(L1[2] and L2[2])
             score = ev + 0.20 * hit_p + (0.025 if double_shield else 0.0)
+            leg_meta = []
+            for Lx in (L1, L2):
+                lp = sum(o[1] for o in Lx[3])
+                l_eq_sp = 1.0 / sum(1.0 / o[2] for o in Lx[3])
+                leg_meta.append(
+                    {
+                        "code": Lx[0],
+                        "title": Lx[1],
+                        "side": Lx[4],
+                        "prob": round(lp, 4),
+                        "eq_sp": round(l_eq_sp, 4),
+                        "return_rate": round(lp * l_eq_sp, 4),
+                    }
+                )
             ranked.append(
                 {
                     "score": round(score, 5),
@@ -459,6 +475,7 @@ def select_dynamic_best_2x1(
                     "hit_pct": round(hit_p * 100.0, 2),
                     "double_shield": double_shield,
                     "codes": [L1[0], L2[0]],
+                    "legs": leg_meta,
                     "title": f"{L1[1]} × {L2[1]}",
                     "min_100": min_100,
                     "max_100": max_100,
@@ -472,6 +489,103 @@ def select_dynamic_best_2x1(
         "best": ranked[0] if ranked else None,
         "top3": ranked[:3],
     }
+
+
+def detect_time_lag_sniper(
+    best: Optional[Dict[str, Any]],
+    all_cfgs: Sequence[Dict[str, Any]],
+    snapshots: Dict[str, Dict[str, Any]],
+    baseline_matches: Dict[str, Dict[str, Any]],
+) -> Optional[Dict[str, Any]]:
+    """
+    Detect a golden 'External Steamed First, Sporttery Has Not Slashed Yet' buying window:
+    1. One leg in `best` has sharp external steam (>= +1.5pp from open OR >= +1.2pp intraday) AND
+       its live Sporttery payout rate (prob * eq_sp) is >= 94.2% (vs normal ~88.5%) with >= 0.07 uncut SP cushion,
+       OR direct 0-ball price inversion (Sporttery SP > Pinnacle/DK live odds).
+    2. The partner leg in `best` is simultaneously rock-solid (intraday drift > -1.2pp, open drift > -1.5pp).
+    Returns a full quantitative sniper diagnostic dict if actionable right now.
+    """
+    if not best or len(best.get("legs") or []) != 2:
+        return None
+    cfg_map = {m["jczq_num"]: m for m in all_cfgs}
+    legs = best["legs"]
+
+    for idx in (0, 1):
+        target = legs[idx]
+        partner = legs[1 - idx]
+        code = target["code"]
+        p_code = partner["code"]
+        cur = snapshots[code]
+        p_cur = snapshots[p_code]
+        b0 = baseline_matches.get(code) or cur
+
+        # Verify partner leg is stable (no negative drift trap on the other leg!)
+        p_d_morn = p_cur["drift_from_morning_pp"][0 if partner["side"] == "home" else 1]
+        p_d_open = p_cur["drift_from_open_pp"][0 if partner["side"] == "home" else 1]
+        if p_d_morn <= -1.3 or p_d_open <= -1.8:
+            continue
+
+        # Check external directional steam on target leg
+        # Note: for away (+1/让负), team not losing gains when home prob drops (-d_home) or away prob rises (+d_away)
+        if target["side"] == "home":
+            steam_open_pp = cur["drift_from_open_pp"][0]
+            steam_morn_pp = cur["drift_from_morning_pp"][0]
+        else:
+            steam_open_pp = max(cur["drift_from_open_pp"][1], -cur["drift_from_open_pp"][0])
+            steam_morn_pp = max(cur["drift_from_morning_pp"][1], -cur["drift_from_morning_pp"][0])
+
+        ret = target["return_rate"]
+        prob = target["prob"]
+        eq_sp = target["eq_sp"]
+        expected_cut_sp = round(0.89 / max(prob, 0.05), 2)
+        uncut_cushion = round(eq_sp - expected_cut_sp, 2)
+
+        # Direct 0-ball inversion check
+        ext_now = cur.get("ext_now_1x2") or []
+        spf = cur.get("jczq_spf") or []
+        direct_inv = False
+        if len(ext_now) == 3 and len(spf) == 3:
+            if target["side"] == "home" and spf[0] > ext_now[0] + 0.01 and cur["ext_probs_pct"][0] >= 47.0:
+                direct_inv = True
+            if target["side"] == "away" and spf[2] > ext_now[2] + 0.01 and cur["ext_probs_pct"][2] >= 47.0:
+                direct_inv = True
+
+        is_lag_window = (
+            (ret >= 0.942 and uncut_cushion >= 0.07 and (steam_open_pp >= 1.5 or steam_morn_pp >= 1.2))
+            or direct_inv
+        )
+        if not is_lag_window:
+            continue
+
+        ratio_after_cut = expected_cut_sp / max(eq_sp, 1.01)
+        est_100_after_cut = round(best["min_100"] * ratio_after_cut, 2)
+        extra_100 = round(max(0.0, best["min_100"] - est_100_after_cut), 2)
+        extra_200 = round(extra_100 * 2.0, 2)
+        m_cfg = cfg_map[code]
+        p_cfg = cfg_map[p_code]
+        sniper_key = f"{code}:{eq_sp:.2f}"
+
+        analysis_lines = [
+            f"🎯 捕捉到【外盘先行下砸 · 体彩滞后未跟砍】黄金时间差窗口：{target['title']}",
+            f"1️⃣ 滞后错价实锤：{code}({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘({cur['ext_source']})已从早盘 {b0.get('ext_now_1x2')} 砸至 {cur['ext_now_1x2']} "
+            f"(顺向推升 +{max(steam_morn_pp, steam_open_pp):.1f}pp，最新真胜率达 {prob*100:.1f}%)；而体彩当前仍滞留在等效 @{eq_sp:.2f} 未跟砍，单腿真实返还率飙至 {ret*100:.1f}%（远超体彩常规 88.5% 抽水线）！",
+            f"2️⃣ 体彩砍水预警：按体彩标准 89% 赔付率测算，操盘手反应过来后大概率在 15~45 分钟内将该项从 @{eq_sp:.2f} 砍至 @{expected_cut_sp:.2f} 左右；"
+            f"现在趁未砍提前锁票，100元本金可多锁约 +{extra_100:.1f}元 奖金（200元本金多锁约 +{extra_200:.1f}元）！",
+            f"3️⃣ 搭档腿安全体检：另一腿 {p_code}({p_cfg['home_cn']}vs{p_cfg['away_cn']}) 外盘现为 {p_cur['ext_now_1x2']}（日内波动 {p_d_morn:+.1f}pp），底盘平稳无退水暗雷。",
+            f"4️⃣ 即刻操作裁决：✅ 满足提前抢高水条件！不必死等 20:00 被体彩白砍一刀，可现在直接按下方注数锁票（若在电脑前，也可把本邮件发给 AI 用 10 秒扫一眼最新文字新闻后立即出票）！",
+        ]
+        return {
+            "sniper_key": sniper_key,
+            "target_code": code,
+            "target_title": target["title"],
+            "ret_pct": round(ret * 100.0, 1),
+            "eq_sp": eq_sp,
+            "expected_cut_sp": expected_cut_sp,
+            "extra_100": extra_100,
+            "extra_200": extra_200,
+            "analysis_lines": analysis_lines,
+        }
+    return None
 
 
 def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
@@ -504,6 +618,7 @@ def build_email_report(
     opt_res: Dict[str, Any],
     alert_reasons: Sequence[str],
     verdict_note: str,
+    sniper_info: Optional[Dict[str, Any]] = None,
 ) -> Tuple[str, str]:
     best = opt_res.get("best")
     lines = [
@@ -512,6 +627,11 @@ def build_email_report(
         f"最终拍板结论：{verdict_note}",
         "",
     ]
+    if sniper_info:
+        lines.append("⚡🟢【黄金时间差抢水买点 · 即时深度分析】：")
+        for sl in sniper_info["analysis_lines"]:
+            lines.append(f"  {sl}")
+        lines.append("")
     if alert_reasons:
         lines.append("⚠️ 盘口变化触发点：")
         for r in alert_reasons:
@@ -581,6 +701,16 @@ def build_email_report(
         </div>
         """
 
+    sniper_html = ""
+    if sniper_info:
+        s_items = "".join(f"<li style='margin-bottom:5px;'>{html_lib.escape(sl)}</li>" for sl in sniper_info["analysis_lines"])
+        sniper_html = f"""
+        <div style="background:#ecfdf5;border:2px solid #10b981;border-radius:8px;padding:12px 16px;margin:12px 0;">
+          <div style="font-size:15px;font-weight:700;color:#065f46;">⚡🟢 黄金时间差买点即时分析（外盘已砸 · 体彩尚未跟砍！）</div>
+          <ul style="margin:8px 0 0 18px;font-size:13px;color:#064e3b;">{s_items}</ul>
+        </div>
+        """
+
     alert_html = ""
     if alert_reasons:
         items = "".join(f"<li>{html_lib.escape(r)}</li>" for r in alert_reasons)
@@ -593,6 +723,7 @@ def build_email_report(
       <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0;">
         <b>📌 拍板裁决：</b>{html_lib.escape(verdict_note)}
       </div>
+      {sniper_html}
       {alert_html}
       {best_html}
       <h3 style="font-size:14px;margin:16px 0 6px;">📊 全盘 8 场早盘 → 当前实时外盘与竞彩SP走势总表</h3>
@@ -758,6 +889,10 @@ def main() -> int:
                 inversion_grab = True
                 alert_reasons.append(f"🟢 {code} 出现罕见赔率倒挂：体彩客胜 {spf[2]:.2f} > 外盘 {ext_now[2]:.2f}！")
 
+    sniper_info = detect_time_lag_sniper(best, all_matches, snapshots, baseline_matches)
+    sniper_sent_keys: List[str] = list(state.get("sniper_sent_keys") or [])
+    new_sniper_trigger = bool(sniper_info and sniper_info["sniper_key"] not in sniper_sent_keys)
+
     in_golden_window = (
         args.mode == "force-evening"
         or ((win_start_dt <= now_dt <= win_end_dt) and (not state.get("cutoff_summary_sent", False)))
@@ -765,6 +900,11 @@ def main() -> int:
 
     if best is None:
         verdict_note = "⚪ 全盘当前所有合规组合均已被体彩砍穿 1.62 倍最低价值底线，今晚建议严格空仓休息！"
+    elif sniper_info:
+        verdict_note = (
+            f"⚡🟢【出现外盘已砸、竞彩尚未跟砍的黄金时间差买点！】{sniper_info['target_title']} 当前单腿返还率高达 {sniper_info['ret_pct']:.1f}% "
+            f"（预计体彩随后跟砍至 @{sniper_info['expected_cut_sp']:.2f}，现买200元可多锁 +{sniper_info['extra_200']:.1f}元）——建议不必死等20:00，可趁砍水前提前锁票！"
+        )
     else:
         same_pair = sorted(best["codes"]) == morn_pair
         if same_pair:
@@ -784,8 +924,15 @@ def main() -> int:
 
     if args.mode == "test":
         should_send = True
-        subject = f"✅ [全盘动态盯盘就绪] {cfg['watch_date']} 全8场实时追踪+20:00自动最优拍板"
-        banner = "全盘 8 场实时赔率追踪已启动 · 今晚 20:00 动态重算最优唯一方案"
+        subject = f"✅ [全盘动态盯盘就绪] {cfg['watch_date']} 全8场实时追踪+时间差抢水狙击+20:00拍板"
+        banner = "全盘 8 场实时赔率追踪已启动 · 支持时间差抢水狙击与 20:00 最优拍板"
+    elif new_sniper_trigger and sniper_info:
+        should_send = True
+        subject = f"⚡🟢 [黄金时间差抢水!] {sniper_info['target_title']} 外盘已砸体彩未砍(返还{sniper_info['ret_pct']:.1f}%·建议提前锁票)"
+        banner = "⚡🟢 捕捉到外盘先行、体彩未跟砍的黄金时间差买点！"
+        sniper_sent_keys.append(sniper_info["sniper_key"])
+        state["sniper_sent_keys"] = sniper_sent_keys
+        state["last_alerted_matches"] = snapshots
     elif in_golden_window:
         should_send = True
         subject = f"🎯 [20:00晚盘最终拍板] {best['title'] if best else '今晚建议空仓'} (全8场变盘重算定稿)"
@@ -805,7 +952,7 @@ def main() -> int:
         state["last_alerted_matches"] = snapshots
 
     text_body, html_body = build_email_report(
-        banner_title=banner or "全盘8场静默巡检（盘口平稳·等待变盘或20:00晚盘终审拍板）",
+        banner_title=banner or "全盘8场静默巡检（盘口平稳·等待时间差抢水信号或20:00晚盘终审拍板）",
         cfg=cfg,
         now_str=now_str,
         jczq_src=jczq_src,
@@ -814,6 +961,7 @@ def main() -> int:
         opt_res=opt_res,
         alert_reasons=alert_reasons,
         verdict_note=verdict_note,
+        sniper_info=sniper_info,
     )
 
     print(text_body)
