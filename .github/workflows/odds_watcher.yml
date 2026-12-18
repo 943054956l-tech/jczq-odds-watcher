@@ -2,12 +2,9 @@ name: JCZQ Cloud Odds Watcher
 
 on:
   schedule:
-    # Off-peak prime minutes (:07,:17,:27,:37,:47,:57) avoid GitHub's :00/:10/:30 global cron congestion drops
-    - cron: "7,17,27,37,47,57 2-14 * * *"
-    # Dedicated redundant prime-minute triggers across the 19:58~21:15 CST evening golden verdict window
-    - cron: "58 11 * * *"
-    - cron: "13,28,43,58 12 * * *"
-    - cron: "12 13 * * *"
+    # Primary 10-min wakeup is driven punctually by cron-job.org (0,10,20,30,40,50 12-21 CST);
+    # keep 1 single 20:05 CST (12:05 UTC) native backup slot (~30 min/month) within 2,000 free monthly minutes.
+    - cron: "5 12 * * *"
   workflow_dispatch:
     inputs:
       mode:
