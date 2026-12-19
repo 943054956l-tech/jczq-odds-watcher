@@ -3,63 +3,6 @@
   "baseline": {
     "ts_cst": "2026-12-19 15:00:49 CST",
     "matches": {
-      "周六005": {
-        "home_cn": "墨尔本城",
-        "away_cn": "墨胜利",
-        "league": "澳超",
-        "kickoff_cst": "2026-12-19 16:40",
-        "is_live_ext": true,
-        "ext_source": "DraftKings",
-        "ext_open_1x2": [
-          2.4,
-          3.35,
-          2.75
-        ],
-        "ext_now_1x2": [
-          2.6,
-          3.35,
-          2.65
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          2.6,
-          3.35,
-          2.65
-        ],
-        "ext_probs_pct": [
-          36.43,
-          27.87,
-          35.7
-        ],
-        "ah": [
-          0.5,
-          1.465,
-          2.5
-        ],
-        "ou": [
-          2.5,
-          1.909,
-          1.833
-        ],
-        "jczq_spf": [
-          2.57,
-          3.17,
-          2.3
-        ],
-        "jczq_rqspf": [
-          1.45,
-          3.95,
-          5.1
-        ],
-        "en_home": "Melbourne City FC",
-        "en_away": "Melbourne Victory",
-        "espn_slug": "aus.1",
-        "espn_event_id": "401892119",
-        "espn_home_id": "11143",
-        "espn_away_id": "5328",
-        "home_record": "3-1-2",
-        "away_record": "1-5-1"
-      },
       "周六006": {
         "home_cn": "布伦特",
         "away_cn": "纽卡斯尔",
@@ -913,63 +856,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六005": {
-      "home_cn": "墨尔本城",
-      "away_cn": "墨胜利",
-      "league": "澳超",
-      "kickoff_cst": "2026-12-19 16:40",
-      "is_live_ext": true,
-      "ext_source": "DraftKings",
-      "ext_open_1x2": [
-        2.4,
-        3.35,
-        2.75
-      ],
-      "ext_now_1x2": [
-        2.35,
-        3.35,
-        3.0
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        2.35,
-        3.35,
-        3.0
-      ],
-      "ext_probs_pct": [
-        40.63,
-        27.96,
-        31.41
-      ],
-      "ah": [
-        -0.5,
-        2.2,
-        1.588
-      ],
-      "ou": [
-        2.5,
-        1.909,
-        1.833
-      ],
-      "jczq_spf": [
-        2.3,
-        2.98,
-        2.71
-      ],
-      "jczq_rqspf": [
-        1.33,
-        4.3,
-        6.45
-      ],
-      "en_home": "Melbourne City FC",
-      "en_away": "Melbourne Victory",
-      "espn_slug": "aus.1",
-      "espn_event_id": "401892119",
-      "espn_home_id": "11143",
-      "espn_away_id": "5328",
-      "home_record": "3-1-2",
-      "away_record": "1-5-1"
-    },
     "周六006": {
       "home_cn": "布伦特",
       "away_cn": "纽卡斯尔",
@@ -1711,34 +1597,34 @@
         3.93
       ],
       "ext_now_1x2": [
-        1.97,
-        3.65,
-        3.98
+        2.07,
+        3.62,
+        3.67
       ],
       "pin_now_1x2": [
-        1.97,
-        3.65,
-        3.98
+        2.07,
+        3.62,
+        3.67
       ],
       "dk_now_1x2": [
-        1.909,
-        3.4,
-        3.8
+        1.952,
+        3.45,
+        3.55
       ],
       "ext_probs_pct": [
-        49.67,
-        26.29,
-        24.04
+        47.25,
+        26.56,
+        26.19
       ],
       "ah": [
         -0.5,
-        1.98,
-        1.93
+        2.08,
+        1.84
       ],
       "ou": [
         2.75,
-        1.91,
-        1.98
+        1.9,
+        1.99
       ],
       "jczq_spf": [
         1.72,
@@ -1746,9 +1632,9 @@
         3.73
       ],
       "jczq_rqspf": [
-        3.28,
-        3.55,
-        1.81
+        3.33,
+        3.45,
+        1.82
       ],
       "en_home": "AS Roma",
       "en_away": "Juventus",
@@ -1822,5 +1708,5 @@
     }
   },
   "last_silent_seed_cst": "2026-12-19 15:00:49 CST",
-  "last_alert_sent_cst": "2026-12-19 16:10:32 CST"
+  "last_alert_sent_cst": "2026-12-19 16:40:30 CST"
 }
