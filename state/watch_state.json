@@ -3,63 +3,6 @@
   "baseline": {
     "ts_cst": "2026-12-19 13:00:47 CST",
     "matches": {
-      "周六003": {
-        "home_cn": "神户胜利",
-        "away_cn": "横滨水手",
-        "league": "日职",
-        "kickoff_cst": "2026-12-19 14:00",
-        "is_live_ext": true,
-        "ext_source": "DraftKings",
-        "ext_open_1x2": [
-          1.952,
-          3.5,
-          3.55
-        ],
-        "ext_now_1x2": [
-          2.1,
-          3.65,
-          3.25
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          2.1,
-          3.65,
-          3.25
-        ],
-        "ext_probs_pct": [
-          45.69,
-          25.49,
-          28.82
-        ],
-        "ah": [
-          -0.5,
-          2.05,
-          1.69
-        ],
-        "ou": [
-          2.5,
-          1.69,
-          2.1
-        ],
-        "jczq_spf": [
-          1.81,
-          3.5,
-          3.32
-        ],
-        "jczq_rqspf": [
-          3.5,
-          3.6,
-          1.74
-        ],
-        "en_home": "Vissel Kobe",
-        "en_away": "Yokohama F. Marinos",
-        "espn_slug": "jpn.1",
-        "espn_event_id": "401877493",
-        "espn_home_id": "7477",
-        "espn_away_id": "7116",
-        "home_record": "10-3-5",
-        "away_record": "7-10-2"
-      },
       "周六004": {
         "home_cn": "川崎前锋",
         "away_cn": "柏太阳神",
@@ -1027,63 +970,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六003": {
-      "home_cn": "神户胜利",
-      "away_cn": "横滨水手",
-      "league": "日职",
-      "kickoff_cst": "2026-12-19 14:00",
-      "is_live_ext": true,
-      "ext_source": "DraftKings",
-      "ext_open_1x2": [
-        1.952,
-        3.5,
-        3.55
-      ],
-      "ext_now_1x2": [
-        2.25,
-        3.55,
-        3.0
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        2.25,
-        3.55,
-        3.0
-      ],
-      "ext_probs_pct": [
-        42.45,
-        26.22,
-        31.33
-      ],
-      "ah": [
-        -0.5,
-        2.15,
-        1.625
-      ],
-      "ou": [
-        2.5,
-        1.667,
-        2.1
-      ],
-      "jczq_spf": [
-        1.9,
-        3.3,
-        3.22
-      ],
-      "jczq_rqspf": [
-        4.1,
-        3.45,
-        1.65
-      ],
-      "en_home": "Vissel Kobe",
-      "en_away": "Yokohama F. Marinos",
-      "espn_slug": "jpn.1",
-      "espn_event_id": "401877493",
-      "espn_home_id": "7477",
-      "espn_away_id": "7116",
-      "home_record": "10-3-5",
-      "away_record": "7-10-2"
-    },
     "周六004": {
       "home_cn": "川崎前锋",
       "away_cn": "柏太阳神",
@@ -1097,30 +983,30 @@
         2.05
       ],
       "ext_now_1x2": [
-        2.9,
-        3.6,
-        2.3
+        2.85,
+        3.5,
+        2.4
       ],
       "pin_now_1x2": null,
       "dk_now_1x2": [
-        2.9,
-        3.6,
-        2.3
+        2.85,
+        3.5,
+        2.4
       ],
       "ext_probs_pct": [
-        32.54,
-        25.91,
-        41.55
+        33.29,
+        26.83,
+        39.88
       ],
       "ah": [
         0.5,
-        1.588,
-        2.2
+        1.556,
+        2.3
       ],
       "ou": [
         2.5,
-        1.571,
-        2.35
+        1.606,
+        2.2
       ],
       "jczq_spf": [
         2.59,
@@ -2050,5 +1936,5 @@
     }
   },
   "last_silent_seed_cst": "2026-12-19 13:00:47 CST",
-  "last_alert_sent_cst": "2026-12-19 13:50:51 CST"
+  "last_alert_sent_cst": "2026-12-19 14:00:49 CST"
 }
