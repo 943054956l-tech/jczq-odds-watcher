@@ -1599,10 +1599,11 @@ def detect_external_adjustment(
         if abs(float(cur["ah"][0]) - float(prev["ah"][0])) >= 0.25:
             return f"外盘亚盘让球线变盘 {prev['ah'][0]:+g} -> {cur['ah'][0]:+g}"
 
-    # 4. External Over/Under total goals line shift >= 0.25 goals
+    # 4. External Over/Under total goals line shift: require >= 0.50 goals (or >= 0.25 goals with >= 1.2pp 1X2 shift) to avoid wasting GPT quota on 0.25 O/U micro-wiggles
     if cur.get("ou") and prev.get("ou"):
-        if abs(float(cur["ou"][0]) - float(prev["ou"][0])) >= 0.25:
-            return f"外盘大小球线变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
+        ou_diff = abs(float(cur["ou"][0]) - float(prev["ou"][0]))
+        if ou_diff >= 0.50 or (ou_diff >= 0.25 and max_step_pp >= 1.2):
+            return f"外盘大小球线大幅变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
 
     return None
 
