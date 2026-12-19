@@ -1,6 +1,8 @@
 {
-  "title": "竞彩足球全盘实时外盘异动监控与四维自动查因哨兵 (V2.0 纯事件驱动)",
+  "title": "竞彩足球当日实时外盘异动监控与四维自动查因哨兵 (V2.0 纯事件驱动)",
   "silent_when_unchanged": true,
+  "only_current_issue_day": true,
+  "match_num_prefixes": [],
   "alert_thresholds": {
     "ext_prob_step_pp": 1.5,
     "ext_prob_cum_from_baseline_pp": 2.0,

@@ -770,6 +770,24 @@ def discover_live_jczq_board(
             )
         source_label = "本地配置兜底"
 
+    # Filter by explicit match_num_prefixes or current CST weekday issue (e.g. only watch 周六* on Saturday)
+    explicit_prefixes = [str(p).strip() for p in (cfg.get("match_num_prefixes") or []) if str(p).strip()]
+    if explicit_prefixes:
+        allowed_prefixes = tuple(explicit_prefixes)
+    elif cfg.get("only_current_issue_day", True):
+        wk_names = ("周一", "周二", "周三", "周四", "周五", "周六", "周日")
+        today_prefix = wk_names[datetime.now(CST).weekday()]
+        allowed_prefixes = (today_prefix,)
+    else:
+        allowed_prefixes = ()
+
+    if allowed_prefixes:
+        filtered = [m for m in discovered if str(m.get("jczq_num", "")).startswith(allowed_prefixes)]
+        # Safety fallback only if Sporttery hasn't opened today's issue prefix yet
+        if filtered or explicit_prefixes:
+            discovered = filtered
+            source_label = f"{source_label}（仅盯{'/'.join(allowed_prefixes)}当期）"
+
     return discovered, source_label
 
 
