@@ -3,67 +3,6 @@
   "baseline": {
     "ts_cst": "2026-12-19 20:30:43 CST",
     "matches": {
-      "周六008": {
-        "home_cn": "塞维利亚",
-        "away_cn": "桑坦德",
-        "league": "西甲",
-        "kickoff_cst": "2026-12-19 21:00",
-        "is_live_ext": true,
-        "ext_source": "Pinnacle+DK",
-        "ext_open_1x2": [
-          1.52,
-          4.89,
-          6.11
-        ],
-        "ext_now_1x2": [
-          1.52,
-          5.05,
-          5.63
-        ],
-        "pin_now_1x2": [
-          1.52,
-          5.05,
-          5.63
-        ],
-        "dk_now_1x2": [
-          1.526,
-          4.8,
-          5.5
-        ],
-        "ext_probs_pct": [
-          64.75,
-          18.62,
-          16.63
-        ],
-        "ah": [
-          -1.0,
-          1.81,
-          2.13
-        ],
-        "ou": [
-          3.25,
-          1.88,
-          2.0
-        ],
-        "jczq_spf": [
-          1.38,
-          4.5,
-          5.2
-        ],
-        "jczq_rqspf": [
-          2.18,
-          3.6,
-          2.48
-        ],
-        "en_home": "Sevilla",
-        "en_away": "Racing Santander",
-        "espn_slug": "esp.1",
-        "espn_event_id": "401882758",
-        "espn_home_id": "243",
-        "espn_away_id": "87",
-        "home_record": "7-5-4",
-        "away_record": "6-3-7"
-      },
       "周六009": {
         "home_cn": "美因茨",
         "away_cn": "科隆",
@@ -734,67 +673,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六008": {
-      "home_cn": "塞维利亚",
-      "away_cn": "桑坦德",
-      "league": "西甲",
-      "kickoff_cst": "2026-12-19 21:00",
-      "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
-      "ext_open_1x2": [
-        1.52,
-        4.89,
-        6.11
-      ],
-      "ext_now_1x2": [
-        1.48,
-        5.0,
-        6.4
-      ],
-      "pin_now_1x2": [
-        1.48,
-        5.0,
-        6.4
-      ],
-      "dk_now_1x2": [
-        1.454,
-        5.0,
-        6.0
-      ],
-      "ext_probs_pct": [
-        66.59,
-        18.83,
-        14.58
-      ],
-      "ah": [
-        -1.25,
-        1.98,
-        1.94
-      ],
-      "ou": [
-        3.25,
-        1.86,
-        2.05
-      ],
-      "jczq_spf": [
-        1.27,
-        4.9,
-        6.75
-      ],
-      "jczq_rqspf": [
-        2.06,
-        3.25,
-        2.9
-      ],
-      "en_home": "Sevilla",
-      "en_away": "Racing Santander",
-      "espn_slug": "esp.1",
-      "espn_event_id": "401882758",
-      "espn_home_id": "243",
-      "espn_away_id": "87",
-      "home_record": "7-5-4",
-      "away_record": "6-3-7"
-    },
     "周六009": {
       "home_cn": "美因茨",
       "away_cn": "科隆",
@@ -1414,14 +1292,14 @@
         3.93
       ],
       "ext_now_1x2": [
-        2.17,
-        3.58,
-        3.5
+        2.18,
+        3.53,
+        3.54
       ],
       "pin_now_1x2": [
-        2.17,
-        3.58,
-        3.5
+        2.18,
+        3.53,
+        3.54
       ],
       "dk_now_1x2": [
         2.05,
@@ -1429,19 +1307,19 @@
         3.3
       ],
       "ext_probs_pct": [
-        45.22,
-        27.07,
-        27.71
+        45.05,
+        27.51,
+        27.43
       ],
       "ah": [
-        -0.5,
-        2.12,
-        1.83
+        -0.25,
+        1.88,
+        2.05
       ],
       "ou": [
         2.75,
-        1.91,
-        2.0
+        1.92,
+        1.99
       ],
       "jczq_spf": [
         1.83,
@@ -1449,8 +1327,8 @@
         3.45
       ],
       "jczq_rqspf": [
-        3.77,
-        3.5,
+        3.85,
+        3.43,
         1.7
       ],
       "en_home": "AS Roma",
@@ -1464,5 +1342,5 @@
     }
   },
   "last_silent_seed_cst": "2026-12-19 20:30:43 CST",
-  "last_alert_sent_cst": "2026-12-19 20:40:34 CST"
+  "last_alert_sent_cst": "2026-12-19 21:00:51 CST"
 }
