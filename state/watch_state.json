@@ -1,65 +1,8 @@
 {
   "watch_date": "2026-12-19",
   "baseline": {
-    "ts_cst": "2026-12-19 11:31:14 CST",
+    "ts_cst": "2026-12-19 13:00:47 CST",
     "matches": {
-      "周六001": {
-        "home_cn": "水户蜀葵",
-        "away_cn": "东京FC",
-        "league": "日职",
-        "kickoff_cst": "2026-12-19 13:00",
-        "is_live_ext": true,
-        "ext_source": "DraftKings",
-        "ext_open_1x2": [
-          6.5,
-          4.2,
-          1.444
-        ],
-        "ext_now_1x2": [
-          7.5,
-          4.5,
-          1.435
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          7.5,
-          4.5,
-          1.435
-        ],
-        "ext_probs_pct": [
-          11.72,
-          20.18,
-          68.1
-        ],
-        "ah": [
-          1.5,
-          1.606,
-          2.2
-        ],
-        "ou": [
-          2.5,
-          1.833,
-          1.909
-        ],
-        "jczq_spf": [
-          8.0,
-          4.4,
-          1.27
-        ],
-        "jczq_rqspf": [
-          2.93,
-          3.15,
-          2.08
-        ],
-        "en_home": "Mito Hollyhock",
-        "en_away": "FC Tokyo",
-        "espn_slug": "jpn.1",
-        "espn_event_id": "401877502",
-        "espn_home_id": "131701",
-        "espn_away_id": "3384",
-        "home_record": "5-5-9",
-        "away_record": "13-5-1"
-      },
       "周六002": {
         "home_cn": "长崎航海",
         "away_cn": "浦和红钻",
@@ -1141,63 +1084,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六001": {
-      "home_cn": "水户蜀葵",
-      "away_cn": "东京FC",
-      "league": "日职",
-      "kickoff_cst": "2026-12-19 13:00",
-      "is_live_ext": true,
-      "ext_source": "DraftKings",
-      "ext_open_1x2": [
-        6.5,
-        4.2,
-        1.444
-      ],
-      "ext_now_1x2": [
-        6.5,
-        4.3,
-        1.488
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        6.5,
-        4.3,
-        1.488
-      ],
-      "ext_probs_pct": [
-        13.54,
-        21.05,
-        65.41
-      ],
-      "ah": [
-        1.5,
-        1.513,
-        2.4
-      ],
-      "ou": [
-        2.5,
-        1.87,
-        1.87
-      ],
-      "jczq_spf": [
-        6.05,
-        4.0,
-        1.38
-      ],
-      "jczq_rqspf": [
-        2.52,
-        3.45,
-        2.21
-      ],
-      "en_home": "Mito Hollyhock",
-      "en_away": "FC Tokyo",
-      "espn_slug": "jpn.1",
-      "espn_event_id": "401877502",
-      "espn_home_id": "131701",
-      "espn_away_id": "3384",
-      "home_record": "5-5-9",
-      "away_record": "13-5-1"
-    },
     "周六002": {
       "home_cn": "长崎航海",
       "away_cn": "浦和红钻",
@@ -2277,6 +2163,6 @@
       "away_record": "8-7-6"
     }
   },
-  "last_silent_seed_cst": "2026-12-19 11:31:14 CST",
+  "last_silent_seed_cst": "2026-12-19 13:00:47 CST",
   "last_alert_sent_cst": "2026-12-19 12:50:32 CST"
 }
