@@ -1,65 +1,8 @@
 {
   "watch_date": "2026-12-19",
   "baseline": {
-    "ts_cst": "2026-12-19 13:00:47 CST",
+    "ts_cst": "2026-12-19 15:00:49 CST",
     "matches": {
-      "周六004": {
-        "home_cn": "川崎前锋",
-        "away_cn": "柏太阳神",
-        "league": "日职",
-        "kickoff_cst": "2026-12-19 15:00",
-        "is_live_ext": true,
-        "ext_source": "DraftKings",
-        "ext_open_1x2": [
-          3.25,
-          3.55,
-          2.05
-        ],
-        "ext_now_1x2": [
-          3.05,
-          3.6,
-          2.2
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          3.05,
-          3.6,
-          2.2
-        ],
-        "ext_probs_pct": [
-          30.75,
-          25.81,
-          43.44
-        ],
-        "ah": [
-          0.5,
-          1.645,
-          2.1
-        ],
-        "ou": [
-          2.5,
-          1.571,
-          2.35
-        ],
-        "jczq_spf": [
-          2.75,
-          3.6,
-          2.01
-        ],
-        "jczq_rqspf": [
-          1.58,
-          4.0,
-          3.9
-        ],
-        "en_home": "Kawasaki Frontale",
-        "en_away": "Kashiwa Reysol",
-        "espn_slug": "jpn.1",
-        "espn_event_id": "401877500",
-        "espn_home_id": "7112",
-        "espn_away_id": "7476",
-        "home_record": "9-4-6",
-        "away_record": "12-2-5"
-      },
       "周六005": {
         "home_cn": "墨尔本城",
         "away_cn": "墨胜利",
@@ -970,63 +913,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六004": {
-      "home_cn": "川崎前锋",
-      "away_cn": "柏太阳神",
-      "league": "日职",
-      "kickoff_cst": "2026-12-19 15:00",
-      "is_live_ext": true,
-      "ext_source": "DraftKings",
-      "ext_open_1x2": [
-        3.25,
-        3.55,
-        2.05
-      ],
-      "ext_now_1x2": [
-        2.85,
-        3.5,
-        2.4
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        2.85,
-        3.5,
-        2.4
-      ],
-      "ext_probs_pct": [
-        33.29,
-        26.83,
-        39.88
-      ],
-      "ah": [
-        0.5,
-        1.556,
-        2.3
-      ],
-      "ou": [
-        2.5,
-        1.606,
-        2.2
-      ],
-      "jczq_spf": [
-        2.59,
-        3.4,
-        2.18
-      ],
-      "jczq_rqspf": [
-        1.48,
-        4.0,
-        4.68
-      ],
-      "en_home": "Kawasaki Frontale",
-      "en_away": "Kashiwa Reysol",
-      "espn_slug": "jpn.1",
-      "espn_event_id": "401877500",
-      "espn_home_id": "7112",
-      "espn_away_id": "7476",
-      "home_record": "9-4-6",
-      "away_record": "12-2-5"
-    },
     "周六005": {
       "home_cn": "墨尔本城",
       "away_cn": "墨胜利",
@@ -1935,6 +1821,6 @@
       "away_record": "8-7-6"
     }
   },
-  "last_silent_seed_cst": "2026-12-19 13:00:47 CST",
+  "last_silent_seed_cst": "2026-12-19 15:00:49 CST",
   "last_alert_sent_cst": "2026-12-19 14:20:31 CST"
 }
