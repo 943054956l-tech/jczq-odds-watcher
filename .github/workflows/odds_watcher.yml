@@ -1,22 +1,17 @@
 name: JCZQ Cloud Odds Watcher
 
 on:
-  schedule:
-    # Primary 10-min wakeup is driven punctually by cron-job.org (0,10,20,30,40,50 12-21 CST);
-    # keep 1 single 20:05 CST (12:05 UTC) native backup slot (~30 min/month) within 2,000 free monthly minutes.
-    - cron: "5 12 * * *"
   workflow_dispatch:
     inputs:
       mode:
-        description: "运行模式：test=立即发送当前全盘快照邮件；auto=仅重大变盘或20:00晚盘拍板发送；force-evening=立即触发晚盘终审定稿"
+        description: "运行模式：auto=仅外盘出现调整时自动联网查因并发邮件(无调整0封打扰)；test=手动触发自检样例"
         required: true
-        default: "test"
+        default: "auto"
         type: choice
         options:
-          - test
           - auto
-          - force-evening
-          - dry-run-ai
+          - test
+          - dry-run-test
 
 permissions:
   contents: write
@@ -37,7 +32,7 @@ jobs:
       - name: Install lightweight HTTP client
         run: pip install --quiet -r requirements.txt
 
-      - name: Run external odds & JCZQ SP monitor
+      - name: Run external odds adjustment detector & root-cause investigator
         env:
           QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
           QQ_SMTP_AUTH_CODE: ${{ secrets.QQ_SMTP_AUTH_CODE }}
@@ -45,19 +40,19 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           MODE="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}"
-          if [ "$MODE" = "dry-run-ai" ]; then
-            python cloud_odds_watcher.py --mode force-evening --dry-run
+          if [ "$MODE" = "dry-run-test" ]; then
+            python cloud_odds_watcher.py --mode test --dry-run
           else
             python cloud_odds_watcher.py --mode "$MODE"
           fi
 
-      - name: Save alert state (prevent duplicate alert emails)
+      - name: Persist baseline / last-alerted state (prevent duplicate emails)
         run: |
           if ! git diff --quiet state/watch_state.json; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add state/watch_state.json
-            git commit -m "chore(state): record sent odds alert [skip ci]"
+            git commit -m "chore(state): update live external odds state [skip ci]"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi

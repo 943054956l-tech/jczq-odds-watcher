@@ -1,25 +1,39 @@
 # -*- coding: utf-8 -*-
 """
-JCZQ Full-Slate Real-Time Cloud Odds Watcher & Dynamic 20:00 Re-Optimizer
-=========================================================================
-Tracks ALL matches on the daily JCZQ slate every 10 minutes in GitHub Cloud (even when local PC is off):
-1. Records continuous intraday movements of Pinnacle (SteamWatch), DraftKings (ESPN), and China Sporttery SPF + RQSPF.
-2. Uses pure-Python 11x11 Dixon-Coles Poisson calibration to price both 0-ball and ±1 handicap legs dynamically.
-3. Re-optimizes the #1 highest-EV draw-protected 2x1 parlay across the ENTIRE open slate in real time
-   (automatically executing anti-shave swaps or leg replacements when daytime odds shift, just like Thursday night's 20:28 win!).
-4. Sends event-driven QQ Mail alerts on major inversions/drifts + a definitive 20:00 CST Final Verdict & 100/200 RMB stake table.
+JCZQ Full-Board Event-Driven Cloud Odds Watcher & Root-Cause Investigator (V2.0)
+================================================================================
+Core Rules (per user specification 2026-12-19):
+1. Full-Board Auto-Discovery: Automatically discovers ALL active JCZQ matches on sale from
+   China Sporttery / 500.com and pairs them with live Pinnacle (SteamWatch) + DraftKings (ESPN)
+   using the complete 350+ club CN_TEAM_ALIASES dictionary.
+2. Strictly Silent When Unchanged ("没有调整不用发邮件"):
+   - On the first poll of a new day / new match, silently records the opening/morning baseline
+     without sending any email.
+   - On every 10-minute poll (`--mode auto`), ONLY triggers an email when external sharp odds
+     (1X2 devigged probability / price, Asian Handicap line, or Over/Under line) genuinely adjust.
+   - Zero static repeat emails, zero fixed-clock spam when external odds have not moved.
+3. Automatic 4-Dimensional Root-Cause Investigation ("外盘调整要查一下原因发给我"):
+   Whenever external odds adjust on any match, automatically investigates and reports:
+   - [Dim 1 · 盘口性质与五维基本面锚定]: Fetches live season + Home/Away records & last-4-match real
+     possession/shot stats from ESPN to distinguish "overpriced opener returning to fair value"
+     (e.g. Fri007 West Brom lesson) vs "genuine break past fundamental strength".
+   - [Dim 2 · 双庄共振与大小球/亚盘联动]: Checks Pinnacle vs DraftKings sync + O/U & AH co-movement.
+   - [Dim 3 · 官宣11v11首发对比上轮主力 & ESPN伤停表]: Diffs official starting XI against last round's
+     starters (if within T-60 window) or extracts listed injuries/absences.
+   - [Dim 4 · 近48h一手权威媒体伤停/发布会快讯 & 竞彩时间差检测]: Multi-query EN + ZH sports news search
+     (strictly blocking SEO prediction spam sites) + checks whether China Sporttery lags behind.
 """
 
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 from email.header import Header
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from email.utils import formataddr
 import html as html_lib
-import itertools
 import json
 import math
 import os
@@ -44,11 +58,485 @@ HEADERS = {
         "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     )
 }
-LOG_FACT = [math.lgamma(k + 1.0) for k in range(11)]
+
+SEO_SPAM_BLACKLIST = (
+    "mightytips",
+    "forebet",
+    "footballpredictions",
+    "betora",
+    "sportsgambler",
+    "freesupertips",
+    "betimate",
+    "vitibet",
+    "windrawwin",
+    "predictz",
+    "zulubet",
+    "statarea",
+    "oddspedia",
+    "scores24",
+    "squawka",
+    "predictions today",
+    "sofascore prediction",
+    "彩票预测",
+    "红单推荐",
+    "精准推荐",
+)
+
+# Chinese league keyword -> (ESPN league slug, SteamWatch path or "")
+LEAGUE_ROUTE_MAP: Tuple[Tuple[str, str, str], ...] = (
+    ("欧冠", "uefa.champions", "/league/champions-league"),
+    ("欧罗巴", "uefa.europa", "/league/europa-league"),
+    ("欧联", "uefa.europa", "/league/europa-league"),
+    ("欧协", "uefa.europa.conf", "/league/conference-league"),
+    ("英超", "eng.1", "/league/premier-league"),
+    ("英冠", "eng.2", "/league/championship"),
+    ("英甲", "eng.3", ""),
+    ("英乙", "eng.4", ""),
+    ("英锦", "eng.trophy", ""),
+    ("足总杯", "eng.fa", ""),
+    ("英联杯", "eng.league_cup", ""),
+    ("西甲", "esp.1", "/league/la-liga"),
+    ("西乙", "esp.2", ""),
+    ("国王杯", "esp.copa_del_rey", ""),
+    ("意甲", "ita.1", "/league/serie-a"),
+    ("意乙", "ita.2", ""),
+    ("意杯", "ita.coppa_italia", ""),
+    ("意大利杯", "ita.coppa_italia", ""),
+    ("德甲", "ger.1", "/league/bundesliga"),
+    ("德乙", "ger.2", ""),
+    ("德国杯", "ger.dfb_pokal", ""),
+    ("法甲", "fra.1", "/league/ligue-1"),
+    ("法乙", "fra.2", ""),
+    ("法国杯", "fra.coupe_de_france", ""),
+    ("荷甲", "ned.1", ""),
+    ("荷乙", "ned.2", ""),
+    ("荷兰杯", "ned.cup", ""),
+    ("荷杯", "ned.cup", ""),
+    ("葡超", "por.1", ""),
+    ("葡甲", "por.2", ""),
+    ("比甲", "bel.1", ""),
+    ("比乙", "bel.2", ""),
+    ("苏超", "sco.1", ""),
+    ("苏冠", "sco.2", ""),
+    ("土超", "tur.1", ""),
+    ("奥甲", "aut.1", ""),
+    ("丹超", "den.1", ""),
+    ("挪超", "nor.1", ""),
+    ("瑞典超", "swe.1", ""),
+    ("瑞超", "swe.1", ""),
+    ("瑞士超", "sui.1", ""),
+    ("瑞士甲", "sui.2", ""),
+    ("希腊超", "gre.1", ""),
+    ("罗甲", "rou.1", ""),
+    ("波兰甲", "pol.1", ""),
+    ("芬超", "fin.1", ""),
+    ("沙特", "ksa.1", ""),
+    ("美职", "usa.1", ""),
+    ("巴甲", "bra.1", ""),
+    ("巴西杯", "bra.copa_do_brasil", ""),
+    ("解放者杯", "conmebol.libertadores", ""),
+    ("南球杯", "conmebol.sudamericana", ""),
+    ("阿甲", "arg.1", ""),
+    ("墨超", "mex.1", ""),
+    ("韩职", "kor.1", ""),
+    ("K1", "kor.1", ""),
+    ("J1", "jpn.1", ""),
+    ("J2", "jpn.2", ""),
+    ("日职", "jpn.1", ""),
+    ("日乙", "jpn.2", ""),
+    ("日联", "jpn.league_cup", ""),
+    ("亚冠", "afc.champions", ""),
+    ("欧国联", "uefa.nations", ""),
+    ("澳超", "aus.1", ""),
+    ("洲际杯", "fifa.intercontinental_cup", ""),
+)
+
+# Complete Chinese -> English team keyword map (synced with jczq-model/ext_odds_feeder.py)
+CN_TEAM_ALIASES: Dict[str, Tuple[str, ...]] = {
+    "利物浦": ("liverpool",),
+    "波尔图": ("porto",),
+    "多特蒙德": ("dortmund",),
+    "国际米兰": ("inter", "internazionale"),
+    "贝蒂斯": ("betis",),
+    "科莫": ("como",),
+    "埃因霍温": ("psv", "eindhoven"),
+    "马竞": ("atletico", "atlético"),
+    "马德里竞技": ("atletico", "atlético"),
+    "林茨": ("lask", "linz"),
+    "费内巴切": ("fenerbahce", "fenerbahçe"),
+    "朗斯": ("lens",),
+    "博德闪耀": ("bodo", "bodø", "glimt"),
+    "斯图加特": ("stuttgart",),
+    "里尔": ("lille",),
+    "阿森纳": ("arsenal",),
+    "皇马": ("real madrid",),
+    "皇家马德里": ("real madrid",),
+    "巴萨": ("barcelona",),
+    "巴塞罗那": ("barcelona",),
+    "曼城": ("manchester city", "man city"),
+    "拜仁": ("bayern",),
+    "罗马": ("roma",),
+    "里斯本": ("sporting",),
+    "那不勒斯": ("napoli",),
+    "布鲁日": ("brugge",),
+    "维拉": ("aston villa",),
+    "巴黎圣曼": ("saint-germain", "psg"),
+    "巴黎圣日耳曼": ("saint-germain", "psg"),
+    "巴黎FC": ("paris fc",),
+    "大巴黎": ("saint-germain", "psg"),
+    "曼联": ("manchester united", "man utd"),
+    "莱红牛": ("leipzig",),
+    "莱比锡": ("leipzig",),
+    "比利亚雷": ("villarreal",),
+    "马赛": ("marseille",),
+    "塞尔塔": ("celta",),
+    "比亚韦": ("jagiellonia", "bialystok", "białystok"),
+    "乔治罗尼亚": ("jagiellonia", "bialystok"),
+    "水晶宫": ("crystal palace",),
+    "安德莱": ("anderlecht",),
+    "霍芬海姆": ("hoffenheim",),
+    "阿尔克马": (" az ", "alkmaar"),
+    "格风暴": ("sturm", "graz"),
+    "格拉茨": ("sturm", "graz"),
+    "AC米兰": ("milan",),
+    "桑德兰": ("sunderland",),
+    "里昂": ("lyon",),
+    "圣吉联合": ("union", "gilloise"),
+    "勒沃库森": ("leverkusen",),
+    "贝西克塔": ("besiktas", "beşiktaş"),
+    "伯恩茅斯": ("bournemouth",),
+    "比尔森": ("plzen", "plzeň"),
+    "雷恩": ("rennes", "rennais"),
+    "萨格勒布": ("dinamo zagreb", "zagreb"),
+    "采列": ("celje",),
+    "奥林匹亚": ("olympiakos", "olympiacos"),
+    "奥莫尼亚": ("omonia", "omonoia"),
+    "凯尔特人": ("celtic",),
+    "奈梅亨": ("nijmegen", " nec "),
+    "弗赖堡": ("freiburg",),
+    "帕纳辛纳": ("panathinaikos",),
+    "哥本哈根": ("copenhagen", "københavn"),
+    "卢加诺": ("lugano",),
+    "赫塔费": ("getafe",),
+    "中日德兰": ("midtjylland",),
+    "布兰": ("brann",),
+    "布拉加": ("braga",),
+    "特拉布宗": ("trabzonspor",),
+    "亚特兰大": ("atalanta",),
+    "本菲卡": ("benfica",),
+    "皇家社会": ("real sociedad",),
+    "萨尔茨堡": ("salzburg",),
+    "布拉格斯巴达": ("sparta prague", "sparta"),
+    "波兹南": ("lech", "poznan"),
+    "费伦茨": ("ferencvaros", "ferencváros"),
+    "圣特赖登": ("truiden", "truidense"),
+    "圣图尔登": ("truiden", "truidense"),
+    "阿贾克斯": ("ajax",),
+    "哈茨": ("hearts",),
+    "哈伊杜克": ("hajduk",),
+    "北西兰": ("nordsjaelland", "nordsjælland"),
+    "奥胡斯": (" agf ", "aarhus"),
+    "特温特": ("twente",),
+    "图恩": ("thun",),
+    "根特": ("gent",),
+    "切尔西": ("chelsea",),
+    "热刺": ("tottenham", "spurs"),
+    "埃弗顿": ("everton",),
+    "诺丁汉": ("nottingham", "forest"),
+    "西汉姆": ("west ham",),
+    "狼队": ("wolverhampton", "wolves"),
+    "伍尔弗汉普顿": ("wolverhampton", "wolves"),
+    "布莱顿": ("brighton",),
+    "富勒姆": ("fulham",),
+    "布伦特": ("brentford",),
+    "纽卡斯尔": ("newcastle united", "newcastle"),
+    "利兹联": ("leeds",),
+    "伊普斯": ("ipswich",),
+    "莱斯特城": ("leicester",),
+    "南安普敦": ("southampton",),
+    "南安普顿": ("southampton",),
+    "伯恩利": ("burnley",),
+    "西布罗姆": ("west brom",),
+    "西布朗": ("west brom",),
+    "谢菲联": ("sheffield united", "sheff utd"),
+    "谢菲尔德联": ("sheffield united", "sheff utd"),
+    "谢菲尔德星期三": ("sheffield wednesday",),
+    "考文垂": ("coventry",),
+    "赫尔城": ("hull",),
+    "伯明翰": ("birmingham",),
+    "米尔沃尔": ("millwall",),
+    "查尔顿": ("charlton",),
+    "沃特福德": ("watford",),
+    "卡迪夫": ("cardiff",),
+    "斯旺西": ("swansea",),
+    "米堡": ("middlesbrough",),
+    "米德尔斯堡": ("middlesbrough",),
+    "诺维奇": ("norwich",),
+    "布莱克本": ("blackburn",),
+    "女王巡游": ("queens park", "qpr"),
+    "女王公园巡游者": ("queens park", "qpr"),
+    "女王公园": ("queen's park", "queens park", "qpr"),
+    "斯托克城": ("stoke",),
+    "德比郡": ("derby",),
+    "布里斯托": ("bristol city",),
+    "普雷斯顿": ("preston",),
+    "朴茨茅斯": ("portsmouth",),
+    "普利茅斯": ("plymouth",),
+    "牛津联": ("oxford",),
+    "卢顿": ("luton",),
+    "雷克斯": ("wrexham",),
+    "雷克瑟姆": ("wrexham",),
+    "博尔顿": ("bolton",),
+    "彼得堡联": ("peterborough",),
+    "林肯城": ("lincoln city",),
+    "巴恩斯利": ("barnsley",),
+    "哈德斯": ("huddersfield",),
+    "雷丁": ("reading",),
+    "维冈": ("wigan",),
+    "尤文": ("juventus",),
+    "佛罗伦萨": ("fiorentina",),
+    "拉齐奥": ("lazio",),
+    "博洛尼亚": ("bologna",),
+    "乌迪内斯": ("udinese",),
+    "卡利亚里": ("cagliari",),
+    "威尼斯": ("venezia",),
+    "维罗纳": ("verona",),
+    "萨索洛": ("sassuolo",),
+    "帕尔马": ("parma",),
+    "热那亚": ("genoa",),
+    "蒙扎": ("monza",),
+    "都灵": ("torino",),
+    "莱切": ("lecce",),
+    "恩波利": ("empoli",),
+    "弗洛西诺": ("frosinone",),
+    "弗罗西诺内": ("frosinone",),
+    "巴勒莫": ("palermo",),
+    "克雷莫纳": ("cremonese",),
+    "比萨": ("pisa",),
+    "桑普": ("sampdoria",),
+    "切塞纳": ("cesena",),
+    "斯佩齐亚": ("spezia",),
+    "奥萨苏纳": ("osasuna",),
+    "毕尔巴鄂": ("athletic", "bilbao"),
+    "西班牙人": ("espanyol",),
+    "巴列卡诺": ("rayo", "vallecano"),
+    "巴伦西亚": ("valencia",),
+    "瓦伦西亚": ("valencia",),
+    "塞维利亚": ("sevilla",),
+    "马略卡": ("mallorca",),
+    "阿拉维斯": ("alaves", "alavés"),
+    "赫罗纳": ("girona",),
+    "拉斯帕尔马斯": ("las palmas",),
+    "巴利亚多利德": ("valladolid",),
+    "莱万特": ("levante",),
+    "埃尔切": ("elche",),
+    "桑坦德": ("racing santander", "santander"),
+    "拉科": ("deportivo", "coruna", "coruña"),
+    "马拉加": ("malaga", "málaga"),
+    "阿尔梅里亚": ("almeria", "almería"),
+    "格拉纳达": ("granada",),
+    "埃瓦尔": ("eibar",),
+    "萨拉戈萨": ("zaragoza",),
+    "希洪": ("gijon", "gijón"),
+    "奥维耶多": ("oviedo",),
+    "加的斯": ("cadiz", "cádiz"),
+    "莱加内斯": ("leganes", "leganés"),
+    "门兴": ("monchengladbach", "mönchengladbach", "gladbach"),
+    "法兰克福": ("frankfurt",),
+    "奥格斯堡": ("augsburg",),
+    "科隆": ("cologne", "köln", "koln"),
+    "不来梅": ("werder", "bremen"),
+    "不莱梅": ("werder", "bremen"),
+    "柏林联合": ("union berlin",),
+    "柏林联": ("union berlin",),
+    "美因茨": ("mainz",),
+    "沃尔夫斯堡": ("wolfsburg",),
+    "狼堡": ("wolfsburg",),
+    "圣保利": ("st. pauli", "st pauli"),
+    "柏林赫塔": ("hertha",),
+    "波鸿": ("bochum",),
+    "海登海姆": ("heidenheim",),
+    "基尔": ("holstein kiel", " kiel "),
+    "汉堡": ("hamburger", "hamburg"),
+    "沙尔克": ("schalke",),
+    "汉诺威": ("hannover",),
+    "帕德博恩": ("paderborn",),
+    "埃沃斯堡": ("elversberg",),
+    "马格德堡": ("magdeburg",),
+    "纽伦堡": ("nurnberg", "nürnberg"),
+    "凯泽斯劳滕": ("kaiserslautern",),
+    "比勒费尔德": ("bielefeld",),
+    "卡尔斯鲁厄": ("karlsruhe", "karlsruher"),
+    "达姆施塔": ("darmstadt",),
+    "菲尔特": ("fürth", "furth", "greuther"),
+    "不伦瑞克": ("braunschweig",),
+    "德累斯顿": ("dresden",),
+    "奥斯纳": ("osnabrück", "osnabruck"),
+    "科特布斯": ("cottbus",),
+    "摩纳哥": ("monaco",),
+    "尼斯": (" nice ", "ogc nice"),
+    "斯特拉斯": ("strasbourg",),
+    "布雷斯特": ("brest",),
+    "勒阿弗尔": ("le havre", "havre"),
+    "欧塞尔": ("auxerre",),
+    "图卢兹": ("toulouse",),
+    "南特": ("nantes",),
+    "兰斯": ("reims",),
+    "蒙彼利埃": ("montpellier",),
+    "昂热": ("angers",),
+    "圣埃蒂安": ("saint-etienne", "saint-étienne", "st etienne"),
+    "洛里昂": ("lorient",),
+    "梅斯": ("metz",),
+    "克莱蒙": ("clermont",),
+    "费耶诺德": ("feyenoord",),
+    "海伦芬": ("heerenveen",),
+    "前进之鹰": ("go ahead",),
+    "乌德勒支": ("utrecht",),
+    "兹沃勒": ("zwolle", "pec "),
+    "格罗宁根": ("groningen",),
+    "威廉二世": ("willem ii",),
+    "特尔斯达": ("telstar",),
+    "SBV精英": ("excelsior",),
+    "福图纳": ("fortuna sittard", "sittard"),
+    "鹿斯巴达": ("sparta rotterdam",),
+    "鹿特丹斯巴达": ("sparta rotterdam",),
+    "海牙": ("den haag", "ado "),
+    "坎布尔": ("cambuur",),
+    "赫拉克勒": ("heracles",),
+    "福伦丹": ("volendam",),
+    "格拉夫": ("graafschap",),
+    "布雷达": ("breda", "nac "),
+    "瓦尔韦克": ("waalwijk", "rkc"),
+    "阿尔梅勒": ("almere",),
+    "罗达JC": ("roda",),
+    "埃门": ("emmen",),
+    "芬洛": ("venlo", "vvv"),
+    "登博思": ("den bosch",),
+    "邓伯什": ("den bosch",),
+    "多德雷赫特": ("dordrecht",),
+    "吉维森特": ("gil vicente",),
+    "吉尔维森特": ("gil vicente",),
+    "阿罗卡": ("arouca",),
+    "卡萨皮亚": ("casa pia",),
+    "法马利康": ("famalicao", "famalicão"),
+    "吉马良斯": ("guimaraes", "guimarães", "vitoria sc"),
+    "圣克拉拉": ("santa clara",),
+    "摩雷伦斯": ("moreirense",),
+    "埃斯托里尔": ("estoril",),
+    "里奥阿维": ("rio ave",),
+    "葡国民": ("nacional",),
+    "亨克": ("genk",),
+    "鲁汶": ("leuven",),
+    "标准列日": ("standard liege", "standard liège", "standard"),
+    "沙勒罗瓦": ("charleroi",),
+    "安特卫普": ("antwerp",),
+    "流浪者": ("rangers",),
+    "阿伯丁": ("aberdeen",),
+    "希伯尼安": ("hibernian",),
+    "邓迪联": ("dundee united",),
+    "巴塞尔": ("basel",),
+    "年轻人": ("young boys",),
+    "苏黎世": ("zurich", "zürich"),
+    "加拉塔萨": ("galatasaray",),
+    "贝红星": ("crvena zvezda", "red star belgrade"),
+    "雅典AEK": ("aek athens", "aek "),
+    "塞萨洛尼基": ("paok",),
+    "神户胜利": ("vissel", "kobe"),
+    "清水心跳": ("shimizu",),
+    "清水鼓动": ("shimizu",),
+    "大阪钢巴": ("gamba", "gosaka"),
+    "东京绿茵": ("tokyo verdy", "verdy"),
+    "广岛三箭": ("hiroshima", "sanfrecce"),
+    "鹿岛鹿角": ("kashima",),
+    "磐田喜悦": ("iwata", "jubilo"),
+    "新潟天鹅": ("niigata", "albirex"),
+    "大阪樱花": ("cerezo", "cosaka"),
+    "町田泽维": ("machida",),
+    "柏太阳神": ("kashiwa", "reysol"),
+    "浦和红钻": ("urawa",),
+    "川崎前锋": ("kawasaki", "frontale"),
+    "横滨水手": ("marinos", "fmarinos"),
+    "横滨FC": ("yokohama fc",),
+    "FC东京": ("fc tokyo", "fctokyo"),
+    "东京FC": ("fc tokyo", "fctokyo"),
+    "名古屋鲸": ("nagoya", "grampus"),
+    "福冈黄蜂": ("fukuoka", "avispa"),
+    "京都": ("kyoto", "sanga"),
+    "湘南海洋": ("shonan", "bellmare"),
+    "冈山绿雉": ("okayama", "fagiano"),
+    "水户蜀葵": ("mito", "hollyhock"),
+    "长崎航海": ("nagasaki", "v-varen"),
+    "千叶市原": ("jef united", "chiba"),
+    "仙台七夕": ("vegalta", "sendai"),
+    "大宫松鼠": ("omiya", "ardija"),
+    "鸟栖砂岩": ("sagan", "tosu"),
+    "札幌冈萨多": ("consadole", "sapporo"),
+    "阿德莱德": ("adelaide",),
+    "麦克阿瑟": ("macarthur",),
+    "珀斯": ("perth",),
+    "墨尔本城": ("melbourne city",),
+    "墨胜利": ("melbourne victory",),
+    "墨尔本胜利": ("melbourne victory",),
+    "纽喷气机": ("newcastle jets",),
+    "中央海岸": ("central coast", "mariners"),
+    "布里斯班": ("brisbane", "roar"),
+    "悉尼": ("sydney",),
+    "奥克兰": ("auckland",),
+    "惠灵顿": ("wellington", "phoenix"),
+    "西悉尼": ("western sydney", "wanderers"),
+    "温哥华": ("vancouver", "whitecaps"),
+    "新英格兰": ("new england", "revolution"),
+    "迈阿密": ("inter miami", "miami"),
+    "圣路易斯": ("st. louis", "st louis"),
+    "洛杉矶FC": ("lafc", "los angeles fc"),
+    "洛杉矶银河": ("la galaxy", "galaxy"),
+    "哥伦布": ("columbus", "crew"),
+    "辛辛那提": ("cincinnati",),
+    "西雅图": ("seattle", "sounders"),
+    "纽约红牛": ("new york red bulls", "ny red bulls"),
+    "纽约城": ("new york city", "nycfc"),
+    "奥兰多": ("orlando",),
+    "亚特兰大联": ("atlanta united",),
+    "休斯敦": ("houston", "dynamo"),
+    "全北现代": ("jeonbuk",),
+    "蔚山": ("ulsan",),
+    "首尔FC": ("fc seoul",),
+    "浦项": ("pohang",),
+    "仁川联": ("incheon",),
+    "大田": ("daejeon",),
+    "江原": ("gangwon",),
+    "金泉尚武": ("gimcheon",),
+    "济州": ("jeju",),
+    "维京": (" viking ", "viking fk"),
+    "利勒斯特": ("lillestrom", "lillestrøm"),
+    "罗森博格": ("rosenborg",),
+    "莫尔德": ("molde",),
+    "马尔默": ("malmo", "malmö"),
+    "哈马比": ("hammarby",),
+    "佐加顿斯": ("djurgarden", "djurgården"),
+    "索尔纳": (" aik ", "solna"),
+    "赫尔辛基": ("hjk", "helsinki"),
+    "库奥皮奥": ("kups", "kuopio"),
+    "弗拉门戈": ("flamengo",),
+    "弗鲁米嫩": ("fluminense",),
+    "帕梅拉斯": ("palmeiras",),
+    "帕尔梅拉斯": ("palmeiras",),
+    "博塔弗戈": ("botafogo",),
+    "科林蒂安": ("corinthians",),
+    "格雷米奥": ("gremio", "grêmio"),
+    "桑托斯": ("santos",),
+    "圣保罗": ("sao paulo", "são paulo"),
+    "巴西国际": ("internacional",),
+    "米竞技": ("atletico mineiro", "atlético-mg", "mineiro"),
+    "利雅得新月": ("al-hilal", "al hilal"),
+    "利雅得胜利": ("al-nassr", "al nassr"),
+    "吉达国民": ("al-ahli", "al ahli"),
+    "吉达联合": ("al-ittihad", "al ittihad"),
+}
 
 
 def devig_power(odds: Sequence[float]) -> List[float]:
-    raw = [1.0 / float(o) for o in odds]
+    raw = [1.0 / max(float(o), 1.01) for o in odds]
     if sum(raw) <= 1.000001:
         s0 = sum(raw)
         return [r / s0 for r in raw]
@@ -63,85 +551,6 @@ def devig_power(odds: Sequence[float]) -> List[float]:
     ps = [r ** k for r in raw]
     s = sum(ps)
     return [p / s for p in ps]
-
-
-def build_dc_matrix_pure(lh: float, la: float, rho: float = -0.06) -> List[List[float]]:
-    """Pure-Python 11x11 Dixon-Coles score matrix (zero numpy/scipy dependency)."""
-    lh = max(0.10, min(6.0, lh))
-    la = max(0.10, min(6.0, la))
-    ph = [math.exp(k * math.log(lh) - lh - LOG_FACT[k]) for k in range(11)]
-    pa = [math.exp(k * math.log(la) - la - LOG_FACT[k]) for k in range(11)]
-    ph[10] += max(0.0, 1.0 - sum(ph))
-    pa[10] += max(0.0, 1.0 - sum(pa))
-    mat = [[ph[i] * pa[j] for j in range(11)] for i in range(11)]
-    r_min = max(-1.0 / max(lh * la, 1e-6) + 1e-4, -0.20)
-    r_max = min(1.0 / max(lh, la, 1e-6) - 1e-4, 0.20)
-    r_eff = max(r_min, min(r_max, rho))
-    mat[0][0] *= max(0.0, 1.0 - lh * la * r_eff)
-    mat[0][1] *= max(0.0, 1.0 + lh * r_eff)
-    mat[1][0] *= max(0.0, 1.0 + la * r_eff)
-    mat[1][1] *= max(0.0, 1.0 - r_eff)
-    tot = sum(sum(row) for row in mat)
-    return [[v / tot for v in row] for row in mat]
-
-
-def rq_probs_from_dc(
-    p1x2: Sequence[float],
-    rq: int,
-    ou: Optional[Sequence[float]],
-    default_tot: float = 2.75,
-) -> Tuple[float, float, float]:
-    """Calibrate (lam_h, lam_a) to match devigged 1X2 and O/U total goals, returning exact RQ (胜,平,负) probs."""
-    pw_t, pd_t, pl_t = float(p1x2[0]), float(p1x2[1]), float(p1x2[2])
-    tot_goal = float(default_tot)
-    if ou and len(ou) == 3:
-        line, oo, uo = float(ou[0]), float(ou[1]), float(ou[2])
-        p_ov = devig_power([oo, uo])[0]
-        # Smooth implied total goals around line
-        tot_goal = max(1.65, min(4.60, line + 0.5 + (p_ov - 0.50) * 1.65))
-
-    # Coordinate search over share s = lam_h / tot_goal in (0.08..0.92) & tot_goal refinement
-    best_s = 0.52
-    best_err = 1e9
-    for step in range(85):
-        s = 0.08 + step * 0.01
-        mat = build_dc_matrix_pure(tot_goal * s, tot_goal * (1.0 - s))
-        pw = sum(mat[i][j] for i in range(11) for j in range(11) if i > j)
-        pd = sum(mat[i][i] for i in range(11))
-        pl = 1.0 - pw - pd
-        err = (pw - pw_t) ** 2 + 0.6 * (pd - pd_t) ** 2 + (pl - pl_t) ** 2
-        if err < best_err:
-            best_err, best_s = err, s
-
-    mat = build_dc_matrix_pure(tot_goal * best_s, tot_goal * (1.0 - best_s))
-    pr_w, pr_d, pr_l = 0.0, 0.0, 0.0
-    for i in range(11):
-        for j in range(11):
-            d = (i + rq) - j
-            if d > 0:
-                pr_w += mat[i][j]
-            elif d == 0:
-                pr_d += mat[i][j]
-            else:
-                pr_l += mat[i][j]
-    s_rq = pr_w + pr_d + pr_l
-    pr_w, pr_d, pr_l = pr_w / s_rq, pr_d / s_rq, pr_l / s_rq
-    # Exact algebraic consistency for RQ = ±1:
-    # rq == -1 => (-1)让负 is (i <= j) == pd_t + pl_t; (-1)让胜 + (-1)让平 == pw_t
-    if rq == -1:
-        exact_l = max(0.0, min(1.0, pd_t + pl_t))
-        rem_h = max(0.0, 1.0 - exact_l)
-        sub = pr_w + pr_d
-        if sub > 1e-9:
-            return rem_h * (pr_w / sub), rem_h * (pr_d / sub), exact_l
-    # rq == +1 => (+1)让胜 is (i >= j) == pw_t + pd_t; (+1)让平 + (+1)让负 == pl_t
-    elif rq == 1:
-        exact_w = max(0.0, min(1.0, pw_t + pd_t))
-        rem_a = max(0.0, 1.0 - exact_w)
-        sub = pr_d + pr_l
-        if sub > 1e-9:
-            return exact_w, rem_a * (pr_d / sub), rem_a * (pr_l / sub)
-    return pr_w, pr_d, pr_l
 
 
 def american_to_decimal(val: Any) -> Optional[float]:
@@ -161,576 +570,901 @@ def american_to_decimal(val: Any) -> Optional[float]:
     return round(1.0 + v / 100.0, 4) if v > 0 else round(1.0 + 100.0 / abs(v), 4)
 
 
-def parse_cst(dt_str: str) -> datetime:
+def parse_cst(dt_str: str) -> Optional[datetime]:
+    if not dt_str:
+        return None
+    s = dt_str.strip()
     for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M"):
         try:
-            return datetime.strptime(dt_str.strip(), fmt).replace(tzinfo=CST)
+            return datetime.strptime(s, fmt).replace(tzinfo=CST)
         except ValueError:
             continue
-    raise ValueError(f"Cannot parse CST datetime: {dt_str}")
+    return None
 
 
-def fetch_jczq_live_all(sess: requests.Session) -> Tuple[Dict[str, List[float]], str]:
-    """Fetch real-time JCZQ 0-ball SPF and handicap RQSPF for all active matches."""
-    out: Dict[str, List[float]] = {}
+def route_league(cn_league: str) -> Tuple[str, str]:
+    lg = (cn_league or "").strip()
+    for kw, espn_slug, sw_path in LEAGUE_ROUTE_MAP:
+        if kw in lg:
+            return espn_slug, sw_path
+    return "", ""
+
+
+def is_youth_team(name: str) -> bool:
+    s = (name or "").lower()
+    return any(tok in s for tok in ("青年", "预备", "b队", "u21", "u23", "jong ", " ii", "club nxt", " b "))
+
+
+def cn_matches_en(cn_name: str, en_name: str) -> bool:
+    cn = (cn_name or "").strip()
+    en_raw = (en_name or "").strip()
+    if not cn or not en_raw:
+        return False
+    if is_youth_team(cn) != is_youth_team(en_raw):
+        return False
+    en = f" {en_raw.lower()} "
+    for kw, aliases in CN_TEAM_ALIASES.items():
+        if kw in cn:
+            if any(al.lower() in en for al in aliases):
+                return True
+    return False
+
+
+def discover_live_jczq_board(
+    sess: requests.Session,
+    cfg: Dict[str, Any],
+) -> Tuple[List[Dict[str, Any]], str]:
+    """
+    Dynamically fetch ALL active JCZQ matches from Sporttery official gateway (fallback 500.com -> watch_config.json).
+    Merges any match-specific notes from watch_config.json if present.
+    """
+    cfg_overrides = {
+        m["jczq_num"]: m for m in (cfg.get("all_slate_matches") or []) if m.get("jczq_num")
+    }
+    discovered: List[Dict[str, Any]] = []
+    source_label = ""
+
+    # 1. Official China Sporttery API
     try:
         sp_url = (
             "https://webapi.sporttery.cn/gateway/uniform/football/"
             "getMatchCalculatorV1.qry?poolCode=had,hhad&channel=c"
         )
-        r = sess.get(sp_url, timeout=6)
+        r = sess.get(sp_url, timeout=8)
         if r.status_code == 200:
             data = r.json()
             for sub in ((data.get("value") or {}).get("matchInfoList") or []):
                 for m in (sub.get("subMatchList") or []):
-                    mnum = str(m.get("matchNumStr") or "").strip()
+                    code = str(m.get("matchNumStr") or "").strip()
+                    if not code:
+                        continue
+                    lg = str(m.get("leagueAbbName") or m.get("leagueAllName") or "").strip()
+                    home_cn = str(m.get("homeTeamAbbName") or m.get("homeTeamAllName") or "").strip()
+                    away_cn = str(m.get("awayTeamAbbName") or m.get("awayTeamAllName") or "").strip()
+                    m_date = str(m.get("matchDate") or "").strip()
+                    m_time = str(m.get("matchTime") or "").strip()
+                    ko_cst = f"{m_date} {m_time[:5]}".strip() if (m_date and m_time) else ""
                     had = m.get("had") or {}
-                    if mnum and had.get("h") and had.get("d") and had.get("a"):
-                        out[mnum] = [round(float(had["h"]), 2), round(float(had["d"]), 2), round(float(had["a"]), 2)]
                     hhad = m.get("hhad") or {}
-                    if mnum and hhad.get("h") and hhad.get("d") and hhad.get("a"):
-                        out[f"{mnum}_RQ"] = [round(float(hhad["h"]), 2), round(float(hhad["d"]), 2), round(float(hhad["a"]), 2)]
-            if out:
-                return out, "体彩官网实时"
+                    spf = (
+                        [round(float(had["h"]), 2), round(float(had["d"]), 2), round(float(had["a"]), 2)]
+                        if (had.get("h") and had.get("d") and had.get("a"))
+                        else None
+                    )
+                    rqspf = (
+                        [round(float(hhad["h"]), 2), round(float(hhad["d"]), 2), round(float(hhad["a"]), 2)]
+                        if (hhad.get("h") and hhad.get("d") and hhad.get("a"))
+                        else None
+                    )
+                    rq_raw = hhad.get("fixedodds") or m.get("goalLine") or "-1"
+                    try:
+                        rq_val = int(float(str(rq_raw).replace("+", "")))
+                    except ValueError:
+                        rq_val = -1
+                    espn_slug, sw_path = route_league(lg)
+                    ov = cfg_overrides.get(code) or {}
+                    discovered.append(
+                        {
+                            "jczq_num": code,
+                            "league": lg or ov.get("league", ""),
+                            "espn_slug": ov.get("espn_slug") or espn_slug,
+                            "steamwatch_path": ov.get("steamwatch_path") or sw_path,
+                            "kickoff_cst": ko_cst or ov.get("kickoff_cst", ""),
+                            "home_cn": home_cn or ov.get("home_cn", ""),
+                            "away_cn": away_cn or ov.get("away_cn", ""),
+                            "home_en_keywords": ov.get("home_en_keywords") or [],
+                            "away_en_keywords": ov.get("away_en_keywords") or [],
+                            "rq": rq_val,
+                            "jczq_spf": spf,
+                            "jczq_rqspf": rqspf,
+                            "fundamental_note": ov.get("fundamental_note", ""),
+                        }
+                    )
+            if discovered:
+                source_label = "体彩官网实时全盘"
     except Exception:
         pass
 
+    # 2. Fallback: 500.com JCZQ live trade board
+    if not discovered:
+        try:
+            r2 = sess.get("https://trade.500.com/jczq/", timeout=8)
+            if r2.status_code == 200:
+                html = r2.content.decode("gb18030", errors="ignore")
+                rows = re.findall(r'<tr[^>]*class="[^"]*bet-tb-tr[^"]*"[^>]*>[\s\S]*?</tr>', html)
+                for row in rows:
+                    is_end = re.search(r'data-isend="([^"]+)"', row)
+                    if is_end and is_end.group(1) == "1":
+                        continue
+                    mnum_m = re.search(r'data-matchnum="([^"]+)"', row)
+                    if not mnum_m:
+                        continue
+                    code = mnum_m.group(1).strip()
+                    lg_m = re.search(r'data-simpleleague="([^"]+)"', row)
+                    lg = lg_m.group(1).strip() if lg_m else ""
+                    ht_m = re.search(r'data-homesxname="([^"]+)"', row)
+                    at_m = re.search(r'data-awaysxname="([^"]+)"', row)
+                    home_cn = ht_m.group(1).strip() if ht_m else ""
+                    away_cn = at_m.group(1).strip() if at_m else ""
+                    mdate_m = re.search(r'data-matchdate="([^"]+)"', row)
+                    mtime_m = re.search(r'data-matchtime="([^"]+)"', row)
+                    ko_cst = f"{mdate_m.group(1) if mdate_m else ''} {mtime_m.group(1) if mtime_m else ''}".strip()
+                    rq_m = re.search(r'data-rangqiu="([^"]+)"', row)
+                    try:
+                        rq_val = int(float(rq_m.group(1))) if rq_m else -1
+                    except ValueError:
+                        rq_val = -1
+
+                    sp_pairs = re.findall(r'data-type="nspf"[^>]*data-value="([^"]+)"[^>]*data-sp="([^"]+)"', row)
+                    nmap = {k: float(v) for k, v in sp_pairs if v and v != "--"}
+                    spf = [round(nmap["3"], 2), round(nmap["1"], 2), round(nmap["0"], 2)] if all(k in nmap for k in ("3", "1", "0")) else None
+
+                    rq_pairs = re.findall(r'data-type="spf"[^>]*data-value="([^"]+)"[^>]*data-sp="([^"]+)"', row)
+                    rmap = {k: float(v) for k, v in rq_pairs if v and v != "--"}
+                    rqspf = [round(rmap["3"], 2), round(rmap["1"], 2), round(rmap["0"], 2)] if all(k in rmap for k in ("3", "1", "0")) else None
+
+                    espn_slug, sw_path = route_league(lg)
+                    ov = cfg_overrides.get(code) or {}
+                    discovered.append(
+                        {
+                            "jczq_num": code,
+                            "league": lg or ov.get("league", ""),
+                            "espn_slug": ov.get("espn_slug") or espn_slug,
+                            "steamwatch_path": ov.get("steamwatch_path") or sw_path,
+                            "kickoff_cst": ko_cst or ov.get("kickoff_cst", ""),
+                            "home_cn": home_cn or ov.get("home_cn", ""),
+                            "away_cn": away_cn or ov.get("away_cn", ""),
+                            "home_en_keywords": ov.get("home_en_keywords") or [],
+                            "away_en_keywords": ov.get("away_en_keywords") or [],
+                            "rq": rq_val,
+                            "jczq_spf": spf,
+                            "jczq_rqspf": rqspf,
+                            "fundamental_note": ov.get("fundamental_note", ""),
+                        }
+                    )
+                if discovered:
+                    source_label = "500竞彩实时全盘"
+        except Exception:
+            pass
+
+    # 3. Last-resort fallback: watch_config.json
+    if not discovered:
+        for ov in (cfg.get("all_slate_matches") or []):
+            espn_slug, sw_path = route_league(ov.get("league", ""))
+            discovered.append(
+                {
+                    "jczq_num": ov["jczq_num"],
+                    "league": ov.get("league", ""),
+                    "espn_slug": ov.get("espn_slug") or espn_slug,
+                    "steamwatch_path": ov.get("steamwatch_path") or sw_path,
+                    "kickoff_cst": ov.get("kickoff_cst", ""),
+                    "home_cn": ov.get("home_cn", ""),
+                    "away_cn": ov.get("away_cn", ""),
+                    "home_en_keywords": ov.get("home_en_keywords") or [],
+                    "away_en_keywords": ov.get("away_en_keywords") or [],
+                    "rq": int(ov.get("rq", -1)),
+                    "jczq_spf": ov.get("fallback_jczq_spf"),
+                    "jczq_rqspf": ov.get("fallback_jczq_rqspf"),
+                    "fundamental_note": ov.get("fundamental_note", ""),
+                }
+            )
+        source_label = "本地配置兜底"
+
+    return discovered, source_label
+
+
+def _fetch_one_sw_match(sess: requests.Session, sw_p: str, href: str) -> Optional[Dict[str, Any]]:
     try:
-        r2 = sess.get("https://trade.500.com/jczq/", timeout=6)
-        if r2.status_code == 200:
-            html = r2.content.decode("gb18030", errors="ignore")
-            rows = re.findall(r'<tr[^>]*class="[^"]*bet-tb-tr[^"]*"[^>]*>[\s\S]*?</tr>', html)
-            for row in rows:
-                mnum_m = re.search(r'data-matchnum="([^"]+)"', row)
-                if not mnum_m:
-                    continue
-                mnum = mnum_m.group(1).strip()
-                sp_pairs = re.findall(r'data-type="nspf"[^>]*data-value="([^"]+)"[^>]*data-sp="([^"]+)"', row)
-                nmap = {k: float(v) for k, v in sp_pairs if v and v != "--"}
-                if all(k in nmap for k in ("3", "1", "0")):
-                    out[mnum] = [round(nmap["3"], 2), round(nmap["1"], 2), round(nmap["0"], 2)]
-                rq_pairs = re.findall(r'data-type="spf"[^>]*data-value="([^"]+)"[^>]*data-sp="([^"]+)"', row)
-                rmap = {k: float(v) for k, v in rq_pairs if v and v != "--"}
-                if all(k in rmap for k in ("3", "1", "0")):
-                    out[f"{mnum}_RQ"] = [round(rmap["3"], 2), round(rmap["1"], 2), round(rmap["0"], 2)]
-            if out:
-                return out, "500实时盘口"
+        raw = sess.get("https://steamwatch.io" + href, timeout=6).text
+        txt = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", raw)).split())
+        idx = txt.find("Pinnacle prices, open to now")
+        if idx < 0:
+            return None
+        sec = txt[idx : idx + 600]
+        m_1x2 = re.search(
+            r"1X2\s+(.+?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp\s+"
+            r"1X2\s+Draw\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp\s+"
+            r"1X2\s+(.+?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp",
+            sec,
+        )
+        if not m_1x2:
+            return None
+        eh, ea = m_1x2.group(1).strip(), m_1x2.group(6).strip()
+        open_1x2 = [float(m_1x2.group(2)), float(m_1x2.group(4)), float(m_1x2.group(7))]
+        now_1x2 = [float(m_1x2.group(3)), float(m_1x2.group(5)), float(m_1x2.group(8))]
+
+        ah = None
+        m_ah = re.search(
+            r"Asian handicap\s+.+?\s+([+-]?\d+(?:\.\d+)?)\s+(?:\d+\.\d+|—)\s+(\d+\.\d+).*?"
+            r"Asian handicap\s+.+?\s+[+-]?\d+(?:\.\d+)?\s+(?:\d+\.\d+|—)\s+(\d+\.\d+)",
+            sec,
+        )
+        if m_ah:
+            ah = [float(m_ah.group(1)), float(m_ah.group(2)), float(m_ah.group(3))]
+
+        ou = None
+        m_ou = re.search(
+            r"Totals\s+Over\s+(\d+(?:\.\d+)?)\s+(?:\d+\.\d+|—)\s+(\d+\.\d+).*?"
+            r"Totals\s+Under\s+\1\s+(?:\d+\.\d+|—)\s+(\d+\.\d+)",
+            sec,
+        )
+        if m_ou:
+            ou = [float(m_ou.group(1)), float(m_ou.group(2)), float(m_ou.group(3))]
+
+        return {
+            "source": "Pinnacle",
+            "sw_path": sw_p,
+            "en_home": eh,
+            "en_away": ea,
+            "open_1x2": open_1x2,
+            "now_1x2": now_1x2,
+            "ah": ah,
+            "ou": ou,
+        }
     except Exception:
-        pass
-
-    return out, "海外云端兜底基线SP"
+        return None
 
 
-def fetch_steamwatch_matches(
+def fetch_steamwatch_league_quotes(
     sess: requests.Session,
     sw_paths: Sequence[str],
-    target_keywords: Sequence[str],
+    all_matches: Sequence[Dict[str, Any]],
 ) -> List[Dict[str, Any]]:
     quotes: List[Dict[str, Any]] = []
     seen_hrefs = set()
-    kw_low = [k.lower() for k in target_keywords if k]
-    for sw_p in set(p for p in sw_paths if p):
+    target_jobs: List[Tuple[str, str]] = []
+    unique_paths = sorted(set(p for p in sw_paths if p))
+    for sw_p in unique_paths:
         try:
-            idx_html = sess.get("https://steamwatch.io" + sw_p, timeout=8).text
+            idx_html = sess.get("https://steamwatch.io" + sw_p, timeout=6).text
             anchors = re.findall(r'<a[^>]*href="(/match/[a-f0-9]{20,40})"[^>]*>([\s\S]*?)</a>', idx_html)
             for href, inner in anchors[:40]:
                 if href in seen_hrefs:
                     continue
                 label = " ".join(re.sub(r"<[^>]+>", " ", inner).split())
-                if " vs " not in label or (kw_low and not any(k in label.lower() for k in kw_low)):
+                if " vs " not in label:
+                    continue
+                lhs, rhs = label.split(" vs ", 1)
+                if not any(cn_matches_en(m["home_cn"], lhs) or cn_matches_en(m["away_cn"], rhs) for m in all_matches):
                     continue
                 seen_hrefs.add(href)
-                raw = sess.get("https://steamwatch.io" + href, timeout=7).text
-                txt = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", raw)).split())
-                idx = txt.find("Pinnacle prices, open to now")
-                if idx < 0:
-                    continue
-                sec = txt[idx : idx + 560]
-                m_1x2 = re.search(
-                    r"1X2\s+(.+?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp\s+"
-                    r"1X2\s+Draw\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp\s+"
-                    r"1X2\s+(.+?)\s+(\d+\.\d+)\s+(\d+\.\d+)\s+[+-]?\d+\.\d+pp",
-                    sec,
-                )
-                if not m_1x2:
-                    continue
-                eh, ea = m_1x2.group(1).strip(), m_1x2.group(6).strip()
-                open_1x2 = [float(m_1x2.group(2)), float(m_1x2.group(4)), float(m_1x2.group(7))]
-                now_1x2 = [float(m_1x2.group(3)), float(m_1x2.group(5)), float(m_1x2.group(8))]
-
-                ah = None
-                m_ah = re.search(
-                    r"Asian handicap\s+.+?\s+([+-]?\d+(?:\.\d+)?)\s+(?:\d+\.\d+|—)\s+(\d+\.\d+).*?"
-                    r"Asian handicap\s+.+?\s+[+-]?\d+(?:\.\d+)?\s+(?:\d+\.\d+|—)\s+(\d+\.\d+)",
-                    sec,
-                )
-                if m_ah:
-                    ah = [float(m_ah.group(1)), float(m_ah.group(2)), float(m_ah.group(3))]
-
-                ou = None
-                m_ou = re.search(
-                    r"Totals\s+Over\s+(\d+(?:\.\d+)?)\s+(?:\d+\.\d+|—)\s+(\d+\.\d+).*?"
-                    r"Totals\s+Under\s+\1\s+(?:\d+\.\d+|—)\s+(\d+\.\d+)",
-                    sec,
-                )
-                if m_ou:
-                    ou = [float(m_ou.group(1)), float(m_ou.group(2)), float(m_ou.group(3))]
-
-                quotes.append({"source": "Pinnacle", "en_home": eh, "en_away": ea, "open_1x2": open_1x2, "now_1x2": now_1x2, "ah": ah, "ou": ou})
+                target_jobs.append((sw_p, href))
         except Exception:
             continue
+
+    if target_jobs:
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            futs = [ex.submit(_fetch_one_sw_match, sess, sp, hr) for sp, hr in target_jobs]
+            for f in futs:
+                q = f.result()
+                if q:
+                    quotes.append(q)
     return quotes
 
 
-def fetch_espn_matches(sess: requests.Session, slugs: Sequence[str], dates: Sequence[str]) -> List[Dict[str, Any]]:
-    quotes: List[Dict[str, Any]] = []
-    for slug in set(s for s in slugs if s):
-        for dt in set(dates):
-            try:
-                url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={dt}&limit=50"
-                r = sess.get(url, timeout=8)
-                if r.status_code != 200:
-                    continue
-                for ev in (r.json().get("events") or []):
-                    c0 = (ev.get("competitions") or [{}])[0]
-                    cs = c0.get("competitors") or []
-                    hm = next((c for c in cs if c.get("homeAway") == "home"), None)
-                    aw = next((c for c in cs if c.get("homeAway") == "away"), None)
-                    if not hm or not aw:
-                        continue
-                    hn = (hm.get("team") or {}).get("displayName", "")
-                    an = (aw.get("team") or {}).get("displayName", "")
-                    ol = c0.get("odds") or []
-                    open_t, now_t, ou_t = None, None, None
-                    if ol and ol[0]:
-                        ml = ol[0].get("moneyline") or {}
-                        oh = american_to_decimal(((ml.get("home") or {}).get("open") or {}).get("odds"))
-                        od = american_to_decimal(((ml.get("draw") or {}).get("open") or {}).get("odds"))
-                        oa = american_to_decimal(((ml.get("away") or {}).get("open") or {}).get("odds"))
-                        nh = american_to_decimal(((ml.get("home") or {}).get("close") or {}).get("odds"))
-                        nd = american_to_decimal(((ml.get("draw") or {}).get("close") or {}).get("odds"))
-                        na = american_to_decimal(((ml.get("away") or {}).get("close") or {}).get("odds"))
-                        if oh and od and oa:
-                            open_t = [round(oh, 3), round(od, 3), round(oa, 3)]
-                        if nh and nd and na:
-                            now_t = [round(nh, 3), round(nd, 3), round(na, 3)]
-                        tot = ol[0].get("total") or {}
-                        ou_l = ol[0].get("overUnder")
-                        ov = american_to_decimal(((tot.get("over") or {}).get("close") or {}).get("odds"))
-                        un = american_to_decimal(((tot.get("under") or {}).get("close") or {}).get("odds"))
-                        if ou_l and ov and un:
-                            ou_t = [float(ou_l), round(ov, 3), round(un, 3)]
-                    quotes.append({"source": "DraftKings", "en_home": hn, "en_away": an, "open_1x2": open_t, "now_1x2": now_t, "ou": ou_t})
-            except Exception:
+def _fetch_one_espn_board(sess: requests.Session, slug: str, dt: str) -> List[Dict[str, Any]]:
+    board_quotes: List[Dict[str, Any]] = []
+    try:
+        url = f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={dt}&limit=60"
+        r = sess.get(url, timeout=6)
+        if r.status_code != 200:
+            return []
+        for ev in (r.json().get("events") or []):
+            eid = str(ev.get("id") or "")
+            c0 = (ev.get("competitions") or [{}])[0]
+            cs = c0.get("competitors") or []
+            hm = next((c for c in cs if c.get("homeAway") == "home"), None)
+            aw = next((c for c in cs if c.get("homeAway") == "away"), None)
+            if not hm or not aw:
                 continue
-    return quotes
+            hn = (hm.get("team") or {}).get("displayName", "")
+            an = (aw.get("team") or {}).get("displayName", "")
+            h_tid = str((hm.get("team") or {}).get("id") or "")
+            a_tid = str((aw.get("team") or {}).get("id") or "")
+            h_rec = ((hm.get("records") or [{}])[0] or {}).get("summary", "")
+            a_rec = ((aw.get("records") or [{}])[0] or {}).get("summary", "")
 
+            ko_utc = None
+            dt_str = ev.get("date", "")
+            if dt_str:
+                try:
+                    ko_utc = datetime.fromisoformat(dt_str.replace("Z", "+00:00")).astimezone(timezone.utc)
+                except ValueError:
+                    pass
 
-def match_team_kw(en_name: str, keywords: Sequence[str]) -> bool:
-    low = en_name.lower()
-    return any(kw.lower() in low for kw in keywords)
+            ol = c0.get("odds") or []
+            open_t, now_t, ou_t, ah_t = None, None, None, None
+            if ol and ol[0]:
+                o0 = ol[0]
+                ml = o0.get("moneyline") or {}
+                oh = american_to_decimal(((ml.get("home") or {}).get("open") or {}).get("odds"))
+                od = american_to_decimal(((ml.get("draw") or {}).get("open") or {}).get("odds"))
+                oa = american_to_decimal(((ml.get("away") or {}).get("open") or {}).get("odds"))
+                nh = american_to_decimal(((ml.get("home") or {}).get("close") or {}).get("odds"))
+                nd = american_to_decimal(((ml.get("draw") or {}).get("close") or {}).get("odds"))
+                na = american_to_decimal(((ml.get("away") or {}).get("close") or {}).get("odds"))
+                if oh and od and oa:
+                    open_t = [round(oh, 3), round(od, 3), round(oa, 3)]
+                if nh and nd and na:
+                    now_t = [round(nh, 3), round(nd, 3), round(na, 3)]
+                tot = o0.get("total") or {}
+                ou_l = o0.get("overUnder")
+                ov = american_to_decimal(((tot.get("over") or {}).get("close") or {}).get("odds"))
+                un = american_to_decimal(((tot.get("under") or {}).get("close") or {}).get("odds"))
+                if ou_l and ov and un:
+                    ou_t = [float(ou_l), round(ov, 3), round(un, 3)]
+                ps = o0.get("pointSpread") or {}
+                ps_l = ((ps.get("home") or {}).get("close") or {}).get("line")
+                ps_h = american_to_decimal(((ps.get("home") or {}).get("close") or {}).get("odds"))
+                ps_a = american_to_decimal(((ps.get("away") or {}).get("close") or {}).get("odds"))
+                if ps_l is not None and ps_h and ps_a:
+                    try:
+                        ah_t = [float(str(ps_l).replace("+", "")), round(ps_h, 3), round(ps_a, 3)]
+                    except ValueError:
+                        pass
 
-
-def allocate_units(branch_defs: Sequence[Tuple[str, float, float]], total_units: int) -> List[Dict[str, Any]]:
-    """Optimal integer Dutching over branch_defs = [(label, prob, mult), ...]."""
-    if len(branch_defs) == 1:
-        lbl, pr, mult = branch_defs[0]
-        return [{"label": lbl, "prob": pr, "units": total_units, "rmb": total_units * 2, "payout_rmb": round(total_units * 2.0 * mult, 2)}]
-
-    inv_s = sum(1.0 / b[2] for b in branch_defs)
-    ideal = [total_units * (1.0 / b[2]) / inv_s for b in branch_defs]
-    step_pad = 6 if total_units <= 50 else 10
-    ranges = [range(max(1, int(u) - step_pad), min(total_units, int(u) + step_pad + 1)) for u in ideal]
-
-    best_u: Optional[Tuple[int, ...]] = None
-    best_min = -1.0
-    for cand in itertools.product(*ranges):
-        if sum(cand) != total_units:
-            continue
-        mp = min(cand[i] * 2.0 * branch_defs[i][2] for i in range(len(branch_defs)))
-        if mp > best_min:
-            best_min, best_u = mp, cand
-
-    if best_u is None:
-        u0 = total_units // len(branch_defs)
-        best_u = tuple([u0] * (len(branch_defs) - 1) + [total_units - u0 * (len(branch_defs) - 1)])
-
-    return [
-        {
-            "label": branch_defs[i][0],
-            "prob": branch_defs[i][1],
-            "units": best_u[i],
-            "rmb": best_u[i] * 2,
-            "payout_rmb": round(best_u[i] * 2.0 * branch_defs[i][2], 2),
-        }
-        for i in range(len(branch_defs))
-    ]
-
-
-def select_dynamic_best_2x1(
-    all_cfgs: Sequence[Dict[str, Any]],
-    snapshots: Dict[str, Dict[str, Any]],
-    eval_dt: datetime,
-    evening_only: bool = True,
-) -> Dict[str, Any]:
-    """Dynamically rank ALL legal 2x1 combinations across open, non-excluded matches."""
-    cand_legs = []  # (code, leg_title, has_draw_shield, opts=[(lbl, prob, sp)])
-    for m_cfg in all_cfgs:
-        if not m_cfg.get("eligible_for_parlay", True):
-            continue
-        m_cut = parse_cst(m_cfg.get("match_cutoff_cst") or "2099-01-01 00:00")
-        if eval_dt >= m_cut - timedelta(minutes=8):
-            continue
-        if evening_only and m_cut.hour < 19:
-            continue
-        code = m_cfg["jczq_num"]
-        cur = snapshots[code]
-        p0 = [p / 100.0 for p in cur["ext_probs_pct"]]
-        prq = [p / 100.0 for p in cur["rq_probs_pct"]]
-        spf = cur["jczq_spf"]
-        rqspf = cur["jczq_rqspf"]
-        rq = int(m_cfg.get("rq", -1))
-        d_open_h, d_open_a = cur["drift_from_open_pp"]
-        d_morn_h, d_morn_a = cur["drift_from_morning_pp"]
-        nm = f"{code} {m_cfg['home_cn']}"
-        allowed_side = (m_cfg.get("allowed_side") or "both").lower()
-
-        # Home-side options (block if heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
-        if allowed_side in ("both", "home") and spf and d_open_h > -3.0 and d_morn_h > -2.2:
-            if p0[0] >= 0.46 and spf[0] >= 1.26:
-                cand_legs.append((code, f"{nm} 主胜@{spf[0]:.2f}", False, [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0])], "home"))
-            if (p0[0] + p0[1]) >= 0.67:
-                cand_legs.append(
-                    (
-                        code,
-                        f"{nm} [主胜@{spf[0]:.2f}+平@{spf[1]:.2f}]",
-                        True,
-                        [(f"{code}主胜@{spf[0]:.2f}", p0[0], spf[0]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
-                        "home",
-                    )
-                )
-        if allowed_side in ("both", "home") and rq == 1 and rqspf and d_open_h > -3.0 and d_morn_h > -2.2 and prq[0] >= 0.50:
-            cand_legs.append((code, f"{nm} (+1)让胜@{rqspf[0]:.2f}", True, [(f"{code}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0])], "home"))
-
-        # Away-side options (block if away heavy negative drift <= -3.0pp from open OR <= -2.2pp intraday)
-        if allowed_side in ("both", "away") and spf and d_open_a > -3.0 and d_morn_a > -2.2:
-            if p0[2] >= 0.46 and spf[2] >= 1.35:
-                cand_legs.append((code, f"{code} {m_cfg['away_cn']} 客胜@{spf[2]:.2f}", False, [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2])], "away"))
-            if (p0[2] + p0[1]) >= 0.66:
-                cand_legs.append(
-                    (
-                        code,
-                        f"{code} {m_cfg['away_cn']} [客胜@{spf[2]:.2f}+平@{spf[1]:.2f}]",
-                        True,
-                        [(f"{code}客胜@{spf[2]:.2f}", p0[2], spf[2]), (f"{code}平@{spf[1]:.2f}", p0[1], spf[1])],
-                        "away",
-                    )
-                )
-        if allowed_side in ("both", "away") and rq == -1 and rqspf and d_open_a > -3.0 and d_morn_a > -2.2 and prq[2] >= 0.50:
-            cand_legs.append((code, f"{code} {m_cfg['away_cn']} (-1)让负@{rqspf[2]:.2f}", True, [(f"{code}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2])], "away"))
-
-    ranked = []
-    for i in range(len(cand_legs)):
-        for j in range(i + 1, len(cand_legs)):
-            L1, L2 = cand_legs[i], cand_legs[j]
-            if L1[0] == L2[0]:
-                continue
-            # Mandatory V7.4 rule: at least 1 leg MUST carry draw protection (no double-naked parlay!)
-            if (not L1[2]) and (not L2[2]):
-                continue
-            brs = [(f"{o1[0]} × {o2[0]}", o1[1] * o2[1], round(o1[2] * o2[2], 4)) for o1, o2 in itertools.product(L1[3], L2[3])]
-            if len(brs) > 4:
-                continue
-            hit_p = sum(b[1] for b in brs)
-            if hit_p < 0.405:
-                continue
-            eq_mult = 1.0 / sum(1.0 / b[2] for b in brs)
-            if eq_mult < 1.62:  # Enforce hard 1.62x anti-shave walk-away floor!
-                continue
-            alloc_100 = allocate_units(brs, 50)
-            alloc_200 = allocate_units(brs, 100)
-            min_100 = min(b["payout_rmb"] for b in alloc_100)
-            max_100 = max(b["payout_rmb"] for b in alloc_100)
-            if min_100 < 162.0:
-                continue
-            ev = sum(b["prob"] * b["payout_rmb"] for b in alloc_100) / 100.0 - 1.0
-            double_shield = bool(L1[2] and L2[2])
-            score = ev + 0.20 * hit_p + (0.025 if double_shield else 0.0)
-            leg_meta = []
-            for Lx in (L1, L2):
-                lp = sum(o[1] for o in Lx[3])
-                l_eq_sp = 1.0 / sum(1.0 / o[2] for o in Lx[3])
-                leg_meta.append(
-                    {
-                        "code": Lx[0],
-                        "title": Lx[1],
-                        "side": Lx[4],
-                        "prob": round(lp, 4),
-                        "eq_sp": round(l_eq_sp, 4),
-                        "return_rate": round(lp * l_eq_sp, 4),
-                    }
-                )
-            ranked.append(
+            board_quotes.append(
                 {
-                    "score": round(score, 5),
-                    "ev_pct": round(ev * 100.0, 2),
-                    "hit_pct": round(hit_p * 100.0, 2),
-                    "double_shield": double_shield,
-                    "codes": [L1[0], L2[0]],
-                    "legs": leg_meta,
-                    "title": f"{L1[1]} × {L2[1]}",
-                    "min_100": min_100,
-                    "max_100": max_100,
-                    "alloc_100": alloc_100,
-                    "alloc_200": alloc_200,
+                    "source": "DraftKings",
+                    "espn_slug": slug,
+                    "espn_event_id": eid,
+                    "espn_home_id": h_tid,
+                    "espn_away_id": a_tid,
+                    "home_record": h_rec,
+                    "away_record": a_rec,
+                    "kickoff_utc": ko_utc,
+                    "en_home": hn,
+                    "en_away": an,
+                    "open_1x2": open_t,
+                    "now_1x2": now_t,
+                    "ah": ah_t,
+                    "ou": ou_t,
                 }
             )
-
-    ranked.sort(key=lambda x: x["score"], reverse=True)
-    return {
-        "best": ranked[0] if ranked else None,
-        "top3": ranked[:3],
-    }
+    except Exception:
+        pass
+    return board_quotes
 
 
-def detect_time_lag_sniper(
-    top_candidates: Sequence[Dict[str, Any]],
-    all_cfgs: Sequence[Dict[str, Any]],
-    snapshots: Dict[str, Dict[str, Any]],
-    baseline_matches: Dict[str, Dict[str, Any]],
-) -> Optional[Dict[str, Any]]:
-    """
-    Scan Top-3 legal candidate parlays across all eligible matches for a golden
-    'External Steamed First, Sporttery Has Not Slashed Yet' buying window.
-    """
-    if not top_candidates:
+def fetch_espn_quotes(sess: requests.Session, slugs: Sequence[str], dates: Sequence[str]) -> List[Dict[str, Any]]:
+    quotes: List[Dict[str, Any]] = []
+    seen_eids = set()
+    tasks = [(sl, dt) for sl in sorted(set(s for s in slugs if s)) for dt in dates]
+    if not tasks:
+        return []
+    with ThreadPoolExecutor(max_workers=10) as ex:
+        futs = [ex.submit(_fetch_one_espn_board, sess, sl, dt) for sl, dt in tasks]
+        for f in futs:
+            for q in f.result():
+                eid = q.get("espn_event_id")
+                if eid and eid in seen_eids:
+                    continue
+                if eid:
+                    seen_eids.add(eid)
+                quotes.append(q)
+    return quotes
+
+
+def match_quote_to_fixture(m_cfg: Dict[str, Any], q: Dict[str, Any]) -> bool:
+    eh = q.get("en_home") or ""
+    ea = q.get("en_away") or ""
+    h_kws = m_cfg.get("home_en_keywords") or []
+    a_kws = m_cfg.get("away_en_keywords") or []
+    h_ok = (any(k.lower() in eh.lower() for k in h_kws) if h_kws else False) or cn_matches_en(m_cfg["home_cn"], eh)
+    a_ok = (any(k.lower() in ea.lower() for k in a_kws) if a_kws else False) or cn_matches_en(m_cfg["away_cn"], ea)
+    if not (h_ok and a_ok):
+        return False
+    # Optional kickoff time window check (<= 180 mins) when both timestamps exist
+    ko_cst = parse_cst(m_cfg.get("kickoff_cst", ""))
+    ko_utc = q.get("kickoff_utc")
+    if ko_cst and ko_utc:
+        diff_min = abs((ko_cst.astimezone(timezone.utc) - ko_utc).total_seconds()) / 60.0
+        if diff_min > 180.0:
+            return False
+    return True
+
+
+def _parse_wdl(rec_str: str) -> Optional[Tuple[int, int, int]]:
+    m = re.match(r"^\s*(\d+)-(\d+)-(\d+)\s*$", (rec_str or "").strip())
+    if not m:
         return None
-    cfg_map = {m["jczq_num"]: m for m in all_cfgs}
+    return int(m.group(1)), int(m.group(2)), int(m.group(3))
 
-    for cand in top_candidates:
-        legs = cand.get("legs") or []
-        if len(legs) != 2:
-            continue
-        for idx in (0, 1):
-            target = legs[idx]
-            partner = legs[1 - idx]
-            code = target["code"]
-            p_code = partner["code"]
-            cur = snapshots[code]
-            p_cur = snapshots[p_code]
-            b0 = baseline_matches.get(code) or cur
 
-            p_d_morn = p_cur["drift_from_morning_pp"][0 if partner["side"] == "home" else 1]
-            p_d_open = p_cur["drift_from_open_pp"][0 if partner["side"] == "home" else 1]
-            if p_d_morn <= -1.3 or p_d_open <= -1.8:
+def _fetch_team_recent_4_stats(
+    sess: requests.Session,
+    slug: str,
+    team_id: str,
+) -> Dict[str, Any]:
+    """
+    Fetch a team's last 4 completed matches in this league/competition from ESPN,
+    including real possession %, total shots, shots on target, and last round's 11v11 starters!
+    Directly prevents 'fake unbeaten bubble' blind spots (like Fri007 Sheffield United <40% poss).
+    """
+    res: Dict[str, Any] = {
+        "venue_wdl": "",
+        "recent_scores": [],
+        "avg_poss": None,
+        "avg_shots": None,
+        "avg_shots_against": None,
+        "last_starters": [],
+        "last_match_label": "",
+    }
+    if not slug or not team_id:
+        return res
+    try:
+        r = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{team_id}/schedule", timeout=6)
+        if r.status_code != 200:
+            return res
+        evs = r.json().get("events") or []
+        completed = []
+        for ev in evs:
+            c0 = (ev.get("competitions") or [{}])[0]
+            st = ((c0.get("status") or {}).get("type") or {}).get("completed", False)
+            if st:
+                completed.append((ev.get("date") or "", ev.get("id") or "", c0))
+        completed.sort(key=lambda x: x[0])
+        last4 = completed[-4:]
+        poss_list: List[float] = []
+        sh_for_list: List[int] = []
+        sh_ag_list: List[int] = []
+
+        for idx, (_, eid, c0) in enumerate(last4):
+            cs = c0.get("competitors") or []
+            me = next((c for c in cs if str((c.get("team") or {}).get("id") or "") == str(team_id)), None)
+            opp = next((c for c in cs if str((c.get("team") or {}).get("id") or "") != str(team_id)), None)
+            if not me or not opp:
                 continue
+            my_sc = int(float((me.get("score") or {}).get("value", 0) if isinstance(me.get("score"), dict) else (me.get("score") or 0)))
+            op_sc = int(float((opp.get("score") or {}).get("value", 0) if isinstance(opp.get("score"), dict) else (opp.get("score") or 0)))
+            op_nm = (opp.get("team") or {}).get("shortDisplayName") or (opp.get("team") or {}).get("displayName") or ""
+            ha = "主" if me.get("homeAway") == "home" else "客"
+            res["recent_scores"].append(f"{ha}{my_sc}-{op_sc} {op_nm}")
 
-            if target["side"] == "home":
-                steam_open_pp = cur["drift_from_open_pp"][0]
-                steam_morn_pp = cur["drift_from_morning_pp"][0]
-            else:
-                steam_open_pp = max(cur["drift_from_open_pp"][1], -cur["drift_from_open_pp"][0])
-                steam_morn_pp = max(cur["drift_from_morning_pp"][1], -cur["drift_from_morning_pp"][0])
+            if eid:
+                sr = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={eid}", timeout=5)
+                if sr.status_code == 200:
+                    sdata = sr.json()
+                    bteams = (sdata.get("boxscore") or {}).get("teams") or []
+                    my_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") == str(team_id)), None)
+                    op_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") != str(team_id)), None)
+                    if my_bt:
+                        smap = {s.get("name"): s.get("displayValue") for s in (my_bt.get("statistics") or [])}
+                        if smap.get("possessionPct"):
+                            try:
+                                poss_list.append(float(str(smap["possessionPct"]).replace("%", "")))
+                            except ValueError:
+                                pass
+                        if smap.get("totalShots"):
+                            try:
+                                sh_for_list.append(int(float(smap["totalShots"])))
+                            except ValueError:
+                                pass
+                    if op_bt:
+                        osmap = {s.get("name"): s.get("displayValue") for s in (op_bt.get("statistics") or [])}
+                        if osmap.get("totalShots"):
+                            try:
+                                sh_ag_list.append(int(float(osmap["totalShots"])))
+                            except ValueError:
+                                pass
+                    # Save starters from the single most recent completed match
+                    if idx == len(last4) - 1:
+                        res["last_match_label"] = f"{ha}{my_sc}-{op_sc} {op_nm}"
+                        for r_team in (sdata.get("rosters") or []):
+                            if str((r_team.get("team") or {}).get("id") or "") == str(team_id):
+                                res["last_starters"] = [
+                                    (p.get("athlete") or {}).get("displayName", "")
+                                    for p in (r_team.get("roster") or [])
+                                    if p.get("starter") and (p.get("athlete") or {}).get("displayName")
+                                ]
 
-            ret = target["return_rate"]
-            prob = target["prob"]
-            eq_sp = target["eq_sp"]
-            expected_cut_sp = round(0.89 / max(prob, 0.05), 2)
-            uncut_cushion = round(eq_sp - expected_cut_sp, 2)
-
-            ext_now = cur.get("ext_now_1x2") or []
-            spf = cur.get("jczq_spf") or []
-            direct_inv = False
-            if len(ext_now) == 3 and len(spf) == 3:
-                if target["side"] == "home" and spf[0] > ext_now[0] + 0.01 and cur["ext_probs_pct"][0] >= 46.0:
-                    direct_inv = True
-                if target["side"] == "away" and spf[2] > ext_now[2] + 0.01 and cur["ext_probs_pct"][2] >= 46.0:
-                    direct_inv = True
-
-            is_lag_window = (
-                (ret >= 0.935 and uncut_cushion >= 0.06 and (steam_open_pp >= 1.5 or steam_morn_pp >= 1.2))
-                or direct_inv
-            )
-            if not is_lag_window:
-                continue
-
-            ratio_after_cut = expected_cut_sp / max(eq_sp, 1.01)
-            est_100_after_cut = round(cand["min_100"] * ratio_after_cut, 2)
-            extra_100 = round(max(0.0, cand["min_100"] - est_100_after_cut), 2)
-            extra_200 = round(extra_100 * 2.0, 2)
-            m_cfg = cfg_map[code]
-            p_cfg = cfg_map[p_code]
-            sniper_key = f"{code}:{eq_sp:.2f}"
-
-            analysis_lines = [
-                f"🎯 哨兵捕捉到【外盘先行下砸 · 体彩滞后未砍】时间差窗口：{target['title']}",
-                f"1️⃣ 滞后数据：{code}({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘({cur['ext_source']})已从早盘 {b0.get('ext_now_1x2')} 砸至 {cur['ext_now_1x2']} "
-                f"(顺向 +{max(steam_morn_pp, steam_open_pp):.1f}pp，真胜率 {prob*100:.1f}%)；体彩仍停在 @{eq_sp:.2f} 未砍，单腿真实返还率高达 {ret*100:.1f}%！",
-                f"2️⃣ 砍水倒计时：按体彩 89% 赔付线测算，预计 15~45 分钟内会跟砍至 @{expected_cut_sp:.2f}（趁未砍锁票 200元 可多拿约 +{extra_200:.1f}元）。",
-                f"3️⃣ 搭档腿状态：{p_code}({p_cfg['home_cn']}vs{p_cfg['away_cn']}) 外盘现为 {p_cur['ext_now_1x2']}（日内 {p_d_morn:+.1f}pp），平稳无退水。",
-                f"4️⃣ 行动建议：👉 请立即复制上方【召唤 AI 口令】发给 AI，15秒核完最新突发伤停后即可趁体彩未砍提前锁票！",
-            ]
-            return {
-                "sniper_key": sniper_key,
-                "cand": cand,
-                "target_code": code,
-                "target_title": target["title"],
-                "ret_pct": round(ret * 100.0, 1),
-                "eq_sp": eq_sp,
-                "expected_cut_sp": expected_cut_sp,
-                "extra_100": extra_100,
-                "extra_200": extra_200,
-                "analysis_lines": analysis_lines,
-            }
-    return None
+        if poss_list:
+            res["avg_poss"] = round(sum(poss_list) / len(poss_list), 1)
+        if sh_for_list:
+            res["avg_shots"] = round(sum(sh_for_list) / len(sh_for_list), 1)
+        if sh_ag_list:
+            res["avg_shots_against"] = round(sum(sh_ag_list) / len(sh_ag_list), 1)
+    except Exception:
+        pass
+    return res
 
 
-SEO_SPAM_BLACKLIST = (
-    "mightytips",
-    "forebet",
-    "footballpredictions",
-    "betora",
-    "sportsgambler",
-    "freesupertips",
-    "betimate",
-    "vitibet",
-    "windrawwin",
-)
+def _estimate_fundamental_fair_probs(h_rec: str, a_rec: str) -> Optional[List[float]]:
+    """Estimate baseline season-record + home-field fair 1X2 probabilities [P_H%, P_D%, P_A%]."""
+    hw = _parse_wdl(h_rec)
+    aw = _parse_wdl(a_rec)
+    if not hw or not aw:
+        return None
+    hn, an = sum(hw), sum(aw)
+    if hn < 5 or an < 5:
+        return None
+    h_ppg = (3.0 * hw[0] + 1.0 * hw[1]) / hn
+    a_ppg = (3.0 * aw[0] + 1.0 * aw[1]) / an
+    # Regress toward 1.38 PPG mean for small sample stability + ~55 Elo home advantage
+    h_adj = (h_ppg * hn + 1.38 * 6.0) / (hn + 6.0)
+    a_adj = (a_ppg * an + 1.38 * 6.0) / (an + 6.0)
+    elo_diff = (h_adj - a_adj) * 145.0 + 55.0
+    p_draw = max(0.19, min(0.30, 0.275 - abs(elo_diff) * 0.00025))
+    win_expect = 1.0 / (1.0 + 10.0 ** (-elo_diff / 400.0))
+    rem = 1.0 - p_draw
+    ph = rem * win_expect
+    pa = rem * (1.0 - win_expect)
+    return [round(ph * 100.0, 1), round(p_draw * 100.0, 1), round(pa * 100.0, 1)]
 
 
-def fetch_live_match_intel(
+def _search_google_news_rss(sess: requests.Session, query: str, lang: str = "en") -> List[str]:
+    if lang == "zh":
+        url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
+    else:
+        url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=en-US&gl=US&ceid=US:en"
+    items_out: List[str] = []
+    try:
+        r = sess.get(url, timeout=6)
+        if r.status_code == 200 and r.text.strip():
+            root = ET.fromstring(r.content)
+            for item in root.findall("./channel/item"):
+                title = (item.findtext("title") or "").strip()
+                source = (item.findtext("source") or "").strip()
+                pub = (item.findtext("pubDate") or "").strip()
+                low = f"{title} {source}".lower()
+                if any(bad in low for bad in SEO_SPAM_BLACKLIST):
+                    continue
+                # Strip trailing " - Source" duplication from Google News title
+                if source and title.endswith(f" - {source}"):
+                    title = title[: -len(f" - {source}")].strip()
+                if title:
+                    items_out.append(f"[{source or '媒体'}] {title} ({pub[:16]})")
+                if len(items_out) >= 3:
+                    break
+    except Exception:
+        pass
+    return items_out
+
+
+def investigate_external_move_reason(
     sess: requests.Session,
     m_cfg: Dict[str, Any],
-    date_tokens: Sequence[str],
-) -> str:
-    """Fetch last-24h authoritative team news headlines (excluding SEO prediction sites) + ESPN lineup status."""
-    bullets: List[str] = []
-    slug = m_cfg.get("espn_slug") or ""
-    h_kw = (m_cfg.get("home_en_keywords") or [""])[0]
-    a_kw = (m_cfg.get("away_en_keywords") or [""])[0]
+    cur: Dict[str, Any],
+    base: Dict[str, Any],
+    prev: Dict[str, Any],
+    now_dt: datetime,
+) -> Dict[str, Any]:
+    """
+    Deep 4-Dimensional Root-Cause Investigator for an external odds adjustment.
+    """
+    code = m_cfg["jczq_num"]
+    h_cn, a_cn = m_cfg["home_cn"], m_cfg["away_cn"]
+    eh = cur.get("en_home") or h_cn
+    ea = cur.get("en_away") or a_cn
+    slug = cur.get("espn_slug") or m_cfg.get("espn_slug") or ""
+    eid = cur.get("espn_event_id") or ""
+    h_tid = cur.get("espn_home_id") or ""
+    a_tid = cur.get("espn_away_id") or ""
 
-    # 1. Check ESPN official 11v11 starting lineup status if close to kickoff
-    if slug and h_kw:
-        for dt in date_tokens:
-            try:
-                r = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/scoreboard?dates={dt}&limit=50", timeout=5)
-                if r.status_code != 200:
-                    continue
-                for ev in (r.json().get("events") or []):
-                    nm = (ev.get("name") or "").lower()
-                    if h_kw.lower() in nm or a_kw.lower() in nm:
-                        eid = ev.get("id")
-                        if eid:
-                            sr = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={eid}", timeout=5)
-                            if sr.status_code == 200:
-                                ros = sr.json().get("rosters") or []
-                                st_info = []
-                                for t in ros:
-                                    starters = [p.get("athlete", {}).get("displayName", "") for p in (t.get("roster") or []) if p.get("starter")]
-                                    if starters:
-                                        st_info.append(f"{t.get('team',{}).get('displayName','')}: {', '.join(starters[:11])}")
-                                if st_info:
-                                    bullets.append("ESPN官宣首发已出: " + " | ".join(st_info))
-                                else:
-                                    bullets.append("ESPN首发状态: 尚未到赛前1小时官宣窗口")
-                        break
-            except Exception:
-                continue
-            if bullets:
-                break
+    p_now = cur["ext_probs_pct"]
+    p_prev = prev.get("ext_probs_pct") or p_now
+    p_open = [round(x * 100.0, 1) for x in devig_power(cur["ext_open_1x2"])] if cur.get("ext_open_1x2") else (base.get("ext_probs_pct") or p_now)
 
-    # 2. Fetch last-24h breaking news headlines via Google News RSS (US English sports press)
-    if h_kw and a_kw:
-        q = urllib.parse.quote(f'"{h_kw}" "{a_kw}" team news OR injury OR lineup when:1d')
-        rss_url = f"https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
+    dh_step = round(p_now[0] - p_prev[0], 2)
+    da_step = round(p_now[2] - p_prev[2], 2)
+    dh_open = round(p_now[0] - p_open[0], 2)
+    da_open = round(p_now[2] - p_open[2], 2)
+
+    # Identify which side steamed (backed) vs drifted (weakened)
+    eff_dh = dh_step if (abs(dh_step) >= 0.4 or abs(da_step) >= 0.4) else dh_open
+    eff_da = da_step if (abs(dh_step) >= 0.4 or abs(da_step) >= 0.4) else da_open
+    if eff_dh <= -0.8 or eff_da >= 0.8:
+        backed_cn, backed_en = a_cn, ea
+        weakened_cn, weakened_en = h_cn, eh
+        move_dir_summary = f"资金流向【客队 {a_cn}】（客胜真率 {eff_da:+.1f}pp / 主胜 {eff_dh:+.1f}pp）"
+    elif eff_dh >= 0.8 or eff_da <= -0.8:
+        backed_cn, backed_en = h_cn, eh
+        weakened_cn, weakened_en = a_cn, ea
+        move_dir_summary = f"资金流向【主队 {h_cn}】（主胜真率 {eff_dh:+.1f}pp / 客胜 {eff_da:+.1f}pp）"
+    else:
+        backed_cn, backed_en = h_cn, eh
+        weakened_cn, weakened_en = a_cn, eh
+        move_dir_summary = "亚盘/大小球线或水口结构调整"
+
+    # Concurrent HTTP fetches for speed (<3.5s per match)
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        f_h4 = ex.submit(_fetch_team_recent_4_stats, sess, slug, h_tid)
+        f_a4 = ex.submit(_fetch_team_recent_4_stats, sess, slug, a_tid)
+        f_n_weak = ex.submit(
+            _search_google_news_rss,
+            sess,
+            f'"{weakened_en}" (injury OR injured OR "ruled out" OR doubt OR suspended OR lineup OR "press conference") when:2d',
+            "en",
+        )
+        f_n_back = ex.submit(
+            _search_google_news_rss,
+            sess,
+            f'"{backed_en}" ("team news" OR return OR fit OR boost OR injury OR lineup) when:2d',
+            "en",
+        )
+        f_n_zh = ex.submit(
+            _search_google_news_rss,
+            sess,
+            f'"{h_cn}" "{a_cn}" (伤停 OR 伤病 OR 缺阵 OR 停赛 OR 首发 OR 复出) when:2d',
+            "zh",
+        )
+        h4 = f_h4.result()
+        a4 = f_a4.result()
+        news_weak = f_n_weak.result()
+        news_back = f_n_back.result()
+        news_zh = f_n_zh.result()
+
+    # Check today's match ESPN summary (official 11v11 starters + listed injuries)
+    lineup_line = ""
+    espn_inj_line = ""
+    ko_dt = parse_cst(m_cfg.get("kickoff_cst", ""))
+    hrs_to_ko = round((ko_dt - now_dt).total_seconds() / 3600.0, 1) if ko_dt else None
+
+    if slug and eid:
         try:
-            rr = sess.get(rss_url, timeout=6)
-            if rr.status_code == 200 and rr.text.strip():
-                root = ET.fromstring(rr.content)
-                cnt = 0
-                for item in root.findall("./channel/item"):
-                    title = (item.findtext("title") or "").strip()
-                    source = (item.findtext("source") or "").strip()
-                    pub = (item.findtext("pubDate") or "").strip()
-                    combined_low = f"{title} {source}".lower()
-                    if any(bad in combined_low for bad in SEO_SPAM_BLACKLIST):
-                        continue
-                    if title:
-                        bullets.append(f"媒体快讯[{source or 'News'}]: {title} ({pub[:16]})")
-                        cnt += 1
-                    if cnt >= 4:
-                        break
+            sr = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={eid}", timeout=6)
+            if sr.status_code == 200:
+                sdata = sr.json()
+                # Check official 11v11 rosters & diff against last round's starters!
+                rosters = sdata.get("rosters") or []
+                starter_diffs = []
+                has_official_xi = False
+                for r_t in rosters:
+                    tid_cur = str((r_t.get("team") or {}).get("id") or "")
+                    t_starters = [
+                        (p.get("athlete") or {}).get("displayName", "")
+                        for p in (r_t.get("roster") or [])
+                        if p.get("starter") and (p.get("athlete") or {}).get("displayName")
+                    ]
+                    if len(t_starters) >= 11:
+                        has_official_xi = True
+                        ref_4 = h4 if tid_cur == str(h_tid) else a4
+                        t_label = h_cn if tid_cur == str(h_tid) else a_cn
+                        prev_xi = set(ref_4.get("last_starters") or [])
+                        cur_xi = set(t_starters)
+                        if prev_xi:
+                            dropped = sorted(prev_xi - cur_xi)
+                            added = sorted(cur_xi - prev_xi)
+                            starter_diffs.append(
+                                f"{t_label}(对比上轮{ref_4.get('last_match_label','')}): "
+                                f"少上主力[{', '.join(dropped) or '无变化'}] / 新增首发[{', '.join(added) or '无变化'}]"
+                            )
+                        else:
+                            starter_diffs.append(f"{t_label}官宣11人: {', '.join(t_starters[:11])}")
+                if has_official_xi:
+                    lineup_line = "🚨 【官宣11v11首发已出 · 极可能是本次调盘直接原因！】" + " ｜ ".join(starter_diffs)
+                else:
+                    hrs_txt = f"距开球 {hrs_to_ko} 小时，" if hrs_to_ko is not None else ""
+                    lineup_line = f"⏳ {hrs_txt}尚未进入赛前1小时官宣首发窗口（排除官宣首发触发，属赛前资讯/资金调盘）"
+
+                # Check ESPN structured injuries block if present
+                inj_blocks = sdata.get("injuries") or []
+                inj_parts = []
+                for ib in inj_blocks:
+                    tnm = (ib.get("team") or {}).get("displayName") or ""
+                    injs = ib.get("injuries") or []
+                    names = [
+                        f"{(x.get('athlete') or {}).get('displayName','')}({x.get('status','')})"
+                        for x in injs[:5]
+                        if (x.get("athlete") or {}).get("displayName")
+                    ]
+                    if names:
+                        inj_parts.append(f"{tnm}: {', '.join(names)}")
+                if inj_parts:
+                    espn_inj_line = "🏥 ESPN在册伤停记录：" + " ； ".join(inj_parts)
         except Exception:
             pass
 
-    return "；".join(bullets) if bullets else "近24h未见新增突发伤停快讯（维持早盘已知阵容状态）"
+    if not lineup_line:
+        hrs_txt = f"距开球 {hrs_to_ko} 小时，" if hrs_to_ko is not None else ""
+        lineup_line = f"⏳ {hrs_txt}尚未到赛前1小时官宣首发窗口"
 
-
-def build_live_intel_digest(
-    sess: requests.Session,
-    best: Optional[Dict[str, Any]],
-    sniper_info: Optional[Dict[str, Any]],
-    all_cfgs: Sequence[Dict[str, Any]],
-    snapshots: Dict[str, Dict[str, Any]],
-    baseline_matches: Dict[str, Dict[str, Any]],
-    date_tokens: Sequence[str],
-) -> Optional[str]:
-    """
-    Attach live 24h authoritative news & ESPN lineup check for the recommended 2 legs.
-    If GEMINI_API_KEY is configured in GitHub Secrets, invokes genuine Google Gemini 4 (`gemini-4-hydrogen`)
-    for pre-email judgment; NEVER uses GPT/OpenAI models.
-    """
-    if not best:
-        return None
-
-    cfg_map = {m["jczq_num"]: m for m in all_cfgs}
-    intel_lines = []
-    prompt_blocks = []
-    for code in best["codes"]:
-        m_cfg = cfg_map[code]
-        cur = snapshots[code]
-        b0 = baseline_matches.get(code) or cur
-        live_news = fetch_live_match_intel(sess, m_cfg, date_tokens)
-        intel_lines.append(f"• {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}): {live_news}")
-        prompt_blocks.append(
-            f"- 【{code} {m_cfg['league']} {m_cfg['home_cn']} vs {m_cfg['away_cn']}】\n"
-            f"  * 早盘已核实基本面(禁重复扣分): {m_cfg.get('fundamental_note', '已过早盘硬实力筛查')}\n"
-            f"  * 外盘({cur['ext_source']})走势: 早{b0.get('ext_now_1x2')} -> 现{cur.get('ext_now_1x2')} (最新去水真概率={cur['ext_probs_pct']}%)\n"
-            f"  * 体彩竞彩SP: 0球={cur.get('jczq_spf')} | 让球={cur.get('jczq_rqspf')}\n"
-            f"  * 24h实时媒体与首发动态: {live_news}"
+    # Dim 1: Fundamental Fair-Value Anchor vs Opener Overpricing Diagnosis
+    fair_1x2 = _estimate_fundamental_fair_probs(cur.get("home_record", ""), cur.get("away_record", ""))
+    if fair_1x2:
+        open_gap_h = round(p_open[0] - fair_1x2[0], 1)
+        now_gap_h = round(p_now[0] - fair_1x2[0], 1)
+        if abs(open_gap_h) >= 4.5 and abs(now_gap_h) < abs(open_gap_h) - 1.2 and abs(now_gap_h) <= 4.0:
+            nature_verdict = (
+                f"📌 【初盘偏深/偏浅后的正常价值回归】：赛季基本面公允概率约为 胜{fair_1x2[0]}%/平{fair_1x2[1]}%/负{fair_1x2[2]}% "
+                f"（主战绩 {cur.get('home_record','-')} vs 客战绩 {cur.get('away_record','-')}）；初盘主胜({p_open[0]:.1f}%)偏离基本面 {open_gap_h:+.1f}pp，"
+                f"当前调至 {p_now[0]:.1f}% 属于回归公允实力位，并非突发崩盘信号！"
+            )
+        elif abs(now_gap_h) >= 5.5 and abs(now_gap_h) > abs(open_gap_h) + 1.0:
+            nature_verdict = (
+                f"🚨 【实质击穿赛季基本面公允位】：赛季纯实力公允约为 胜{fair_1x2[0]}%/平{fair_1x2[1]}%/负{fair_1x2[2]}% "
+                f"（主 {cur.get('home_record','-')} vs 客 {cur.get('away_record','-')}），当前外盘({p_now[0]:.1f}%)已大幅偏离纯实力 {now_gap_h:+.1f}pp，"
+                f"高度指向赛前伤停/轮换或强情报驱动！"
+            )
+        else:
+            nature_verdict = (
+                f"📊 【基本面公允区间内调水】：赛季纯实力公允约 胜{fair_1x2[0]}%/平{fair_1x2[1]}%/负{fair_1x2[2]}% "
+                f"（主 {cur.get('home_record','-')} vs 客 {cur.get('away_record','-')}），当前外盘真率 胜{p_now[0]:.1f}%/平{p_now[1]:.1f}%/负{p_now[2]:.1f}%。"
+            )
+    else:
+        nature_verdict = (
+            f"📊 【杯赛/跨级或季初样本】：当前外盘去水真概率 胜{p_now[0]:.1f}% / 平{p_now[1]:.1f}% / 负{p_now[2]:.1f}% "
+            f"（较初盘 主{dh_open:+.1f}pp / 客{da_open:+.1f}pp）。"
         )
 
+    # Symmetric recent-4-match real possession & shots check (anti-fake-unbeaten guard!)
+    form_parts = []
+    if h4.get("avg_poss") is not None or h4.get("recent_scores"):
+        h_warn = "⚠️连续低控球被动" if (h4.get("avg_poss") is not None and h4["avg_poss"] < 40.5) else ""
+        form_parts.append(
+            f"主[{h_cn}]近4场({', '.join(h4['recent_scores'][-3:])}): 均控球 {h4.get('avg_poss','-')}%{h_warn} / 均射门 {h4.get('avg_shots','-')} : {h4.get('avg_shots_against','-')}"
+        )
+    if a4.get("avg_poss") is not None or a4.get("recent_scores"):
+        a_warn = "⚠️连续低控球被动" if (a4.get("avg_poss") is not None and a4["avg_poss"] < 40.5) else ""
+        form_parts.append(
+            f"客[{a_cn}]近4场({', '.join(a4['recent_scores'][-3:])}): 均控球 {a4.get('avg_poss','-')}%{a_warn} / 均射门 {a4.get('avg_shots','-')} : {a4.get('avg_shots_against','-')}"
+        )
+    recent_form_line = "🔍 近4轮真实场面验真：" + (" ｜ ".join(form_parts) if form_parts else "暂无同赛事底层控球射门明细")
+
+    # Dim 2: Dual-book sync & O/U co-movement clue
+    pin_now = cur.get("pin_now_1x2")
+    dk_now = cur.get("dk_now_1x2")
+    dual_book_line = f"🏦 外盘源核对：{cur['ext_source']}"
+    if pin_now and dk_now:
+        dual_book_line = f"🏦 双庄交叉核对：Pinnacle 现 {pin_now} ｜ DraftKings 现 {dk_now}"
+    prev_ou = prev.get("ou")
+    cur_ou = cur.get("ou")
+    if prev_ou and cur_ou and abs(float(cur_ou[0]) - float(prev_ou[0])) >= 0.25:
+        ou_dir = "上调(倾向防线/门将缺阵或对攻预期升温)" if float(cur_ou[0]) > float(prev_ou[0]) else "下调(倾向锋线/组织核心缺阵或天气/保守战术)"
+        dual_book_line += f" ｜ ⚽ 大小球线同步从 {prev_ou[0]} 球 -> {cur_ou[0]} 球 {ou_dir}"
+    elif cur_ou:
+        dual_book_line += f" ｜ 大小球线 {cur_ou[0]} 球(大@{cur_ou[1]}/小@{cur_ou[2]})"
+
+    # Dim 4: Deduplicated authoritative media headlines
+    seen_titles = set()
+    merged_news: List[str] = []
+    for bucket, tag in ((news_weak, f"受挫方[{weakened_cn}]排查"), (news_back, f"受捧方[{backed_cn}]排查"), (news_zh, "中文体育快讯")):
+        for item in bucket:
+            key = item[:42].lower()
+            if key not in seen_titles:
+                seen_titles.add(key)
+                merged_news.append(f"{tag}: {item}")
+            if len(merged_news) >= 5:
+                break
+        if len(merged_news) >= 5:
+            break
+
+    # Sporttery lag / reaction check
+    spf = cur.get("jczq_spf") or []
+    rqspf = cur.get("jczq_rqspf") or []
+    prev_spf = prev.get("jczq_spf") or []
+    ext_now = cur.get("ext_now_1x2") or []
+    lag_note = f"竞彩当前0球SP={spf} | 让({m_cfg['rq']:+d})SP={rqspf}"
+    if len(spf) == 3 and len(ext_now) == 3:
+        if dh_step >= 1.2 and spf[0] >= prev_spf[0] if len(prev_spf) == 3 else False:
+            ret_h = round((p_now[0] / 100.0) * spf[0] * 100.0, 1)
+            inv_tag = "🔥倒挂高于外盘！" if spf[0] > ext_now[0] else ""
+            lag_note = f"⚡ 体彩0球主胜仍停在 @{spf[0]:.2f} 尚未跟砍（单场真返还率 {ret_h}% {inv_tag}）｜ 让({m_cfg['rq']:+d})={rqspf}"
+        elif da_step >= 1.2 and spf[2] >= prev_spf[2] if len(prev_spf) == 3 else False:
+            ret_a = round((p_now[2] / 100.0) * spf[2] * 100.0, 1)
+            inv_tag = "🔥倒挂高于外盘！" if spf[2] > ext_now[2] else ""
+            lag_note = f"⚡ 体彩0球客胜仍停在 @{spf[2]:.2f} 尚未跟砍（单场真返还率 {ret_a}% {inv_tag}）｜ 让({m_cfg['rq']:+d})={rqspf}"
+
+    # Optional Gemini synthesis if GEMINI_API_KEY secret is set (ZERO GPT/OpenAI!)
+    gemini_summary = ""
     gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if gemini_key:
-        sniper_ctx = "\n".join(sniper_info["analysis_lines"]) if sniper_info else "常规变盘或20:00晚盘终审节点。"
-        full_prompt = (
-            "你是遵循V7.4实战纪律的竞彩足球首席风控AI（Gemini 4）。请根据以下实时盘口与刚抓取的24h一手媒体快讯，"
-            "在邮件发出前给出3行精炼简体中文拍板结论（180字以内，严禁免责套话，严禁对早盘已知旧伤停重复扣分）：\n"
-            "1.【Gemini 4拍板结论】（明确：✅现在可直接锁票 / ⏳暂缓等20:00终审 / ⚠️有突发利空观望）；\n"
-            "2.【实时情报核验】（有无早盘未知的突发重伤或首发暗雷）；\n"
-            "3.【买点性价比】。\n\n"
-            f"当前第1推荐：{best['title']}（联合真胜率 {best['hit_pct']:.2f}%，100元返 {best['min_100']:.2f}~{best['max_100']:.2f}元）\n"
-            f"时间差狙击状态：{sniper_ctx}\n\n" + "\n".join(prompt_blocks)
+        prompt = (
+            "你是竞彩足球首席盘口归因分析师。请根据以下刚抓取的实时外盘调整与一手情报，用2~3句话（120字以内，纯干货不写免责套话）"
+            "直接告诉用户：这场外盘调整最核心的原因是什么？是初盘虚高正常回归、突发伤停/首发变动，还是真资金异动？竞彩目前有没有滞后买点？\n"
+            f"比赛：{code} {m_cfg['league']} {h_cn} vs {a_cn}\n"
+            f"外盘变化：初盘 {cur.get('ext_open_1x2')} -> 上次 {prev.get('ext_now_1x2')} -> 现 {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
+            f"{nature_verdict}\n{recent_form_line}\n{dual_book_line}\n{lineup_line}\n{espn_inj_line}\n"
+            f"近48h媒体检索：{' | '.join(merged_news) if merged_news else '未见近48h突发主力伤停报道'}\n"
+            f"竞彩状态：{lag_note}"
         )
-        for g_model in ("gemini-4-hydrogen", "gemini-4-neon"):
+        for g_model in ("gemini-2.5-flash", "gemini-4-hydrogen"):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}"
-                resp = sess.post(
-                    url,
-                    json={"contents": [{"parts": [{"text": full_prompt}]}]},
-                    timeout=15,
-                )
+                resp = sess.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12)
                 if resp.status_code == 200:
                     cands = resp.json().get("candidates") or []
                     if cands:
                         parts = ((cands[0].get("content") or {}).get("parts") or [])
                         txt = "".join(p.get("text", "") for p in parts).strip()
                         if txt:
-                            return f"（模型内核：Google {g_model} · 发信前实时联网核验）\n{txt}"
+                            gemini_summary = txt
+                            break
             except Exception:
                 continue
 
-    return "📡 发信前实时抓取 24h 权威媒体与首发状态（供核验零突发暗雷）：\n" + "\n".join(intel_lines)
+    return {
+        "code": code,
+        "match_title": f"{code} [{m_cfg['league']}] {h_cn} vs {a_cn}（开球 {m_cfg.get('kickoff_cst','')}）",
+        "move_dir_summary": move_dir_summary,
+        "odds_path_line": (
+            f"外盘({cur['ext_source']}): 初盘 {cur.get('ext_open_1x2')} → 上次 {prev.get('ext_now_1x2')} → "
+            f"当前 {cur.get('ext_now_1x2')}（本次主{dh_step:+.1f}pp/客{da_step:+.1f}pp ｜ 较初盘主{dh_open:+.1f}pp/客{da_open:+.1f}pp）"
+        ),
+        "nature_verdict": nature_verdict,
+        "recent_form_line": recent_form_line,
+        "dual_book_line": dual_book_line,
+        "lineup_line": lineup_line,
+        "espn_inj_line": espn_inj_line,
+        "news_items": merged_news,
+        "lag_note": lag_note,
+        "gemini_summary": gemini_summary,
+    }
+
+
+def detect_external_adjustment(
+    cur: Dict[str, Any],
+    prev: Dict[str, Any],
+    base: Dict[str, Any],
+    th: Dict[str, Any],
+) -> Optional[str]:
+    """
+    Return a concise trigger label ONLY if live external sharp odds genuinely adjusted since `prev`.
+    If external odds did NOT adjust (or live external quote wasn't fetched on this tick), return None!
+    """
+    if not cur.get("is_live_ext") or not cur.get("ext_now_1x2"):
+        return None
+    if not prev or not prev.get("ext_now_1x2"):
+        return None
+
+    p_now = cur["ext_probs_pct"]
+    p_prev = prev.get("ext_probs_pct") or p_now
+    p_base = base.get("ext_probs_pct") or p_prev
+
+    dh_step = round(p_now[0] - p_prev[0], 2)
+    da_step = round(p_now[2] - p_prev[2], 2)
+    max_step_pp = max(abs(dh_step), abs(da_step))
+
+    dh_base = round(p_now[0] - p_base[0], 2)
+    da_base = round(p_now[2] - p_base[2], 2)
+    max_base_pp = max(abs(dh_base), abs(da_base))
+
+    step_th = float(th.get("ext_prob_step_pp", 1.5))
+    cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.0))
+    min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.2))
+
+    # 1. Direct single-step external probability jump >= 1.5pp, OR cumulative >= 2.0pp with >= 1.2pp fresh step
+    if max_step_pp >= step_th or (max_base_pp >= cum_th and max_step_pp >= min_step_with_cum):
+        return f"外盘1X2调盘 {prev['ext_now_1x2']} -> {cur['ext_now_1x2']} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
+
+    # 2. Decimal price move >= 0.07 on a <2.65 favorite/co-favorite side with >= 1.2pp probability shift
+    e_now = cur["ext_now_1x2"]
+    e_prev = prev["ext_now_1x2"]
+    for idx, side_lbl in ((0, "主胜"), (2, "客胜")):
+        if min(e_now[idx], e_prev[idx]) <= 2.65 and abs(e_now[idx] - e_prev[idx]) >= 0.07 and max_step_pp >= 1.2:
+            return f"外盘{side_lbl}赔率调整 {e_prev[idx]:.2f} -> {e_now[idx]:.2f} (真率变化 {p_now[idx]-p_prev[idx]:+.1f}pp)"
+
+    # 3. External Asian Handicap line shift >= 0.25 goals
+    if cur.get("ah") and prev.get("ah"):
+        if abs(float(cur["ah"][0]) - float(prev["ah"][0])) >= 0.25:
+            return f"外盘亚盘让球线变盘 {prev['ah'][0]:+g} -> {cur['ah'][0]:+g}"
+
+    # 4. External Over/Under total goals line shift >= 0.25 goals
+    if cur.get("ou") and prev.get("ou"):
+        if abs(float(cur["ou"][0]) - float(prev["ou"][0])) >= 0.25:
+            return f"外盘大小球线变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
+
+    return None
 
 
 def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
@@ -741,7 +1475,7 @@ def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
         raise RuntimeError("Missing QQ_EMAIL or QQ_SMTP_AUTH_CODE environment variables!")
 
     msg = MIMEMultipart("alternative")
-    msg["From"] = formataddr((str(Header("竞足全盘云盯盘", "utf-8")), qq_email))
+    msg["From"] = formataddr((str(Header("竞足外盘异动查因哨兵", "utf-8")), qq_email))
     msg["To"] = recipient
     msg["Subject"] = Header(subject, "utf-8")
     msg.attach(MIMEText(text_body, "plain", "utf-8"))
@@ -753,154 +1487,139 @@ def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
         server.sendmail(qq_email, [recipient], msg.as_string())
 
 
-def build_email_report(
-    banner_title: str,
-    cfg: Dict[str, Any],
+def build_adjustment_email(
     now_str: str,
     jczq_src: str,
+    all_matches: Sequence[Dict[str, Any]],
     snapshots: Dict[str, Dict[str, Any]],
     baseline_matches: Dict[str, Dict[str, Any]],
-    opt_res: Dict[str, Any],
-    alert_reasons: Sequence[str],
-    verdict_note: str,
-    sniper_info: Optional[Dict[str, Any]] = None,
-    ai_verdict_text: Optional[str] = None,
+    investigations: Sequence[Dict[str, Any]],
+    trigger_map: Dict[str, str],
+    is_test_mode: bool = False,
 ) -> Tuple[str, str]:
-    best = opt_res.get("best")
+    moved_codes = [inv["code"] for inv in investigations]
+    hdr_title = (
+        f"🧪 云端外盘查因哨兵自检（当前在售 {len(all_matches)} 场 · 模拟展示查因报告格式）"
+        if is_test_mode
+        else f"📡 外盘显著调整提醒（共 {len(investigations)} 场异动 · 已自动联网排查变盘原因）"
+    )
+
     lines = [
-        f"【{banner_title}】",
-        f"巡检时间：{now_str}（竞彩源：{jczq_src}）",
-        f"最终拍板结论：{verdict_note}",
+        f"【{hdr_title}】",
+        f"检测时间：{now_str} ｜ 盘口源：{jczq_src} + Pinnacle/DraftKings",
+        f"异动场次：{', '.join(moved_codes) if moved_codes else '无'}（规则：外盘无调整绝不发信打扰）",
         "",
     ]
-    if ai_verdict_text:
-        lines.append("🧠【AI 云端发信前实时新闻+盘口独立终审】（免人工二次确认）：")
-        for al in ai_verdict_text.splitlines():
-            if al.strip():
-                lines.append(f"  {al.strip()}")
-        lines.append("")
-    if sniper_info:
-        lines.append("⚡🟢【黄金时间差抢水买点 · 即时深度分析】：")
-        for sl in sniper_info["analysis_lines"]:
-            lines.append(f"  {sl}")
-        lines.append("")
-    if alert_reasons:
-        lines.append("⚠️ 盘口变化触发点：")
-        for r in alert_reasons:
-            lines.append(f"  - {r}")
+
+    inv_cards_html = []
+    for inv in investigations:
+        code = inv["code"]
+        trig = trigger_map.get(code, "外盘显著调整")
+        lines.append(f"==================================================")
+        lines.append(f"🚨 {inv['match_title']}")
+        lines.append(f"▶ 触发信号：{trig} ｜ {inv['move_dir_summary']}")
+        lines.append(f"▶ {inv['odds_path_line']}")
+        if inv.get("gemini_summary"):
+            lines.append(f"▶ 🧠 核心归因结论：{inv['gemini_summary']}")
+        lines.append(f"  1) {inv['nature_verdict']}")
+        lines.append(f"  2) {inv['recent_form_line']}")
+        lines.append(f"  3) {inv['dual_book_line']}")
+        lines.append(f"  4) {inv['lineup_line']}")
+        if inv.get("espn_inj_line"):
+            lines.append(f"     {inv['espn_inj_line']}")
+        if inv["news_items"]:
+            lines.append("  5) 📰 近48h一手权威媒体伤停/发布会排查：")
+            for ni in inv["news_items"]:
+                lines.append(f"     • {ni}")
+        else:
+            lines.append("  5) 📰 近48h媒体排查：未检出突发主力伤停报道，倾向于机构盘口公允修正或资金调水")
+        lines.append(f"  6) 🎯 {inv['lag_note']}")
         lines.append("")
 
-    if best:
-        lines.append(f"🏆 当前动态最优唯一推荐 2串1：【{best['title']}】")
-        lines.append(
-            f"   联合真胜率：{best['hit_pct']:.2f}% ({'纯双包平护城河' if best['double_shield'] else '单包平反剃刀'}) | "
-            f"整票EV：{best['ev_pct']:+.2f}% | 100元返款：{best['min_100']:.2f}~{best['max_100']:.2f}元"
+        news_li = (
+            "".join(f"<li style='margin-bottom:4px;'>{html_lib.escape(ni)}</li>" for ni in inv["news_items"])
+            if inv["news_items"]
+            else "<li>未检出近48h突发主力伤停快讯，倾向于机构盘口公允回归或资金面调水（非公开伤病导致）。</li>"
         )
-        lines.append("   ▶ 100元 (50注) 配注：")
-        for b in best["alloc_100"]:
-            lines.append(f"     * {b['label']}：{b['units']}注 ({b['rmb']}元) -> 返 {b['payout_rmb']:.2f}元")
-        lines.append("   ▶ 200元 (100注) 配注：")
-        for b in best["alloc_200"]:
-            lines.append(f"     * {b['label']}：{b['units']}注 ({b['rmb']}元) -> 返 {b['payout_rmb']:.2f}元")
-        lines.append("")
-    else:
-        lines.append("⚪ 当前全盘无满足 [命中率>=40.5% 且 保底回报>=1.62倍] 的合格2串1，建议空仓不买！")
-        lines.append("")
+        gem_box = (
+            f"<div style='background:#faf5ff;border-left:4px solid #8b5cf6;padding:8px 12px;margin:8px 0;font-size:13px;color:#3b0764;'>"
+            f"<b>🧠 核心归因摘要：</b>{html_lib.escape(inv['gemini_summary'])}</div>"
+            if inv.get("gemini_summary")
+            else ""
+        )
+        inj_html = f"<div style='margin-top:4px;color:#991b1b;'>{html_lib.escape(inv['espn_inj_line'])}</div>" if inv.get("espn_inj_line") else ""
 
-    lines.append("📊 全盘 8 场早盘 -> 当前实时赔率全景对照：")
+        inv_cards_html.append(
+            f"""
+            <div style="background:#ffffff;border:2px solid #2563eb;border-radius:10px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+              <div style="font-size:15.5px;font-weight:700;color:#1e3a8a;">🚨 {html_lib.escape(inv['match_title'])}</div>
+              <div style="font-size:13px;color:#b91c1c;font-weight:600;margin-top:4px;">触发异动：{html_lib.escape(trig)} ｜ {html_lib.escape(inv['move_dir_summary'])}</div>
+              <div style="font-size:12.5px;color:#374151;background:#f3f4f6;padding:6px 10px;border-radius:6px;margin-top:6px;">{html_lib.escape(inv['odds_path_line'])}</div>
+              {gem_box}
+              <div style="font-size:13px;line-height:1.6;margin-top:8px;color:#111827;">
+                <div>{html_lib.escape(inv['nature_verdict'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['recent_form_line'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['dual_book_line'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['lineup_line'])}</div>
+                {inj_html}
+                <div style="margin-top:6px;"><b>📰 近48h一手权威体育媒体排查（已过滤垃圾预测站）：</b>
+                  <ul style="margin:4px 0 6px 18px;color:#1f2937;">{news_li}</ul>
+                </div>
+                <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:6px;padding:6px 10px;color:#065f46;font-weight:600;">
+                  🎯 {html_lib.escape(inv['lag_note'])}
+                </div>
+              </div>
+            </div>
+            """
+        )
+
+    lines.append(f"📊 当期在售全盘 {len(all_matches)} 场外盘与竞彩实时总览：")
     html_rows = []
-    best_codes = set(best["codes"]) if best else set()
-    for m_cfg in cfg["all_slate_matches"]:
+    moved_set = set(moved_codes)
+    for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
         cur = snapshots[code]
         b0 = baseline_matches.get(code) or cur
-        dh, da = cur["drift_from_morning_pp"]
-        doh, doa = cur["drift_from_open_pp"]
-        star = "⭐入选 " if code in best_codes else ""
+        p_now = cur["ext_probs_pct"]
+        p_b0 = b0.get("ext_probs_pct") or p_now
+        dh = round(p_now[0] - p_b0[0], 1)
+        da = round(p_now[2] - p_b0[2], 1)
+        flag = "🚨异动 " if code in moved_set else ""
         lines.append(
-            f"  [{star}{code}] {m_cfg['league']} {m_cfg['home_cn']}vs{m_cfg['away_cn']} ({m_cfg.get('watch_role','')}) | "
-            f"外盘({cur['ext_source']}): 早{b0.get('ext_now_1x2')}->现{cur['ext_now_1x2']} (日内主{dh:+.1f}pp/较初盘主{doh:+.1f}pp) | "
-            f"竞彩0球:{cur['jczq_spf']} | 让({m_cfg['rq']:+d}):{cur['jczq_rqspf']}"
+            f"  [{flag}{code}] {m_cfg['league']} {m_cfg['home_cn']}vs{m_cfg['away_cn']} | "
+            f"外盘({cur['ext_source']}): 基线{b0.get('ext_now_1x2')}->现{cur.get('ext_now_1x2')} (主{dh:+.1f}pp/客{da:+.1f}pp) | "
+            f"竞彩0球:{cur.get('jczq_spf')} | 让({m_cfg['rq']:+d}):{cur.get('jczq_rqspf')}"
         )
-        bg = "background:#eff6ff;" if code in best_codes else ""
+        bg = "background:#fef2f2;" if code in moved_set else ""
         html_rows.append(
             f"""
             <tr style="{bg}">
-              <td style="padding:8px;border:1px solid #e5e7eb;"><b>{star}{code}</b><br>{m_cfg['league']}<br>{m_cfg['home_cn']} vs {m_cfg['away_cn']}</td>
-              <td style="padding:8px;border:1px solid #e5e7eb;">{cur['ext_source']}<br>早: {b0.get('ext_now_1x2')}<br><b>现: {cur['ext_now_1x2']}</b><br><span style="font-size:12px;color:#4b5563;">日内主{dh:+.1f}pp / 初→今{doh:+.1f}pp</span></td>
-              <td style="padding:8px;border:1px solid #e5e7eb;">胜{cur['ext_probs_pct'][0]:.1f}%<br>平{cur['ext_probs_pct'][1]:.1f}%<br>负{cur['ext_probs_pct'][2]:.1f}%</td>
-              <td style="padding:8px;border:1px solid #e5e7eb;">0球: <b>{cur['jczq_spf']}</b><br>让({m_cfg['rq']:+d}): <b>{cur['jczq_rqspf']}</b></td>
+              <td style="padding:7px;border:1px solid #e5e7eb;"><b>{flag}{code}</b><br>{html_lib.escape(m_cfg['league'])}<br>{html_lib.escape(m_cfg['home_cn'])} vs {html_lib.escape(m_cfg['away_cn'])}</td>
+              <td style="padding:7px;border:1px solid #e5e7eb;">{html_lib.escape(cur['ext_source'])}<br>初: {cur.get('ext_open_1x2')}<br>基线: {b0.get('ext_now_1x2')}<br><b>现: {cur.get('ext_now_1x2')}</b></td>
+              <td style="padding:7px;border:1px solid #e5e7eb;">胜 {p_now[0]:.1f}% ({dh:+.1f}pp)<br>平 {p_now[1]:.1f}%<br>负 {p_now[2]:.1f}% ({da:+.1f}pp)</td>
+              <td style="padding:7px;border:1px solid #e5e7eb;">0球: <b>{cur.get('jczq_spf')}</b><br>让({m_cfg['rq']:+d}): <b>{cur.get('jczq_rqspf')}</b></td>
             </tr>
             """
         )
 
-    best_html = ""
-    if best:
-        li_100 = "".join(
-            f"<li><b>{b['label']}</b>：<b>{b['units']} 注（{b['rmb']} 元）</b> → 返款 <b>{b['payout_rmb']:.2f} 元</b></li>"
-            for b in best["alloc_100"]
-        )
-        li_200 = "".join(
-            f"<li><b>{b['label']}</b>：<b>{b['units']} 注（{b['rmb']} 元）</b> → 返款 <b>{b['payout_rmb']:.2f} 元</b></li>"
-            for b in best["alloc_200"]
-        )
-        best_html = f"""
-        <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:14px 16px;margin:12px 0;">
-          <div style="font-size:15px;font-weight:700;color:#166534;">🏆 动态重算唯一推荐 2串1：{html_lib.escape(best['title'])}</div>
-          <div style="font-size:13px;color:#15803d;margin-top:4px;">联合真胜率：<b>{best['hit_pct']:.2f}%</b> ｜ 整票EV：<b>{best['ev_pct']:+.2f}%</b> ｜ 回报倍数：<b>{best['min_100']/100:.2f}x ~ {best['max_100']/100:.2f}x</b></div>
-          <div style="margin-top:10px;font-size:13px;"><b>💰 100 元（50 注）打票清单：</b><ul style="margin:4px 0 8px 18px;">{li_100}</ul></div>
-          <div style="font-size:13px;"><b>💰 200 元（100 注）打票清单：</b><ul style="margin:4px 0 0 18px;">{li_200}</ul></div>
-        </div>
-        """
-
-    ai_html = ""
-    if ai_verdict_text:
-        ai_lines_html = "<br>".join(html_lib.escape(line.strip()) for line in ai_verdict_text.splitlines() if line.strip())
-        ai_html = f"""
-        <div style="background:#faf5ff;border:2px solid #8b5cf6;border-radius:8px;padding:12px 16px;margin:12px 0;">
-          <div style="font-size:15px;font-weight:700;color:#5b21b6;">🧠 AI 大模型发信前实时情报+买点终审（可直接照此执行）</div>
-          <div style="margin-top:6px;font-size:13.5px;color:#3b0764;line-height:1.6;">{ai_lines_html}</div>
-        </div>
-        """
-
-    sniper_html = ""
-    if sniper_info:
-        s_items = "".join(f"<li style='margin-bottom:5px;'>{html_lib.escape(sl)}</li>" for sl in sniper_info["analysis_lines"])
-        sniper_html = f"""
-        <div style="background:#ecfdf5;border:2px solid #10b981;border-radius:8px;padding:12px 16px;margin:12px 0;">
-          <div style="font-size:15px;font-weight:700;color:#065f46;">⚡🟢 黄金时间差买点即时分析（外盘已砸 · 体彩尚未跟砍！）</div>
-          <ul style="margin:8px 0 0 18px;font-size:13px;color:#064e3b;">{s_items}</ul>
-        </div>
-        """
-
-    alert_html = ""
-    if alert_reasons:
-        items = "".join(f"<li>{html_lib.escape(r)}</li>" for r in alert_reasons)
-        alert_html = f'<div style="background:#fefce8;border-left:4px solid #eab308;padding:10px 14px;margin:12px 0;"><b>📡 实时盘口信号：</b><ul style="margin:6px 0 0 18px;">{items}</ul></div>'
-
+    ask_cmd = f"刚收到云端外盘异动查因邮件（异动场次：{', '.join(moved_codes)}），结合查到的原因帮我拍板这场能不能买！"
     html_body = f"""
-    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:720px;margin:0 auto;color:#111827;line-height:1.5;">
-      <h2 style="margin-bottom:4px;color:#1d4ed8;">{html_lib.escape(banner_title)}</h2>
-      <p style="margin:2px 0;color:#4b5563;font-size:13px;">巡检时间：{now_str} ｜ 竞彩数据源：{jczq_src}</p>
-      <div style="background:#eff6ff;border-left:4px solid #2563eb;padding:10px 14px;margin:12px 0;">
-        <b>📌 哨兵汇报：</b>{html_lib.escape(verdict_note)}
-      </div>
+    <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:740px;margin:0 auto;color:#111827;line-height:1.5;">
+      <h2 style="margin-bottom:4px;color:#1d4ed8;">{html_lib.escape(hdr_title)}</h2>
+      <p style="margin:2px 0;color:#4b5563;font-size:12.5px;">检测时间：{now_str} ｜ 数据源：{html_lib.escape(jczq_src)} + Pinnacle/DraftKings（静默规则：无外盘调整绝不发邮件）</p>
       <div style="background:#fff7ed;border:1px dashed #f97316;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#9a3412;">
-        <b>📋 一键召唤 AI 本人拍板（直接复制下面这句发到对话框）：</b><br>
-        <code style="display:block;margin-top:4px;background:#ffedd5;padding:6px 8px;border-radius:4px;color:#7c2d12;">刚收到 {now_str[:16]} 云端盘口哨（当前榜首：{html_lib.escape(best['title'] if best else '全盘低于1.62x')}），帮我联网核一下最新伤停并拍板现在该不该买！</code>
+        <b>📋 需要终审买点时，复制下面这句发给 AI：</b><br>
+        <code style="display:block;margin-top:4px;background:#ffedd5;padding:6px 8px;border-radius:4px;color:#7c2d12;">{html_lib.escape(ask_cmd)}</code>
       </div>
-      {ai_html}
-      {sniper_html}
-      {alert_html}
-      {best_html}
-      <h3 style="font-size:14px;margin:16px 0 6px;">📊 全盘 8 场早盘 → 当前实时外盘与竞彩SP走势总表</h3>
-      <table style="border-collapse:collapse;width:100%;font-size:12.5px;">
+      {''.join(inv_cards_html)}
+      <h3 style="font-size:14px;margin:18px 0 6px;">📊 当期在售全盘 {len(all_matches)} 场实时外盘与竞彩SP对照表</h3>
+      <table style="border-collapse:collapse;width:100%;font-size:12px;">
         <thead>
           <tr style="background:#f3f4f6;text-align:left;">
-            <th style="padding:8px;border:1px solid #e5e7eb;">场次/对阵</th>
-            <th style="padding:8px;border:1px solid #e5e7eb;">外盘走势(早→现)</th>
-            <th style="padding:8px;border:1px solid #e5e7eb;">去水真概率</th>
-            <th style="padding:8px;border:1px solid #e5e7eb;">竞彩实时SP</th>
+            <th style="padding:7px;border:1px solid #e5e7eb;">场次/对阵</th>
+            <th style="padding:7px;border:1px solid #e5e7eb;">外盘走势(初/基线→现)</th>
+            <th style="padding:7px;border:1px solid #e5e7eb;">外盘去水真率</th>
+            <th style="padding:7px;border:1px solid #e5e7eb;">竞彩实时SP</th>
           </tr>
         </thead>
         <tbody>
@@ -913,303 +1632,227 @@ def build_email_report(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="JCZQ Full-Slate Cloud Odds Watcher & Dynamic 20:00 Re-Optimizer")
+    parser = argparse.ArgumentParser(description="JCZQ Event-Driven Cloud External Odds Watcher & Root-Cause Investigator")
     parser.add_argument("--mode", choices=("auto", "test", "force-evening"), default="auto")
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    state = json.loads(STATE_PATH.read_text(encoding="utf-8")) if STATE_PATH.exists() else {}
+    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8-sig")) if CONFIG_PATH.exists() else {}
+    state = json.loads(STATE_PATH.read_text(encoding="utf-8-sig")) if STATE_PATH.exists() else {}
 
     now_dt = datetime.now(CST)
     now_str = now_dt.strftime("%Y-%m-%d %H:%M:%S CST")
-    cutoff_dt = parse_cst(cfg["cutoff_cst"])
-    gwin = cfg["golden_buy_window_cst"]
-    win_start_dt, win_end_dt = parse_cst(gwin[0]), parse_cst(gwin[1])
-
-    if args.mode == "auto" and now_dt > cutoff_dt + timedelta(minutes=5):
-        print(f"[{now_str}] Past JCZQ cutoff ({cfg['cutoff_cst']}). Exiting silently.")
-        return 0
 
     sess = requests.Session()
     sess.headers.update(HEADERS)
 
-    all_matches = cfg["all_slate_matches"]
-    sw_paths = [m.get("steamwatch_path", "") for m in all_matches]
-    espn_slugs = [m.get("espn_slug", "") for m in all_matches]
-    date_tokens = [now_dt.strftime("%Y%m%d"), (now_dt + timedelta(days=1)).strftime("%Y%m%d")]
-    all_kws = [kw for m in all_matches for kw in (list(m.get("home_en_keywords") or []) + list(m.get("away_en_keywords") or []))]
+    all_matches, jczq_src = discover_live_jczq_board(sess, cfg)
+    if not all_matches:
+        print(f"[{now_str}] No active JCZQ matches on sale. Exiting silently.")
+        return 0
 
-    jczq_map, jczq_src = fetch_jczq_live_all(sess)
-    sw_quotes = fetch_steamwatch_matches(sess, sw_paths, all_kws)
-    espn_quotes = fetch_espn_matches(sess, espn_slugs, date_tokens)
+    sw_paths = [m.get("steamwatch_path", "") for m in all_matches if m.get("steamwatch_path")]
+    espn_slugs = [m.get("espn_slug", "") for m in all_matches if m.get("espn_slug")]
+    date_tokens = [
+        (now_dt - timedelta(days=1)).strftime("%Y%m%d"),
+        now_dt.strftime("%Y%m%d"),
+        (now_dt + timedelta(days=1)).strftime("%Y%m%d"),
+        (now_dt + timedelta(days=2)).strftime("%Y%m%d"),
+    ]
 
-    baseline_matches = (state.get("baseline") or {}).get("matches") or {}
-    last_alerted = state.get("last_alerted_matches") or baseline_matches
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        f_sw = ex.submit(fetch_steamwatch_league_quotes, sess, sw_paths, all_matches)
+        f_es = ex.submit(fetch_espn_quotes, sess, espn_slugs, date_tokens)
+        sw_quotes = f_sw.result()
+        espn_quotes = f_es.result()
+
+    baseline_matches: Dict[str, Dict[str, Any]] = dict((state.get("baseline") or {}).get("matches") or {})
+    last_alerted: Dict[str, Dict[str, Any]] = dict(state.get("last_alerted_matches") or {})
+
+    # Prune stale matches no longer on the active board to keep watch_state.json compact
+    active_codes = {m["jczq_num"] for m in all_matches}
+    state_dirty = False
+    for old_k in list(baseline_matches.keys()):
+        if old_k not in active_codes:
+            del baseline_matches[old_k]
+            last_alerted.pop(old_k, None)
+            state_dirty = True
 
     snapshots: Dict[str, Dict[str, Any]] = {}
+    newly_seeded_codes: List[str] = []
+
     for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
         b0 = baseline_matches.get(code) or {}
-        spf = jczq_map.get(code) or b0.get("jczq_spf") or m_cfg.get("fallback_jczq_spf")
-        rqspf = jczq_map.get(f"{code}_RQ") or b0.get("jczq_rqspf") or m_cfg.get("fallback_jczq_rqspf")
+        spf = m_cfg.get("jczq_spf") or b0.get("jczq_spf")
+        rqspf = m_cfg.get("jczq_rqspf") or b0.get("jczq_rqspf")
 
-        pin_q = next(
-            (q for q in sw_quotes if match_team_kw(q["en_home"], m_cfg["home_en_keywords"]) or match_team_kw(q["en_away"], m_cfg["away_en_keywords"])),
-            None,
-        )
-        dk_q = next(
-            (q for q in espn_quotes if match_team_kw(q["en_home"], m_cfg["home_en_keywords"]) or match_team_kw(q["en_away"], m_cfg["away_en_keywords"])),
-            None,
-        )
+        pin_q = next((q for q in sw_quotes if match_quote_to_fixture(m_cfg, q)), None)
+        dk_q = next((q for q in espn_quotes if match_quote_to_fixture(m_cfg, q)), None)
 
         chosen = pin_q if (pin_q and pin_q.get("now_1x2")) else dk_q
         if chosen and chosen.get("now_1x2"):
-            ext_src = "Pinnacle+DK" if (pin_q and dk_q and dk_q.get("now_1x2")) else chosen["source"]
-            ext_open = chosen.get("open_1x2") or b0.get("ext_open_1x2")
+            is_live_ext = True
+            ext_src = "Pinnacle+DK" if (pin_q and pin_q.get("now_1x2") and dk_q and dk_q.get("now_1x2")) else chosen["source"]
+            ext_open = chosen.get("open_1x2") or (dk_q or {}).get("open_1x2") or b0.get("ext_open_1x2") or chosen["now_1x2"]
             ext_now = chosen["now_1x2"]
             probs = [round(p * 100.0, 2) for p in devig_power(ext_now)]
-            ah = (pin_q or {}).get("ah") or b0.get("ah")
+            ah = (pin_q or {}).get("ah") or (dk_q or {}).get("ah") or b0.get("ah")
             ou = (pin_q or {}).get("ou") or (dk_q or {}).get("ou") or b0.get("ou")
         else:
-            ext_src = f"{b0.get('ext_source', 'Baseline')}(缓存)"
-            ext_open = b0.get("ext_open_1x2")
-            ext_now = b0.get("ext_now_1x2")
-            probs = b0.get("ext_probs_pct") or [45.0, 27.0, 28.0]
+            is_live_ext = False
+            ext_src = b0.get("ext_source") or ("竞彩反推基线" if spf else "未匹配外盘")
+            ext_open = b0.get("ext_open_1x2") or spf
+            ext_now = b0.get("ext_now_1x2") or spf
+            probs = b0.get("ext_probs_pct") or ([round(p * 100.0, 2) for p in devig_power(spf)] if spf else [45.0, 27.0, 28.0])
             ah = b0.get("ah")
             ou = b0.get("ou")
 
-        open_probs = [p * 100.0 for p in devig_power(ext_open)] if ext_open else probs
-        morn_probs = b0.get("ext_probs_pct") or probs
-        drift_open = [round(probs[0] - open_probs[0], 2), round(probs[2] - open_probs[2], 2)]
-        drift_morn = [round(probs[0] - morn_probs[0], 2), round(probs[2] - morn_probs[2], 2)]
-
-        rq_val = int(m_cfg.get("rq", -1))
-        pr_w, pr_d, pr_l = rq_probs_from_dc([p / 100.0 for p in probs], rq_val, ou, float(m_cfg.get("default_total_goals", 2.75)))
-
-        snapshots[code] = {
-            "jczq_spf": spf,
-            "jczq_rqspf": rqspf,
+        snap = {
+            "home_cn": m_cfg["home_cn"],
+            "away_cn": m_cfg["away_cn"],
+            "league": m_cfg["league"],
+            "kickoff_cst": m_cfg.get("kickoff_cst", ""),
+            "is_live_ext": is_live_ext,
             "ext_source": ext_src,
             "ext_open_1x2": ext_open,
             "ext_now_1x2": ext_now,
+            "pin_now_1x2": (pin_q or {}).get("now_1x2"),
+            "dk_now_1x2": (dk_q or {}).get("now_1x2"),
             "ext_probs_pct": probs,
-            "rq_probs_pct": [round(pr_w * 100.0, 2), round(pr_d * 100.0, 2), round(pr_l * 100.0, 2)],
-            "drift_from_open_pp": drift_open,
-            "drift_from_morning_pp": drift_morn,
             "ah": ah,
             "ou": ou,
+            "jczq_spf": spf,
+            "jczq_rqspf": rqspf,
+            "en_home": (dk_q or pin_q or {}).get("en_home", ""),
+            "en_away": (dk_q or pin_q or {}).get("en_away", ""),
+            "espn_slug": (dk_q or {}).get("espn_slug") or m_cfg.get("espn_slug", ""),
+            "espn_event_id": (dk_q or {}).get("espn_event_id", ""),
+            "espn_home_id": (dk_q or {}).get("espn_home_id", ""),
+            "espn_away_id": (dk_q or {}).get("espn_away_id", ""),
+            "home_record": (dk_q or {}).get("home_record", ""),
+            "away_record": (dk_q or {}).get("away_record", ""),
         }
+        snapshots[code] = snap
 
-    eval_dt = max(now_dt, win_start_dt) if args.mode == "force-evening" else now_dt
-    opt_res = select_dynamic_best_2x1(all_matches, snapshots, eval_dt, evening_only=True)
-    best = opt_res.get("best")
-    morn_pair = sorted(cfg.get("morning_primary_code_pair") or [])
+        # Seed initial baseline silently for brand-new matches (or upgrade placeholder baseline once live ext arrives)
+        if code not in baseline_matches or (is_live_ext and not baseline_matches[code].get("is_live_ext")):
+            baseline_matches[code] = snap
+            last_alerted[code] = snap
+            newly_seeded_codes.append(code)
+            state_dirty = True
 
-    # Check daytime event alerts across EVERY SINGLE OPEN MATCH on today's JCZQ slate (ZERO VIP-only filtering!)
-    th = cfg["alert_thresholds"]
-    alert_reasons: List[str] = []
-    full_board_lag_signals: List[str] = []
-    inversion_grab = False
-    inv_titles: List[str] = []
+    th = cfg.get("alert_thresholds") or {
+        "ext_prob_step_pp": 1.5,
+        "ext_prob_cum_from_baseline_pp": 2.0,
+        "ext_prob_min_step_with_cum_pp": 1.2,
+    }
+
+    adjusted_matches: List[Dict[str, Any]] = []
+    trigger_map: Dict[str, str] = {}
 
     for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
-        kick_dt = parse_cst(m_cfg.get("kickoff_cst") or "2099-01-01 00:00")
-        if now_dt >= kick_dt - timedelta(minutes=3):
-            # Already kicked off: keep in table for reference, do not trigger post-kickoff noise
+        if code in newly_seeded_codes:
+            # First time recording baseline: never fire an adjustment alert
+            continue
+        ko_dt = parse_cst(m_cfg.get("kickoff_cst", ""))
+        if ko_dt and now_dt >= ko_dt - timedelta(minutes=3):
+            # Already kicked off: ignore post-kickoff movements
             continue
 
         cur = snapshots[code]
-        b0 = baseline_matches.get(code) or cur
-        prev_a = last_alerted.get(code) or b0
-        dh_m, da_m = cur["drift_from_morning_pp"]
-        dh_o, da_o = cur["drift_from_open_pp"]
-        prev_p = prev_a.get("ext_probs_pct") or cur["ext_probs_pct"]
-        dh_last = round(cur["ext_probs_pct"][0] - prev_p[0], 2)
-        da_last = round(cur["ext_probs_pct"][2] - prev_p[2], 2)
+        prev = last_alerted.get(code) or baseline_matches.get(code) or {}
+        base = baseline_matches.get(code) or prev
+        trig = detect_external_adjustment(cur, prev, base, th)
+        if trig:
+            adjusted_matches.append(m_cfg)
+            trigger_map[code] = trig
 
-        # 1. External sharp odds movement on ANY match on today's JCZQ board
-        if max(abs(dh_m), abs(da_m)) >= th["ext_prob_delta_from_baseline_pp"] and max(abs(dh_last), abs(da_last)) >= th["ext_prob_delta_from_last_alert_pp"]:
-            alert_reasons.append(
-                f"{code} ({m_cfg['league']} {m_cfg['home_cn']}vs{m_cfg['away_cn']}) 外盘日内显著变盘：早盘 {b0.get('ext_now_1x2')} -> 现 {cur['ext_now_1x2']} (主{dh_m:+.2f}pp / 客{da_m:+.2f}pp)"
+    # Strictly enforce: NO external adjustment => NO email in auto mode!
+    should_send = False
+    is_test_mode = args.mode == "test"
+
+    if is_test_mode:
+        should_send = True
+        if not adjusted_matches:
+            # For manual test/dry-run inspection only: pick the match with largest opener->now drift to demo cause lookup
+            best_demo = max(
+                all_matches,
+                key=lambda m: abs(
+                    snapshots[m["jczq_num"]]["ext_probs_pct"][0]
+                    - (
+                        devig_power(snapshots[m["jczq_num"]]["ext_open_1x2"])[0] * 100.0
+                        if snapshots[m["jczq_num"]].get("ext_open_1x2")
+                        else snapshots[m["jczq_num"]]["ext_probs_pct"][0]
+                    )
+                ),
             )
+            adjusted_matches = [best_demo]
+            trigger_map[best_demo["jczq_num"]] = "手动自检演示（初盘→当前外盘偏差最大场次查因样例）"
+    elif adjusted_matches:
+        should_send = True
 
-        # 2. China Sporttery 0-ball SPF & Handicap RQSPF movement on ANY match on today's JCZQ board
-        b_spf, c_spf, p_spf = b0.get("jczq_spf") or [], cur.get("jczq_spf") or [], prev_a.get("jczq_spf") or []
-        b_rq, c_rq, p_rq = b0.get("jczq_rqspf") or [], cur.get("jczq_rqspf") or [], prev_a.get("jczq_rqspf") or []
-        sp_th = float(th.get("jczq_sp_change_abs", 0.06))
-        if len(b_spf) == 3 and len(c_spf) == 3 and len(p_spf) == 3:
-            max_sp_d = max(abs(c_spf[0] - b_spf[0]), abs(c_spf[2] - b_spf[2]), 0.5 * abs(c_spf[1] - b_spf[1]))
-            last_sp_d = max(abs(c_spf[0] - p_spf[0]), abs(c_spf[2] - p_spf[2]), 0.5 * abs(c_spf[1] - p_spf[1]))
-            if max_sp_d >= sp_th and last_sp_d >= 0.04:
-                alert_reasons.append(
-                    f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩0球SP显著变盘：早盘 {b_spf} -> 现 {c_spf}"
-                )
-        if len(b_rq) == 3 and len(c_rq) == 3 and len(p_rq) == 3:
-            max_rq_d = max(abs(c_rq[0] - b_rq[0]), abs(c_rq[2] - b_rq[2]), 0.5 * abs(c_rq[1] - b_rq[1]))
-            last_rq_d = max(abs(c_rq[0] - p_rq[0]), abs(c_rq[2] - p_rq[2]), 0.5 * abs(c_rq[1] - p_rq[1]))
-            if max_rq_d >= sp_th and last_rq_d >= 0.04:
-                alert_reasons.append(
-                    f"{code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 竞彩让球({m_cfg['rq']:+d})SP显著变盘：早盘 {b_rq} -> 现 {c_rq}"
-                )
+    if not should_send:
+        print(
+            f"[{now_str}] Silent check OK: {len(all_matches)} active JCZQ matches monitored "
+            f"(newly seeded baseline: {len(newly_seeded_codes)}). Zero external odds adjustments -> NO email sent."
+        )
+        if state_dirty and not args.dry_run:
+            state["watch_date"] = now_dt.strftime("%Y-%m-%d")
+            state["baseline"] = {"ts_cst": now_str, "matches": baseline_matches}
+            state["last_alerted_matches"] = last_alerted
+            state["last_silent_seed_cst"] = now_str
+            STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+            STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
+            print(f"[STATE SAVED] Initialized/updated baseline for {len(newly_seeded_codes)} matches.")
+        return 0
 
-        # 3. Full-Board Single-Match Price Inversion & Uncut Time-Lag Scan across ALL matches (even non-primary ones!)
-        ext_now = cur.get("ext_now_1x2") or []
-        spf = cur.get("jczq_spf") or []
-        rqspf = cur.get("jczq_rqspf") or []
-        p0 = [x / 100.0 for x in cur["ext_probs_pct"]]
-        prq = [x / 100.0 for x in cur["rq_probs_pct"]]
-        rq_val = int(m_cfg.get("rq", -1))
+    # External odds adjusted! Automatically investigate root causes for every adjusted match before emailing!
+    investigations: List[Dict[str, Any]] = []
+    for m_cfg in adjusted_matches:
+        code = m_cfg["jczq_num"]
+        cur = snapshots[code]
+        base = baseline_matches.get(code) or cur
+        prev = last_alerted.get(code) or base
+        inv = investigate_external_move_reason(sess, m_cfg, cur, base, prev, now_dt)
+        investigations.append(inv)
+        if not is_test_mode:
+            last_alerted[code] = cur
 
-        if len(ext_now) == 3 and len(spf) == 3:
-            if spf[0] > ext_now[0] + 0.01 and p0[0] >= 0.38:
-                inv_key = f"INV:{code}:H:{spf[0]:.2f}"
-                if inv_key not in (state.get("sniper_sent_keys") or []):
-                    inversion_grab = True
-                    inv_titles.append(f"{code}{m_cfg['home_cn']}主胜@{spf[0]:.2f}>外盘{ext_now[0]:.2f}")
-                    full_board_lag_signals.append(inv_key)
-                alert_reasons.append(
-                    f"🟢 {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 赔率倒挂：体彩0球主胜 @{spf[0]:.2f} > 外盘 @{ext_now[0]:.2f} (真胜率{p0[0]*100:.1f}%)！"
-                )
-            if spf[2] > ext_now[2] + 0.01 and p0[2] >= 0.38:
-                inv_key = f"INV:{code}:A:{spf[2]:.2f}"
-                if inv_key not in (state.get("sniper_sent_keys") or []):
-                    inversion_grab = True
-                    inv_titles.append(f"{code}{m_cfg['away_cn']}客胜@{spf[2]:.2f}>外盘{ext_now[2]:.2f}")
-                    full_board_lag_signals.append(inv_key)
-                alert_reasons.append(
-                    f"🟢 {code} ({m_cfg['home_cn']}vs{m_cfg['away_cn']}) 赔率倒挂：体彩0球客胜 @{spf[2]:.2f} > 外盘 @{ext_now[2]:.2f} (真胜率{p0[2]*100:.1f}%)！"
-                )
+    moved_brief = " / ".join(f"{m['jczq_num']}{m['home_cn']}vs{m['away_cn']}" for m in adjusted_matches[:3])
+    if len(adjusted_matches) > 3:
+        moved_brief += f" 等{len(adjusted_matches)}场"
 
-        # Single-match uncut time-lag check on ALL matches (0-ball win >=45% or RQ+1/RQ-1 >=48% with return >=93.5% after external steam!)
-        single_checks = []
-        if len(spf) == 3:
-            single_checks.append((f"{code}{m_cfg['home_cn']}0球主胜@{spf[0]:.2f}", p0[0], spf[0], max(dh_m, dh_o)))
-            single_checks.append((f"{code}{m_cfg['away_cn']}0球客胜@{spf[2]:.2f}", p0[2], spf[2], max(da_m, da_o)))
-        if len(rqspf) == 3:
-            if rq_val == 1:
-                single_checks.append((f"{code}{m_cfg['home_cn']}(+1)让胜@{rqspf[0]:.2f}", prq[0], rqspf[0], max(dh_m, dh_o, -da_m)))
-            elif rq_val == -1:
-                single_checks.append((f"{code}{m_cfg['away_cn']}(-1)让负@{rqspf[2]:.2f}", prq[2], rqspf[2], max(da_m, da_o, -dh_m)))
-
-        for lbl, pr, sp_v, stm in single_checks:
-            ret_v = pr * sp_v
-            exp_cut = round(0.89 / max(pr, 0.05), 2)
-            if pr >= 0.45 and ret_v >= 0.935 and (sp_v - exp_cut) >= 0.06 and stm >= 1.3:
-                lag_key = f"LAG:{lbl}"
-                if lag_key not in (state.get("sniper_sent_keys") or []):
-                    inversion_grab = True
-                    inv_titles.append(f"{lbl}(返还{ret_v*100:.1f}%)")
-                    full_board_lag_signals.append(lag_key)
-                alert_reasons.append(
-                    f"⚡🟢 {lbl} 外盘已顺向降水(+{stm:.1f}pp，真胜率{pr*100:.1f}%)而体彩未跟砍，单场真实返还率高达 {ret_v*100:.1f}% (预计随后砍至@{exp_cut:.2f})！"
-                )
-
-    sniper_info = detect_time_lag_sniper(opt_res.get("top3") or [], all_matches, snapshots, baseline_matches)
-    if sniper_info and sniper_info.get("cand"):
-        best = sniper_info["cand"]
-        opt_res["best"] = best
-    sniper_sent_keys: List[str] = list(state.get("sniper_sent_keys") or [])
-    new_sniper_trigger = bool(sniper_info and sniper_info["sniper_key"] not in sniper_sent_keys)
-
-    in_golden_window = (
-        args.mode == "force-evening"
-        or ((win_start_dt <= now_dt <= win_end_dt) and (not state.get("cutoff_summary_sent", False)))
+    subject = (
+        f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
+        if is_test_mode
+        else f"📡 [外盘异动+原因排查] {moved_brief} 外盘调整归因报告"
     )
 
-    if best is None:
-        verdict_note = "⚪ 全盘当前所有合规组合均已被体彩砍穿 1.62 倍最低价值底线，今晚建议严格空仓休息！"
-    elif sniper_info:
-        verdict_note = (
-            f"⚡🟢【出现外盘已砸、竞彩尚未跟砍的黄金时间差买点！】{sniper_info['target_title']} 当前单腿返还率高达 {sniper_info['ret_pct']:.1f}% "
-            f"（预计体彩随后跟砍至 @{sniper_info['expected_cut_sp']:.2f}，现买200元可多锁 +{sniper_info['extra_200']:.1f}元）——建议不必死等20:00，可趁砍水前提前锁票！"
-        )
-    else:
-        same_pair = sorted(best["codes"]) == morn_pair
-        if same_pair:
-            verdict_note = (
-                f"经全盘8场最新外盘与竞彩SP动态重算，早盘初选两场【{best['title']}】继续稳居全盘第1 "
-                f"（联合真胜率 {best['hit_pct']:.1f}%，回报 {best['min_100']/100:.2f}x~{best['max_100']/100:.2f}x）！"
-            )
-        else:
-            verdict_note = (
-                f"🔄【根据日内最新赔率变化动态调优！】全盘重算后最优唯一方案已切换为：【{best['title']}】"
-                f"（联合真胜率 {best['hit_pct']:.1f}%，回报 {best['min_100']/100:.2f}x~{best['max_100']/100:.2f}x，优于早盘初选 `{cfg.get('morning_primary_desc')}`）！"
-            )
-
-    should_send = False
-    subject = ""
-    banner = ""
-
-    if args.mode == "test":
-        should_send = True
-        subject = f"✅ [全盘动态盯盘就绪] {cfg['watch_date']} 全8场实时追踪+时间差抢水狙击+20:00拍板"
-        banner = "全盘 8 场实时赔率追踪已启动 · 支持时间差抢水狙击与 20:00 最优拍板"
-    elif new_sniper_trigger and sniper_info:
-        should_send = True
-        subject = f"⚡🟢 [黄金时间差抢水!] {sniper_info['target_title']} 外盘已砸体彩未砍(返还{sniper_info['ret_pct']:.1f}%·建议提前锁票)"
-        banner = "⚡🟢 捕捉到外盘先行、体彩未跟砍的黄金时间差买点！"
-        sniper_sent_keys.append(sniper_info["sniper_key"])
-        state["sniper_sent_keys"] = sniper_sent_keys
-        state["last_alerted_matches"] = snapshots
-    elif in_golden_window:
-        should_send = True
-        subject = f"🎯 [20:00晚盘最终拍板] {best['title'] if best else '今晚建议空仓'} (全8场变盘重算定稿)"
-        banner = "🎯 晚间 20:00 黄金窗口 · 基于全天赔率变化的最终唯一推荐定稿"
-        state["cutoff_summary_sent"] = True
-        state["last_alerted_matches"] = snapshots
-    elif inversion_grab and full_board_lag_signals:
-        should_send = True
-        joined_inv = " / ".join(inv_titles[:2])
-        subject = f"⚡🟢 [全盘时间差/倒挂哨!] {joined_inv} 体彩滞后高水·速找AI拍板"
-        banner = "⚡🟢 全盘扫描发现体彩滞后未砍/倒挂高水场次 · 速找AI核验拍板"
-        sniper_sent_keys.extend(full_board_lag_signals)
-        state["sniper_sent_keys"] = sniper_sent_keys
-        state["last_alerted_matches"] = snapshots
-    elif alert_reasons:
-        should_send = True
-        subject = f"📡 [全盘变盘哨·共{len(alert_reasons)}处异动] {cfg['watch_date']} 竞彩/外盘显著变盘"
-        banner = "📡 当日竞彩全盘场次显著变盘播报 · 可找AI复核买点"
-        state["last_alerted_matches"] = snapshots
-
-    ai_verdict_text: Optional[str] = None
-    if should_send and best is not None:
-        ai_verdict_text = build_live_intel_digest(
-            sess=sess,
-            best=best,
-            sniper_info=sniper_info,
-            all_cfgs=all_matches,
-            snapshots=snapshots,
-            baseline_matches=baseline_matches,
-            date_tokens=date_tokens,
-        )
-
-    text_body, html_body = build_email_report(
-        banner_title=banner or "全盘8场静默巡检（盘口平稳·等待时间差抢水信号或20:00晚盘终审拍板）",
-        cfg=cfg,
+    text_body, html_body = build_adjustment_email(
         now_str=now_str,
         jczq_src=jczq_src,
+        all_matches=all_matches,
         snapshots=snapshots,
         baseline_matches=baseline_matches,
-        opt_res=opt_res,
-        alert_reasons=alert_reasons,
-        verdict_note=verdict_note,
-        sniper_info=sniper_info,
-        ai_verdict_text=ai_verdict_text,
+        investigations=investigations,
+        trigger_map=trigger_map,
+        is_test_mode=is_test_mode,
     )
 
     print(text_body)
 
-    if should_send and not args.dry_run:
+    if not args.dry_run:
         send_qq_email(subject=subject, text_body=text_body, html_body=html_body)
         print(f"\n[EMAIL SENT] Subject: {subject}")
-        if args.mode == "auto":
-            state["last_check"] = {"ts_cst": now_str, "jczq_source": jczq_src, "matches": snapshots}
+        if not is_test_mode:
+            state["watch_date"] = now_dt.strftime("%Y-%m-%d")
+            state["baseline"] = {"ts_cst": (state.get("baseline") or {}).get("ts_cst") or now_str, "matches": baseline_matches}
+            state["last_alerted_matches"] = last_alerted
+            state["last_alert_sent_cst"] = now_str
             STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
             STATE_PATH.write_text(json.dumps(state, ensure_ascii=False, indent=2), encoding="utf-8")
-    elif args.dry_run:
-        print(f"\n[DRY RUN] Would send={should_send} | Subject={subject or '(Silent check - waiting for move or 20:00 verdict)'}")
 
     return 0
 
