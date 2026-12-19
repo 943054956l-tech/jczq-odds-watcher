@@ -1604,44 +1604,47 @@ def investigate_external_move_reason(
 
         # Path B: Zero-Cost Built-in GitHub Models Official OpenAI GPT-4.1 / GPT-4o + Deep Live Web Excerpts!
         if not gpt_analysis and gh_models_token:
-            gh_endpoints = (
-                ("https://models.github.ai/inference/chat/completions", ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini")),
-                ("https://models.inference.ai.azure.com/chat/completions", ("gpt-4.1", "gpt-4o", "gpt-4o-mini")),
-            )
-            for ep_url, m_list in gh_endpoints:
-                if gpt_analysis:
-                    break
-                for gh_m in m_list:
-                    try:
-                        gh_hdrs = {
-                            "Authorization": f"Bearer {gh_models_token}",
-                            "Accept": "application/json",
-                            "Content-Type": "application/json",
-                            "X-GitHub-Api-Version": "2022-11-28",
-                            "User-Agent": "jczq-odds-watcher/3.0",
-                        }
-                        gh_payload = {
-                            "model": gh_m,
-                            "messages": [{"role": "user", "content": prompt}],
-                            "max_tokens": 700,
-                            "temperature": 0.2,
-                        }
-                        # Use clean requests.post (never reuse scraper session cookies!)
-                        gr = requests.post(ep_url, headers=gh_hdrs, json=gh_payload, timeout=28)
-                        if gr.status_code == 200 and gr.text.strip():
+            for gh_m in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
+                try:
+                    gh_hdrs = {
+                        "Authorization": f"Bearer {gh_models_token}",
+                        "Accept": "application/json",
+                        "Content-Type": "application/json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                        "User-Agent": "jczq-odds-watcher/3.0",
+                    }
+                    gh_payload = {
+                        "model": gh_m,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "max_tokens": 700,
+                        "temperature": 0.2,
+                    }
+                    gr = requests.post(
+                        "https://models.github.ai/inference/chat/completions",
+                        headers=gh_hdrs,
+                        json=gh_payload,
+                        timeout=28,
+                    )
+                    raw_body = (gr.text or "").strip()
+                    if gr.status_code == 200 and raw_body:
+                        ct = (gr.headers.get("Content-Type") or "").lower()
+                        gtxt = ""
+                        if "json" in ct or raw_body.startswith("{"):
                             choices = gr.json().get("choices") or []
                             if choices:
                                 gtxt = str(((choices[0].get("message") or {}).get("content") or "")).strip()
-                                if gtxt:
-                                    gpt_analysis = gtxt
-                                    gpt_model_used = f"{gh_m} (免费正版 + 实时网页深挖)"
-                                    gpt_citations = deep_cites[:4]
-                                    break
-                        else:
-                            print(f"[GH-GPT WARN] {ep_url} {gh_m} HTTP {gr.status_code} len={len(gr.text)}: {gr.text[:180]}")
-                    except Exception as exc:
-                        print(f"[GH-GPT WARN] {ep_url} {gh_m} err: {exc}")
-                        continue
+                        elif not raw_body.lower().startswith("<!doctype") and not raw_body.lower().startswith("<html"):
+                            gtxt = raw_body
+                        if gtxt:
+                            gpt_analysis = gtxt
+                            gpt_model_used = f"{gh_m} (免费正版 + 实时网页深挖)"
+                            gpt_citations = deep_cites[:4]
+                            break
+                    else:
+                        print(f"[GH-GPT WARN] {gh_m} HTTP {gr.status_code}: {raw_body[:180]}")
+                except Exception as exc:
+                    print(f"[GH-GPT WARN] {gh_m} err: {exc}")
+                    continue
 
     return {
         "code": code,
