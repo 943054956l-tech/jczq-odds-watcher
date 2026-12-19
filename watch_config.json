@@ -1,13 +1,12 @@
 {
-  "title": "竞彩足球当日实时外盘异动监控 · GPT原生联网查因与买点直判哨兵 (V3.0 极致省额度版)",
+  "title": "竞彩足球当日实时外盘异动监控与四维自动查因哨兵 (V2.0 纯事件驱动)",
   "silent_when_unchanged": true,
   "only_current_issue_day": true,
   "match_num_prefixes": [],
-  "max_gpt_calls_per_run": 3,
   "alert_thresholds": {
-    "ext_prob_step_pp": 1.8,
-    "ext_prob_cum_from_baseline_pp": 2.5,
-    "ext_prob_min_step_with_cum_pp": 1.5
+    "ext_prob_step_pp": 1.5,
+    "ext_prob_cum_from_baseline_pp": 2.0,
+    "ext_prob_min_step_with_cum_pp": 1.2
   },
   "all_slate_matches": []
 }

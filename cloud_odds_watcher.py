@@ -1130,90 +1130,6 @@ def _estimate_fundamental_fair_probs(h_rec: str, a_rec: str) -> Optional[List[fl
     return [round(ph * 100.0, 1), round(p_draw * 100.0, 1), round(pa * 100.0, 1)]
 
 
-def _is_spam_news(text: str) -> bool:
-    low = (text or "").lower()
-    return any(bad in low for bad in SEO_SPAM_BLACKLIST)
-
-
-def _fetch_deep_team_news_excerpts(
-    sess: requests.Session,
-    en_home: str,
-    en_away: str,
-) -> Tuple[List[str], List[Tuple[str, str]]]:
-    """
-    Real-time deep web article injury/lineup paragraph extractor ($0 cost).
-    Queries Bing News RSS for `"<Home>" "<Away>" team news injuries`, visits top non-spam sports articles,
-    and extracts the actual injury/suspension/squad-update paragraphs + verified citation URLs.
-    """
-    excerpts: List[str] = []
-    citations: List[Tuple[str, str]] = []
-    if not en_home or not en_away:
-        return excerpts, citations
-    q = f'"{en_home}" "{en_away}" team news injuries'
-    url = f"https://www.bing.com/news/search?q={urllib.parse.quote(q)}&format=rss"
-    ad_noise = ("betting sites", "free bets", "promo code", "bonus code", "gambleaware", "cookie")
-    inj_kws = (
-        "injur",
-        "suspend",
-        "ruled out",
-        "doubt",
-        "sidelined",
-        "unavailable",
-        "miss",
-        "return",
-        "squad",
-        "absence",
-        "absent",
-        "lineup",
-        "fit",
-    )
-    try:
-        r = sess.get(url, timeout=6)
-        if r.status_code != 200:
-            return excerpts, citations
-        root = ET.fromstring(r.content)
-        seen_urls = set()
-        for item in root.findall(".//item")[:6]:
-            title = (item.findtext("title") or "").strip()
-            desc = html_lib.unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")).strip()
-            link = (item.findtext("link") or "").strip()
-            m_u = re.search(r"[?&]url=([^&]+)", link)
-            real_u = urllib.parse.unquote(m_u.group(1)) if m_u else link
-            if not real_u.startswith("http") or real_u in seen_urls:
-                continue
-            if _is_spam_news(f"{title} {real_u}"):
-                continue
-            seen_urls.add(real_u)
-
-            body_hits: List[str] = []
-            try:
-                ar = sess.get(real_u, timeout=4)
-                if ar.status_code == 200 and len(ar.text) > 800:
-                    paras = re.findall(r"<(?:p|li)[^>]*>(.*?)</(?:p|li)>", ar.text, flags=re.S | re.I)
-                    for raw_p in paras:
-                        cp = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", raw_p))).strip()
-                        low_p = cp.lower()
-                        if 45 <= len(cp) <= 520 and not any(ad in low_p for ad in ad_noise):
-                            if any(kw in low_p for kw in inj_kws):
-                                body_hits.append(cp)
-                                if len(body_hits) >= 3:
-                                    break
-            except Exception:
-                pass
-
-            if body_hits:
-                excerpts.append(f"【{title[:65]}】正文摘录：{' / '.join(body_hits)[:480]}")
-                citations.append((title[:60], real_u))
-            elif desc and len(desc) > 40:
-                excerpts.append(f"【{title[:65]}】摘要：{desc[:240]}")
-                citations.append((title[:60], real_u))
-            if len(excerpts) >= 3:
-                break
-    except Exception:
-        pass
-    return excerpts, citations
-
-
 def _search_google_news_rss(sess: requests.Session, query: str, lang: str = "en") -> List[str]:
     if lang == "zh":
         url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
@@ -1250,7 +1166,6 @@ def investigate_external_move_reason(
     base: Dict[str, Any],
     prev: Dict[str, Any],
     now_dt: datetime,
-    allow_gpt: bool = True,
 ) -> Dict[str, Any]:
     """
     Deep 4-Dimensional Root-Cause Investigator for an external odds adjustment.
@@ -1468,183 +1383,33 @@ def investigate_external_move_reason(
             inv_tag = "🔥倒挂高于外盘！" if spf[2] > ext_now[2] else ""
             lag_note = f"⚡ 体彩0球客胜仍停在 @{spf[2]:.2f} 尚未跟砍（单场真返还率 {ret_a}% {inv_tag}）｜ 让({m_cfg['rq']:+d})={rqspf}"
 
-    # Pre-compute exact Sporttery single-leg return rates (strictly anchored on live devigged external probabilities)
-    ret_metrics: List[str] = []
-    if len(spf) == 3 and len(p_now) == 3:
-        pw, pd, pl = p_now[0] / 100.0, p_now[1] / 100.0, p_now[2] / 100.0
-        sw, sd_sp, sl = float(spf[0]), float(spf[1]), float(spf[2])
-        if sw > 1.0 and sd_sp > 1.0 and sl > 1.0:
-            ret_w = pw * sw * 100.0
-            ret_l = pl * sl * 100.0
-            eq_wd = 1.0 / (1.0 / sw + 1.0 / sd_sp)
-            eq_ld = 1.0 / (1.0 / sl + 1.0 / sd_sp)
-            ret_wd = (pw + pd) * eq_wd * 100.0
-            ret_ld = (pl + pd) * eq_ld * 100.0
-            ret_metrics.append(
-                f"0球主胜@{sw:.2f}(真率{p_now[0]:.1f}%/返还{ret_w:.1f}%) | "
-                f"0球[主胜+平]等效@{eq_wd:.3f}(真率{(pw+pd)*100:.1f}%/返还{ret_wd:.1f}%) | "
-                f"0球客胜@{sl:.2f}(真率{p_now[2]:.1f}%/返还{ret_l:.1f}%) | "
-                f"0球[客胜+平]等效@{eq_ld:.3f}(真率{(pl+pd)*100:.1f}%/返还{ret_ld:.1f}%)"
-            )
-        if len(rqspf) == 3:
-            rsw, _, rsl = float(rqspf[0]), float(rqspf[1]), float(rqspf[2])
-            if m_cfg["rq"] == 1 and rsw > 1.0:
-                ret_metrics.append(f"(+1)让胜@{rsw:.2f}(主不败真率{(pw+pd)*100:.1f}%/返还{(pw+pd)*rsw*100:.1f}%)")
-            elif m_cfg["rq"] == -1 and rsl > 1.0:
-                ret_metrics.append(f"(-1)让负[客受让+1]@{rsl:.2f}(客不败真率{(pl+pd)*100:.1f}%/返还{(pl+pd)*rsl*100:.1f}%)")
-    ret_audit_str = " ； ".join(ret_metrics) if ret_metrics else "暂无竞彩精确返还率核算"
-
-    # Official OpenAI GPT (Responses API + web_search OR GitHub Free Official OpenAI GPT-4.1 + Deep Web Article Scraper)
-    gpt_analysis = ""
-    gpt_model_used = ""
-    gpt_citations: List[Tuple[str, str]] = []
-    openai_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
-    gh_models_token = (os.environ.get("GITHUB_MODELS_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
-
-    if allow_gpt and (openai_key or gh_models_token):
-        match_date_hint = (m_cfg.get("kickoff_cst") or now_dt.strftime("%Y-%m-%d"))[:10]
-        en_h_q = cur.get("en_home") or h_cn
-        en_a_q = cur.get("en_away") or a_cn
-
-        # Always run $0 real-time deep web article injury paragraph extraction so GPT sees actual body text!
-        deep_excerpts, deep_cites = _fetch_deep_team_news_excerpts(sess, en_h_q, en_a_q)
-        deep_web_block = (
-            "\n".join(f"  * {ex}" for ex in deep_excerpts)
-            if deep_excerpts
-            else "  * （未检出英文专篇伤停段落，请结合下方官宣首发对比、ESPN伤停表与辅助RSS判断）"
-        )
-
+    # Optional Gemini synthesis if GEMINI_API_KEY secret is set (ZERO GPT/OpenAI!)
+    gemini_summary = ""
+    gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
+    if gemini_key:
         prompt = (
-            "你是资深竞彩足球量化盘口归因与买点终审官。检测到以下比赛外盘赔率刚刚发生显著调整，"
-            "请结合实时联网检索的一手体育媒体伤停正文与盘口数据（若支持 web_search 工具亦可进一步补充检索"
-            f" `\"{en_h_q}\" \"{en_a_q}\" team news injuries lineup {match_date_hint}`），"
-            "查清赔率变动的真实原因，并直接给出一锤定音的买点判断（省去用户二次咨询）。\n\n"
-            "【硬性纪律（必须严守）】：\n"
-            "1. 信源洁癖：只采信一手体育媒体与官方伤停/首发数据，彻底无视博彩预测垃圾站套话！\n"
-            "2. 零编造：若正文与首发核查确实无新增主力伤停/停赛/轮换，必须如实写「经核查无新增突发伤停，属初盘偏离基本面后的机构公允价值回归/纯资金调水」，严禁强编理由。\n"
-            "3. 官宣首发反二次计价铁律：记住当前 Pinnacle/DraftKings 即时去水概率【已经100%定价了已知伤停与已出首发】，"
-            "严禁在即时外盘客观真率之上再凭肉眼数缺阵/数轮换二次虚增胜率！\n"
-            "4. 买点拍板标准：竞彩单场平均返还率约88%；若外盘顺向降水+基本面/伤停真因支撑+竞彩尚未跟砍（目标选项客观返还率 ≥89.5% 甚至高于外盘倒挂），优先推荐包平护城河（`[胜+平]` 或 `+1受让不败`，除非单挑客观真率 ≥56% 且高返还）；若体彩已砍成 <86.5% 蚊子肉或场面假强势，直接标红劝退！\n\n"
-            "【本场实时抓取的盘口、首发与一手体育媒体正文摘录】：\n"
-            f"- 比赛：{code} [{m_cfg['league']}] {h_cn}({en_h_q}) vs {a_cn}({en_a_q}) ｜ 开球：{m_cfg.get('kickoff_cst','')}\n"
-            f"- 外盘走势：{cur['ext_source']} 初盘 {cur.get('ext_open_1x2')} -> 上次 {prev.get('ext_now_1x2')} -> 现 {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
-            f"- {nature_verdict}\n"
-            f"- {recent_form_line}\n"
-            f"- {dual_book_line}\n"
-            f"- {lineup_line}\n"
-            f"- {espn_inj_line or 'ESPN结构化伤停表暂无额外条目'}\n"
-            f"- 实时联网抓取的一手赛前伤停新闻正文摘录：\n{deep_web_block}\n"
-            f"- 辅助RSS标题线索：{' | '.join(merged_news) if merged_news else '无'}\n"
-            f"- 竞彩状态：{lag_note}\n"
-            f"- 竞彩各选项客观真返还率精确核算：{ret_audit_str}\n\n"
-            "【请严格按以下3段紧凑中文格式输出（总字数控制在260字以内，纯干货不写免责套话）】：\n"
-            "🔍 变盘真因：（点名查到的具体伤停/停赛/复出/轮换球员姓名与位置作用，或明确说明属无突发伤停的盘口公允回归）\n"
-            "⚖️ 盘口与场面校验：（1句话结合即时外盘真率、赛季主客实力与近4轮控球射门定性该降水是否扎实）\n"
-            "🎯 竞彩拍板：（必须以「🟢值得抢水出手」/「🟡暂缓观望」/「🔴性价比不足跳过」三选一开头，给出具体竞彩选项与客观返还率依据）"
+            "你是竞彩足球首席盘口归因分析师。请根据以下刚抓取的实时外盘调整与一手情报，用2~3句话（120字以内，纯干货不写免责套话）"
+            "直接告诉用户：这场外盘调整最核心的原因是什么？是初盘虚高正常回归、突发伤停/首发变动，还是真资金异动？竞彩目前有没有滞后买点？\n"
+            f"比赛：{code} {m_cfg['league']} {h_cn} vs {a_cn}\n"
+            f"外盘变化：初盘 {cur.get('ext_open_1x2')} -> 上次 {prev.get('ext_now_1x2')} -> 现 {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
+            f"{nature_verdict}\n{recent_form_line}\n{dual_book_line}\n{lineup_line}\n{espn_inj_line}\n"
+            f"近48h媒体检索：{' | '.join(merged_news) if merged_news else '未见近48h突发主力伤停报道'}\n"
+            f"竞彩状态：{lag_note}"
         )
-
-        # Path A: Funded Official OpenAI API Key -> Responses API + native web_search
-        if openai_key:
-            base_url = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
-            pref_model = (os.environ.get("OPENAI_MODEL") or "gpt-4.1").strip()
-            model_chain: List[str] = []
-            for cand_m in (pref_model, "gpt-4.1", "gpt-4o", "gpt-4.1-mini"):
-                if cand_m and cand_m not in model_chain:
-                    model_chain.append(cand_m)
-            auth_hdrs = {
-                "Authorization": f"Bearer {openai_key}",
-                "Content-Type": "application/json",
-            }
-            quota_exhausted = False
-            for m_name in model_chain:
-                if gpt_analysis or quota_exhausted:
-                    break
-                for tool_spec in (
-                    [{"type": "web_search_preview", "search_context_size": "medium"}],
-                    [{"type": "web_search"}],
-                ):
-                    try:
-                        payload = {
-                            "model": m_name,
-                            "tools": tool_spec,
-                            "input": prompt,
-                            "max_output_tokens": 850,
-                        }
-                        resp = sess.post(f"{base_url}/responses", headers=auth_hdrs, json=payload, timeout=35)
-                        if resp.status_code == 200:
-                            rdata = resp.json()
-                            out_chunks: List[str] = []
-                            cites: List[Tuple[str, str]] = list(deep_cites)
-                            seen_urls = {u for _, u in cites}
-                            for item in (rdata.get("output") or []):
-                                if item.get("type") == "message":
-                                    for part in (item.get("content") or []):
-                                        if part.get("type") in ("output_text", "text") and part.get("text"):
-                                            out_chunks.append(str(part["text"]))
-                                        for ann in (part.get("annotations") or []):
-                                            u_cit = str(ann.get("url") or "").strip()
-                                            t_cit = str(ann.get("title") or u_cit).strip()
-                                            if u_cit and u_cit not in seen_urls and not _is_spam_news(f"{t_cit} {u_cit}"):
-                                                seen_urls.add(u_cit)
-                                                cites.append((t_cit[:65], u_cit))
-                            if not out_chunks and rdata.get("output_text"):
-                                out_chunks.append(str(rdata["output_text"]))
-                            txt_joined = "\n".join(out_chunks).strip()
-                            if txt_joined:
-                                gpt_analysis = txt_joined
-                                gpt_model_used = f"{m_name} + web_search"
-                                gpt_citations = cites[:4]
-                                break
-                        elif resp.status_code in (401, 403, 429):
-                            print(f"[GPT WARN] OpenAI /responses {m_name} HTTP {resp.status_code} (falling back to free GitHub GPT-4.1)")
-                            quota_exhausted = True
+        for g_model in ("gemini-2.5-flash", "gemini-4-hydrogen"):
+            try:
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}"
+                resp = sess.post(url, json={"contents": [{"parts": [{"text": prompt}]}]}, timeout=12)
+                if resp.status_code == 200:
+                    cands = resp.json().get("candidates") or []
+                    if cands:
+                        parts = ((cands[0].get("content") or {}).get("parts") or [])
+                        txt = "".join(p.get("text", "") for p in parts).strip()
+                        if txt:
+                            gemini_summary = txt
                             break
-                    except Exception:
-                        continue
-
-        # Path B: Zero-Cost Built-in GitHub Models Official OpenAI GPT-4.1 / GPT-4o + Deep Live Web Excerpts!
-        if not gpt_analysis and gh_models_token:
-            for gh_m in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
-                try:
-                    gh_hdrs = {
-                        "Authorization": f"Bearer {gh_models_token}",
-                        "Accept": "application/json",
-                        "Content-Type": "application/json",
-                        "X-GitHub-Api-Version": "2022-11-28",
-                        "User-Agent": "jczq-odds-watcher/3.0",
-                    }
-                    gh_payload = {
-                        "model": gh_m,
-                        "messages": [{"role": "user", "content": prompt}],
-                        "max_tokens": 700,
-                        "temperature": 0.2,
-                    }
-                    gr = requests.post(
-                        "https://models.github.ai/inference/chat/completions",
-                        headers=gh_hdrs,
-                        json=gh_payload,
-                        timeout=28,
-                    )
-                    raw_body = (gr.text or "").strip()
-                    if gr.status_code == 200 and raw_body:
-                        ct = (gr.headers.get("Content-Type") or "").lower()
-                        gtxt = ""
-                        if "json" in ct or raw_body.startswith("{"):
-                            choices = gr.json().get("choices") or []
-                            if choices:
-                                gtxt = str(((choices[0].get("message") or {}).get("content") or "")).strip()
-                        elif not raw_body.lower().startswith("<!doctype") and not raw_body.lower().startswith("<html"):
-                            gtxt = raw_body
-                        if gtxt:
-                            gpt_analysis = gtxt
-                            gpt_model_used = f"{gh_m} (免费正版 + 实时网页深挖)"
-                            gpt_citations = deep_cites[:4]
-                            break
-                    else:
-                        print(f"[GH-GPT WARN] {gh_m} HTTP {gr.status_code}: {raw_body[:180]}")
-                except Exception as exc:
-                    print(f"[GH-GPT WARN] {gh_m} err: {exc}")
-                    continue
+            except Exception:
+                continue
 
     return {
         "code": code,
@@ -1661,10 +1426,7 @@ def investigate_external_move_reason(
         "espn_inj_line": espn_inj_line,
         "news_items": merged_news,
         "lag_note": lag_note,
-        "ret_audit_str": ret_audit_str,
-        "gpt_analysis": gpt_analysis,
-        "gpt_model_used": gpt_model_used,
-        "gpt_citations": gpt_citations,
+        "gemini_summary": gemini_summary,
     }
 
 
@@ -1695,19 +1457,19 @@ def detect_external_adjustment(
     da_base = round(p_now[2] - p_base[2], 2)
     max_base_pp = max(abs(dh_base), abs(da_base))
 
-    step_th = float(th.get("ext_prob_step_pp", 1.8))
-    cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.5))
-    min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.5))
+    step_th = float(th.get("ext_prob_step_pp", 1.5))
+    cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.0))
+    min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.2))
 
-    # 1. Direct single-step external probability jump >= 1.8pp, OR cumulative >= 2.5pp with >= 1.5pp fresh step
+    # 1. Direct single-step external probability jump >= 1.5pp, OR cumulative >= 2.0pp with >= 1.2pp fresh step
     if max_step_pp >= step_th or (max_base_pp >= cum_th and max_step_pp >= min_step_with_cum):
         return f"外盘1X2调盘 {prev['ext_now_1x2']} -> {cur['ext_now_1x2']} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
 
-    # 2. Decimal price move >= 0.08 on a <=2.60 favorite/co-favorite side with >= 1.5pp probability shift
+    # 2. Decimal price move >= 0.07 on a <2.65 favorite/co-favorite side with >= 1.2pp probability shift
     e_now = cur["ext_now_1x2"]
     e_prev = prev["ext_now_1x2"]
     for idx, side_lbl in ((0, "主胜"), (2, "客胜")):
-        if min(e_now[idx], e_prev[idx]) <= 2.60 and abs(e_now[idx] - e_prev[idx]) >= 0.08 and max_step_pp >= 1.5:
+        if min(e_now[idx], e_prev[idx]) <= 2.65 and abs(e_now[idx] - e_prev[idx]) >= 0.07 and max_step_pp >= 1.2:
             return f"外盘{side_lbl}赔率调整 {e_prev[idx]:.2f} -> {e_now[idx]:.2f} (真率变化 {p_now[idx]-p_prev[idx]:+.1f}pp)"
 
     # 3. External Asian Handicap line shift >= 0.25 goals
@@ -1715,11 +1477,10 @@ def detect_external_adjustment(
         if abs(float(cur["ah"][0]) - float(prev["ah"][0])) >= 0.25:
             return f"外盘亚盘让球线变盘 {prev['ah'][0]:+g} -> {cur['ah'][0]:+g}"
 
-    # 4. External Over/Under total goals line shift: require >= 0.50 goals (or >= 0.25 goals with >= 1.2pp 1X2 shift) to avoid wasting GPT quota on 0.25 O/U micro-wiggles
+    # 4. External Over/Under total goals line shift >= 0.25 goals
     if cur.get("ou") and prev.get("ou"):
-        ou_diff = abs(float(cur["ou"][0]) - float(prev["ou"][0]))
-        if ou_diff >= 0.50 or (ou_diff >= 0.25 and max_step_pp >= 1.2):
-            return f"外盘大小球线大幅变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
+        if abs(float(cur["ou"][0]) - float(prev["ou"][0])) >= 0.25:
+            return f"外盘大小球线变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
 
     return None
 
@@ -1756,77 +1517,55 @@ def build_adjustment_email(
 ) -> Tuple[str, str]:
     moved_codes = [inv["code"] for inv in investigations]
     hdr_title = (
-        f"🧪 云端 GPT 原生联网查因与买点直判自检（当前在售 {len(all_matches)} 场）"
+        f"🧪 云端外盘查因哨兵自检（当前在售 {len(all_matches)} 场 · 模拟展示查因报告格式）"
         if is_test_mode
-        else f"📡 外盘显著调整 · GPT 实时联网归因与买点拍板（共 {len(investigations)} 场异动）"
+        else f"📡 外盘显著调整提醒（共 {len(investigations)} 场异动 · 已自动联网排查变盘原因）"
     )
 
     lines = [
         f"【{hdr_title}】",
         f"检测时间：{now_str} ｜ 盘口源：{jczq_src} + Pinnacle/DraftKings",
-        f"异动场次：{', '.join(moved_codes) if moved_codes else '无'}（静默省额度规则：无显著外盘调整 = 0邮件 + 0次GPT调用）",
+        f"异动场次：{', '.join(moved_codes) if moved_codes else '无'}（规则：外盘无调整绝不发信打扰）",
         "",
     ]
 
     inv_cards_html = []
-    any_gpt_used = False
     for inv in investigations:
         code = inv["code"]
         trig = trigger_map.get(code, "外盘显著调整")
-        lines.append("==================================================")
+        lines.append(f"==================================================")
         lines.append(f"🚨 {inv['match_title']}")
         lines.append(f"▶ 触发信号：{trig} ｜ {inv['move_dir_summary']}")
         lines.append(f"▶ {inv['odds_path_line']}")
-        if inv.get("gpt_analysis"):
-            any_gpt_used = True
-            lines.append(f"▶ 🤖 GPT ({inv.get('gpt_model_used','gpt-4.1')}) 实时联网查因与买点拍板：")
-            for gl in str(inv["gpt_analysis"]).splitlines():
-                if gl.strip():
-                    lines.append(f"   {gl.strip()}")
-            if inv.get("gpt_citations"):
-                cite_txt = " | ".join(f"{t} ({u})" for t, u in inv["gpt_citations"])
-                lines.append(f"   🔗 核验信源：{cite_txt}")
-        else:
-            lines.append("▶ ⚠️ 尚未检测到有效 OPENAI_API_KEY（当前展示本地四维底层排查数据）：")
+        if inv.get("gemini_summary"):
+            lines.append(f"▶ 🧠 核心归因结论：{inv['gemini_summary']}")
         lines.append(f"  1) {inv['nature_verdict']}")
         lines.append(f"  2) {inv['recent_form_line']}")
         lines.append(f"  3) {inv['dual_book_line']}")
         lines.append(f"  4) {inv['lineup_line']}")
         if inv.get("espn_inj_line"):
             lines.append(f"     {inv['espn_inj_line']}")
-        lines.append(f"  5) 📐 竞彩客观返还率核算：{inv.get('ret_audit_str','')}")
+        if inv["news_items"]:
+            lines.append("  5) 📰 近48h一手权威媒体伤停/发布会排查：")
+            for ni in inv["news_items"]:
+                lines.append(f"     • {ni}")
+        else:
+            lines.append("  5) 📰 近48h媒体排查：未检出突发主力伤停报道，倾向于机构盘口公允修正或资金调水")
         lines.append(f"  6) 🎯 {inv['lag_note']}")
         lines.append("")
 
-        gpt_html = ""
-        if inv.get("gpt_analysis"):
-            escaped_gpt = "<br>".join(
-                html_lib.escape(gl.strip()) for gl in str(inv["gpt_analysis"]).splitlines() if gl.strip()
-            )
-            cite_links = ""
-            if inv.get("gpt_citations"):
-                links_s = " · ".join(
-                    f"<a href='{html_lib.escape(u)}' style='color:#1d4ed8;text-decoration:none;' target='_blank'>{html_lib.escape(t)}</a>"
-                    for t, u in inv["gpt_citations"]
-                )
-                cite_links = f"<div style='margin-top:6px;font-size:11.5px;color:#4b5563;'>🔗 联网核验一手信源：{links_s}</div>"
-            gpt_html = (
-                f"<div style='background:#eff6ff;border-left:4px solid #2563eb;border-radius:6px;padding:10px 12px;margin:10px 0;font-size:13.5px;line-height:1.65;color:#0f172a;'>"
-                f"<div style='font-weight:700;color:#1e40af;margin-bottom:4px;'>🤖 GPT ({html_lib.escape(inv.get('gpt_model_used','gpt-4.1'))}) 实时联网查因与买点直接拍板</div>"
-                f"{escaped_gpt}{cite_links}</div>"
-            )
-        else:
-            gpt_html = (
-                "<div style='background:#fef3c7;border-left:4px solid #d97706;padding:8px 12px;margin:8px 0;font-size:12.5px;color:#92400e;'>"
-                "💡 提示：在 GitHub Secrets 中配置 <code>OPENAI_API_KEY</code> 后，此处将自动调用 GPT + 原生联网搜索直接查清变盘原因并拍板买点。</div>"
-            )
-
-        inj_html = f"<div style='margin-top:4px;color:#991b1b;'>{html_lib.escape(inv['espn_inj_line'])}</div>" if inv.get("espn_inj_line") else ""
         news_li = (
-            "".join(f"<li style='margin-bottom:3px;'>{html_lib.escape(ni)}</li>" for ni in inv["news_items"])
+            "".join(f"<li style='margin-bottom:4px;'>{html_lib.escape(ni)}</li>" for ni in inv["news_items"])
             if inv["news_items"]
-            else "<li>无额外RSS标题（详见上方 GPT web_search 正文核验结果）。</li>"
+            else "<li>未检出近48h突发主力伤停快讯，倾向于机构盘口公允回归或资金面调水（非公开伤病导致）。</li>"
         )
+        gem_box = (
+            f"<div style='background:#faf5ff;border-left:4px solid #8b5cf6;padding:8px 12px;margin:8px 0;font-size:13px;color:#3b0764;'>"
+            f"<b>🧠 核心归因摘要：</b>{html_lib.escape(inv['gemini_summary'])}</div>"
+            if inv.get("gemini_summary")
+            else ""
+        )
+        inj_html = f"<div style='margin-top:4px;color:#991b1b;'>{html_lib.escape(inv['espn_inj_line'])}</div>" if inv.get("espn_inj_line") else ""
 
         inv_cards_html.append(
             f"""
@@ -1834,21 +1573,19 @@ def build_adjustment_email(
               <div style="font-size:15.5px;font-weight:700;color:#1e3a8a;">🚨 {html_lib.escape(inv['match_title'])}</div>
               <div style="font-size:13px;color:#b91c1c;font-weight:600;margin-top:4px;">触发异动：{html_lib.escape(trig)} ｜ {html_lib.escape(inv['move_dir_summary'])}</div>
               <div style="font-size:12.5px;color:#374151;background:#f3f4f6;padding:6px 10px;border-radius:6px;margin-top:6px;">{html_lib.escape(inv['odds_path_line'])}</div>
-              {gpt_html}
-              <details style="margin-top:8px;font-size:12.5px;color:#374151;">
-                <summary style="cursor:pointer;font-weight:600;color:#1f2937;">📊 展开查看四维客观底层数据与竞彩返还率明细</summary>
-                <div style="line-height:1.6;margin-top:6px;padding-left:4px;">
-                  <div>{html_lib.escape(inv['nature_verdict'])}</div>
-                  <div style="margin-top:4px;">{html_lib.escape(inv['recent_form_line'])}</div>
-                  <div style="margin-top:4px;">{html_lib.escape(inv['dual_book_line'])}</div>
-                  <div style="margin-top:4px;">{html_lib.escape(inv['lineup_line'])}</div>
-                  {inj_html}
-                  <div style="margin-top:4px;">📐 <b>客观返还率核算：</b>{html_lib.escape(inv.get('ret_audit_str',''))}</div>
-                  <div style="margin-top:4px;"><b>辅助RSS标题：</b><ul style="margin:3px 0 4px 18px;">{news_li}</ul></div>
+              {gem_box}
+              <div style="font-size:13px;line-height:1.6;margin-top:8px;color:#111827;">
+                <div>{html_lib.escape(inv['nature_verdict'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['recent_form_line'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['dual_book_line'])}</div>
+                <div style="margin-top:4px;">{html_lib.escape(inv['lineup_line'])}</div>
+                {inj_html}
+                <div style="margin-top:6px;"><b>📰 近48h一手权威体育媒体排查（已过滤垃圾预测站）：</b>
+                  <ul style="margin:4px 0 6px 18px;color:#1f2937;">{news_li}</ul>
                 </div>
-              </details>
-              <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:6px;padding:6px 10px;margin-top:8px;color:#065f46;font-weight:600;font-size:12.5px;">
-                🎯 {html_lib.escape(inv['lag_note'])}
+                <div style="background:#ecfdf5;border:1px solid #6ee7b7;border-radius:6px;padding:6px 10px;color:#065f46;font-weight:600;">
+                  🎯 {html_lib.escape(inv['lag_note'])}
+                </div>
               </div>
             </div>
             """
@@ -1883,17 +1620,14 @@ def build_adjustment_email(
             """
         )
 
-    top_tip = (
-        "✅ 本邮件已由云端 GPT + 原生联网搜索一次性完成变盘查因与竞彩买点拍板（直接看上方卡片结论即可，无需再耗费对话额度二次询问）。"
-        if any_gpt_used
-        else "💡 请在 GitHub 仓库 Secrets 中添加 OPENAI_API_KEY 以启用 GPT 原生联网查因与买点直判。"
-    )
+    ask_cmd = f"刚收到云端外盘异动查因邮件（异动场次：{', '.join(moved_codes)}），结合查到的原因帮我拍板这场能不能买！"
     html_body = f"""
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:740px;margin:0 auto;color:#111827;line-height:1.5;">
       <h2 style="margin-bottom:4px;color:#1d4ed8;">{html_lib.escape(hdr_title)}</h2>
-      <p style="margin:2px 0;color:#4b5563;font-size:12.5px;">检测时间：{now_str} ｜ 数据源：{html_lib.escape(jczq_src)} + Pinnacle/DraftKings（省额度规则：无显著变盘绝不调GPT、绝不发邮件）</p>
-      <div style="background:#f0fdf4;border:1px solid #86efac;border-radius:8px;padding:8px 12px;margin:10px 0;font-size:12.5px;color:#166534;">
-        {html_lib.escape(top_tip)}
+      <p style="margin:2px 0;color:#4b5563;font-size:12.5px;">检测时间：{now_str} ｜ 数据源：{html_lib.escape(jczq_src)} + Pinnacle/DraftKings（静默规则：无外盘调整绝不发邮件）</p>
+      <div style="background:#fff7ed;border:1px dashed #f97316;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#9a3412;">
+        <b>📋 需要终审买点时，复制下面这句发给 AI：</b><br>
+        <code style="display:block;margin-top:4px;background:#ffedd5;padding:6px 8px;border-radius:4px;color:#7c2d12;">{html_lib.escape(ask_cmd)}</code>
       </div>
       {''.join(inv_cards_html)}
       <h3 style="font-size:14px;margin:18px 0 6px;">📊 当期在售全盘 {len(all_matches)} 场实时外盘与竞彩SP对照表</h3>
@@ -2027,11 +1761,10 @@ def main() -> int:
             state_dirty = True
 
     th = cfg.get("alert_thresholds") or {
-        "ext_prob_step_pp": 1.8,
-        "ext_prob_cum_from_baseline_pp": 2.5,
-        "ext_prob_min_step_with_cum_pp": 1.5,
+        "ext_prob_step_pp": 1.5,
+        "ext_prob_cum_from_baseline_pp": 2.0,
+        "ext_prob_min_step_with_cum_pp": 1.2,
     }
-    max_gpt_calls = int(cfg.get("max_gpt_calls_per_run", 3))
 
     adjusted_matches: List[Dict[str, Any]] = []
     trigger_map: Dict[str, str] = {}
@@ -2093,31 +1826,14 @@ def main() -> int:
             print(f"[STATE SAVED] Initialized/updated baseline for {len(newly_seeded_codes)} matches.")
         return 0
 
-    # Sort adjusted matches by magnitude of move so top movers always get GPT web_search quota first
-    def _move_mag(mc: Dict[str, Any]) -> float:
-        cd = mc["jczq_num"]
-        c_p = snapshots[cd]["ext_probs_pct"]
-        p_p = (last_alerted.get(cd) or baseline_matches.get(cd) or snapshots[cd]).get("ext_probs_pct") or c_p
-        return max(abs(c_p[0] - p_p[0]), abs(c_p[2] - p_p[2]))
-
-    adjusted_matches.sort(key=_move_mag, reverse=True)
-
-    # External odds adjusted! Automatically investigate root causes & buy-point verdict via GPT web_search!
+    # External odds adjusted! Automatically investigate root causes for every adjusted match before emailing!
     investigations: List[Dict[str, Any]] = []
-    for idx_m, m_cfg in enumerate(adjusted_matches):
+    for m_cfg in adjusted_matches:
         code = m_cfg["jczq_num"]
         cur = snapshots[code]
         base = baseline_matches.get(code) or cur
         prev = last_alerted.get(code) or base
-        inv = investigate_external_move_reason(
-            sess,
-            m_cfg,
-            cur,
-            base,
-            prev,
-            now_dt,
-            allow_gpt=(idx_m < max_gpt_calls),
-        )
+        inv = investigate_external_move_reason(sess, m_cfg, cur, base, prev, now_dt)
         investigations.append(inv)
         if not is_test_mode:
             last_alerted[code] = cur
@@ -2127,9 +1843,9 @@ def main() -> int:
         moved_brief += f" 等{len(adjusted_matches)}场"
 
     subject = (
-        f"🧪 [GPT联网查因自检] 竞足外盘异动归因与买点拍板 ({moved_brief})"
+        f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
         if is_test_mode
-        else f"📡 [GPT联网查因+买点直判] {moved_brief} 外盘异动报告"
+        else f"📡 [外盘异动+原因排查] {moved_brief} 外盘调整归因报告"
     )
 
     text_body, html_body = build_adjustment_email(

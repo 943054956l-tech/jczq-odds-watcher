@@ -15,7 +15,6 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 jobs:
   watch-odds:
@@ -33,15 +32,12 @@ jobs:
       - name: Install lightweight HTTP client
         run: pip install --quiet -r requirements.txt
 
-      - name: Run external odds adjustment detector & OpenAI web_search root-cause investigator
+      - name: Run external odds adjustment detector & root-cause investigator
         env:
           QQ_EMAIL: ${{ secrets.QQ_EMAIL }}
           QQ_SMTP_AUTH_CODE: ${{ secrets.QQ_SMTP_AUTH_CODE }}
           NOTIFY_TO_EMAIL: ${{ secrets.NOTIFY_TO_EMAIL }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           MODE="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}"
           if [ "$MODE" = "dry-run-test" ]; then
