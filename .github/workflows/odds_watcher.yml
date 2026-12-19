@@ -15,6 +15,7 @@ on:
 
 permissions:
   contents: write
+  models: read
 
 jobs:
   watch-odds:
@@ -40,6 +41,7 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
           OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          GITHUB_MODELS_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           MODE="${{ github.event_name == 'workflow_dispatch' && inputs.mode || 'auto' }}"
           if [ "$MODE" = "dry-run-test" ]; then

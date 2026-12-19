@@ -1130,6 +1130,90 @@ def _estimate_fundamental_fair_probs(h_rec: str, a_rec: str) -> Optional[List[fl
     return [round(ph * 100.0, 1), round(p_draw * 100.0, 1), round(pa * 100.0, 1)]
 
 
+def _is_spam_news(text: str) -> bool:
+    low = (text or "").lower()
+    return any(bad in low for bad in SEO_SPAM_BLACKLIST)
+
+
+def _fetch_deep_team_news_excerpts(
+    sess: requests.Session,
+    en_home: str,
+    en_away: str,
+) -> Tuple[List[str], List[Tuple[str, str]]]:
+    """
+    Real-time deep web article injury/lineup paragraph extractor ($0 cost).
+    Queries Bing News RSS for `"<Home>" "<Away>" team news injuries`, visits top non-spam sports articles,
+    and extracts the actual injury/suspension/squad-update paragraphs + verified citation URLs.
+    """
+    excerpts: List[str] = []
+    citations: List[Tuple[str, str]] = []
+    if not en_home or not en_away:
+        return excerpts, citations
+    q = f'"{en_home}" "{en_away}" team news injuries'
+    url = f"https://www.bing.com/news/search?q={urllib.parse.quote(q)}&format=rss"
+    ad_noise = ("betting sites", "free bets", "promo code", "bonus code", "gambleaware", "cookie")
+    inj_kws = (
+        "injur",
+        "suspend",
+        "ruled out",
+        "doubt",
+        "sidelined",
+        "unavailable",
+        "miss",
+        "return",
+        "squad",
+        "absence",
+        "absent",
+        "lineup",
+        "fit",
+    )
+    try:
+        r = sess.get(url, timeout=6)
+        if r.status_code != 200:
+            return excerpts, citations
+        root = ET.fromstring(r.content)
+        seen_urls = set()
+        for item in root.findall(".//item")[:6]:
+            title = (item.findtext("title") or "").strip()
+            desc = html_lib.unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")).strip()
+            link = (item.findtext("link") or "").strip()
+            m_u = re.search(r"[?&]url=([^&]+)", link)
+            real_u = urllib.parse.unquote(m_u.group(1)) if m_u else link
+            if not real_u.startswith("http") or real_u in seen_urls:
+                continue
+            if _is_spam_news(f"{title} {real_u}"):
+                continue
+            seen_urls.add(real_u)
+
+            body_hits: List[str] = []
+            try:
+                ar = sess.get(real_u, timeout=4)
+                if ar.status_code == 200 and len(ar.text) > 800:
+                    paras = re.findall(r"<(?:p|li)[^>]*>(.*?)</(?:p|li)>", ar.text, flags=re.S | re.I)
+                    for raw_p in paras:
+                        cp = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", raw_p))).strip()
+                        low_p = cp.lower()
+                        if 45 <= len(cp) <= 520 and not any(ad in low_p for ad in ad_noise):
+                            if any(kw in low_p for kw in inj_kws):
+                                body_hits.append(cp)
+                                if len(body_hits) >= 3:
+                                    break
+            except Exception:
+                pass
+
+            if body_hits:
+                excerpts.append(f"【{title[:65]}】正文摘录：{' / '.join(body_hits)[:480]}")
+                citations.append((title[:60], real_u))
+            elif desc and len(desc) > 40:
+                excerpts.append(f"【{title[:65]}】摘要：{desc[:240]}")
+                citations.append((title[:60], real_u))
+            if len(excerpts) >= 3:
+                break
+    except Exception:
+        pass
+    return excerpts, citations
+
+
 def _search_google_news_rss(sess: requests.Session, query: str, lang: str = "en") -> List[str]:
     if lang == "zh":
         url = f"https://news.google.com/rss/search?q={urllib.parse.quote(query)}&hl=zh-CN&gl=CN&ceid=CN:zh-Hans"
@@ -1410,35 +1494,38 @@ def investigate_external_move_reason(
                 ret_metrics.append(f"(-1)让负[客受让+1]@{rsl:.2f}(客不败真率{(pl+pd)*100:.1f}%/返还{(pl+pd)*rsl*100:.1f}%)")
     ret_audit_str = " ； ".join(ret_metrics) if ret_metrics else "暂无竞彩精确返还率核算"
 
-    # Official OpenAI GPT + Native Web Search (`web_search_preview` / `web_search`) Deep Root-Cause & Buy-Point Verdict
+    # Official OpenAI GPT (Responses API + web_search OR GitHub Free Official OpenAI GPT-4.1 + Deep Web Article Scraper)
     gpt_analysis = ""
     gpt_model_used = ""
     gpt_citations: List[Tuple[str, str]] = []
     openai_key = (os.environ.get("OPENAI_API_KEY") or "").strip()
-    if openai_key and allow_gpt:
-        base_url = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
-        pref_model = (os.environ.get("OPENAI_MODEL") or "gpt-4.1").strip()
-        model_chain: List[str] = []
-        for cand_m in (pref_model, "gpt-4.1", "gpt-4o", "gpt-4.1-mini"):
-            if cand_m and cand_m not in model_chain:
-                model_chain.append(cand_m)
+    gh_models_token = (os.environ.get("GITHUB_MODELS_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
 
+    if allow_gpt and (openai_key or gh_models_token):
         match_date_hint = (m_cfg.get("kickoff_cst") or now_dt.strftime("%Y-%m-%d"))[:10]
         en_h_q = cur.get("en_home") or h_cn
         en_a_q = cur.get("en_away") or a_cn
 
+        # Always run $0 real-time deep web article injury paragraph extraction so GPT sees actual body text!
+        deep_excerpts, deep_cites = _fetch_deep_team_news_excerpts(sess, en_h_q, en_a_q)
+        deep_web_block = (
+            "\n".join(f"  * {ex}" for ex in deep_excerpts)
+            if deep_excerpts
+            else "  * （未检出英文专篇伤停段落，请结合下方官宣首发对比、ESPN伤停表与辅助RSS判断）"
+        )
+
         prompt = (
-            "你是资深竞彩足球量化盘口归因与买点终审官。检测到以下比赛外盘赔率刚刚发生显著调整，请**立即使用 web_search 联网搜索**两队近48小时英文/当地一手权威体育媒体报道"
-            f"（建议检索词：`\"{en_h_q}\" \"{en_a_q}\" team news injuries lineup press conference {match_date_hint}`），"
+            "你是资深竞彩足球量化盘口归因与买点终审官。检测到以下比赛外盘赔率刚刚发生显著调整，"
+            "请结合实时联网检索的一手体育媒体伤停正文与盘口数据（若支持 web_search 工具亦可进一步补充检索"
+            f" `\"{en_h_q}\" \"{en_a_q}\" team news injuries lineup {match_date_hint}`），"
             "查清赔率变动的真实原因，并直接给出一锤定音的买点判断（省去用户二次咨询）。\n\n"
             "【硬性纪律（必须严守）】：\n"
-            "1. 信源洁癖：只采信俱乐部官网、联赛官网、BBC/Sky/Kicker/WhoScored/SportsMole/当地跟队记者等一手体育媒体；"
-            "彻底拉黑 forebet / mightytips / sportsgambler / footballpredictions / tips.gg 等博彩预测垃圾站！\n"
-            "2. 零编造：若联网查实确实无新增主力伤停/停赛/轮换，必须如实写「经联网核查无新增突发伤停，属初盘偏离基本面后的机构公允价值回归/纯资金调水」，严禁强编理由。\n"
+            "1. 信源洁癖：只采信一手体育媒体与官方伤停/首发数据，彻底无视博彩预测垃圾站套话！\n"
+            "2. 零编造：若正文与首发核查确实无新增主力伤停/停赛/轮换，必须如实写「经核查无新增突发伤停，属初盘偏离基本面后的机构公允价值回归/纯资金调水」，严禁强编理由。\n"
             "3. 官宣首发反二次计价铁律：记住当前 Pinnacle/DraftKings 即时去水概率【已经100%定价了已知伤停与已出首发】，"
             "严禁在即时外盘客观真率之上再凭肉眼数缺阵/数轮换二次虚增胜率！\n"
             "4. 买点拍板标准：竞彩单场平均返还率约88%；若外盘顺向降水+基本面/伤停真因支撑+竞彩尚未跟砍（目标选项客观返还率 ≥89.5% 甚至高于外盘倒挂），优先推荐包平护城河（`[胜+平]` 或 `+1受让不败`，除非单挑客观真率 ≥56% 且高返还）；若体彩已砍成 <86.5% 蚊子肉或场面假强势，直接标红劝退！\n\n"
-            "【本场已抓取实时盘口与底层数据】：\n"
+            "【本场实时抓取的盘口、首发与一手体育媒体正文摘录】：\n"
             f"- 比赛：{code} [{m_cfg['league']}] {h_cn}({en_h_q}) vs {a_cn}({en_a_q}) ｜ 开球：{m_cfg.get('kickoff_cst','')}\n"
             f"- 外盘走势：{cur['ext_source']} 初盘 {cur.get('ext_open_1x2')} -> 上次 {prev.get('ext_now_1x2')} -> 现 {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
             f"- {nature_verdict}\n"
@@ -1446,88 +1533,109 @@ def investigate_external_move_reason(
             f"- {dual_book_line}\n"
             f"- {lineup_line}\n"
             f"- {espn_inj_line or 'ESPN结构化伤停表暂无额外条目'}\n"
-            f"- 辅助RSS线索：{' | '.join(merged_news) if merged_news else '待你通过 web_search 深入检索正文'}\n"
+            f"- 实时联网抓取的一手赛前伤停新闻正文摘录：\n{deep_web_block}\n"
+            f"- 辅助RSS标题线索：{' | '.join(merged_news) if merged_news else '无'}\n"
             f"- 竞彩状态：{lag_note}\n"
             f"- 竞彩各选项客观真返还率精确核算：{ret_audit_str}\n\n"
             "【请严格按以下3段紧凑中文格式输出（总字数控制在260字以内，纯干货不写免责套话）】：\n"
-            "🔍 变盘真因：（点名联网查到的具体伤停/停赛/复出/轮换球员姓名与位置作用，或明确说明属无突发伤停的盘口公允回归）\n"
+            "🔍 变盘真因：（点名查到的具体伤停/停赛/复出/轮换球员姓名与位置作用，或明确说明属无突发伤停的盘口公允回归）\n"
             "⚖️ 盘口与场面校验：（1句话结合即时外盘真率、赛季主客实力与近4轮控球射门定性该降水是否扎实）\n"
             "🎯 竞彩拍板：（必须以「🟢值得抢水出手」/「🟡暂缓观望」/「🔴性价比不足跳过」三选一开头，给出具体竞彩选项与客观返还率依据）"
         )
 
-        auth_hdrs = {
-            "Authorization": f"Bearer {openai_key}",
-            "Content-Type": "application/json",
-        }
-
-        # 1. Primary path: OpenAI Official Responses API with native web_search
-        for m_name in model_chain:
-            if gpt_analysis:
-                break
-            for tool_spec in (
-                [{"type": "web_search_preview", "search_context_size": "medium"}],
-                [{"type": "web_search"}],
-            ):
-                try:
-                    payload = {
-                        "model": m_name,
-                        "tools": tool_spec,
-                        "input": prompt,
-                        "max_output_tokens": 850,
-                    }
-                    resp = sess.post(f"{base_url}/responses", headers=auth_hdrs, json=payload, timeout=38)
-                    if resp.status_code == 200:
-                        rdata = resp.json()
-                        out_chunks: List[str] = []
-                        cites: List[Tuple[str, str]] = []
-                        seen_urls = set()
-                        for item in (rdata.get("output") or []):
-                            if item.get("type") == "message":
-                                for part in (item.get("content") or []):
-                                    if part.get("type") in ("output_text", "text") and part.get("text"):
-                                        out_chunks.append(str(part["text"]))
-                                    for ann in (part.get("annotations") or []):
-                                        u_cit = str(ann.get("url") or "").strip()
-                                        t_cit = str(ann.get("title") or u_cit).strip()
-                                        if u_cit and u_cit not in seen_urls and not _is_spam_news(f"{t_cit} {u_cit}"):
-                                            seen_urls.add(u_cit)
-                                            cites.append((t_cit[:65], u_cit))
-                        if not out_chunks and rdata.get("output_text"):
-                            out_chunks.append(str(rdata["output_text"]))
-                        txt_joined = "\n".join(out_chunks).strip()
-                        if txt_joined:
-                            gpt_analysis = txt_joined
-                            gpt_model_used = f"{m_name} + web_search"
-                            gpt_citations = cites[:4]
+        # Path A: Funded Official OpenAI API Key -> Responses API + native web_search
+        if openai_key:
+            base_url = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").strip().rstrip("/")
+            pref_model = (os.environ.get("OPENAI_MODEL") or "gpt-4.1").strip()
+            model_chain: List[str] = []
+            for cand_m in (pref_model, "gpt-4.1", "gpt-4o", "gpt-4.1-mini"):
+                if cand_m and cand_m not in model_chain:
+                    model_chain.append(cand_m)
+            auth_hdrs = {
+                "Authorization": f"Bearer {openai_key}",
+                "Content-Type": "application/json",
+            }
+            quota_exhausted = False
+            for m_name in model_chain:
+                if gpt_analysis or quota_exhausted:
+                    break
+                for tool_spec in (
+                    [{"type": "web_search_preview", "search_context_size": "medium"}],
+                    [{"type": "web_search"}],
+                ):
+                    try:
+                        payload = {
+                            "model": m_name,
+                            "tools": tool_spec,
+                            "input": prompt,
+                            "max_output_tokens": 850,
+                        }
+                        resp = sess.post(f"{base_url}/responses", headers=auth_hdrs, json=payload, timeout=35)
+                        if resp.status_code == 200:
+                            rdata = resp.json()
+                            out_chunks: List[str] = []
+                            cites: List[Tuple[str, str]] = list(deep_cites)
+                            seen_urls = {u for _, u in cites}
+                            for item in (rdata.get("output") or []):
+                                if item.get("type") == "message":
+                                    for part in (item.get("content") or []):
+                                        if part.get("type") in ("output_text", "text") and part.get("text"):
+                                            out_chunks.append(str(part["text"]))
+                                        for ann in (part.get("annotations") or []):
+                                            u_cit = str(ann.get("url") or "").strip()
+                                            t_cit = str(ann.get("title") or u_cit).strip()
+                                            if u_cit and u_cit not in seen_urls and not _is_spam_news(f"{t_cit} {u_cit}"):
+                                                seen_urls.add(u_cit)
+                                                cites.append((t_cit[:65], u_cit))
+                            if not out_chunks and rdata.get("output_text"):
+                                out_chunks.append(str(rdata["output_text"]))
+                            txt_joined = "\n".join(out_chunks).strip()
+                            if txt_joined:
+                                gpt_analysis = txt_joined
+                                gpt_model_used = f"{m_name} + web_search"
+                                gpt_citations = cites[:4]
+                                break
+                        elif resp.status_code in (401, 403, 429):
+                            print(f"[GPT WARN] OpenAI /responses {m_name} HTTP {resp.status_code} (falling back to free GitHub GPT-4.1)")
+                            quota_exhausted = True
                             break
-                    elif resp.status_code in (401, 403, 429):
-                        # Auth or quota issue: don't spam retries across tool variants
-                        print(f"[GPT WARN] /responses {m_name} HTTP {resp.status_code}: {resp.text[:180]}")
-                        break
-                except Exception as exc:
-                    print(f"[GPT WARN] /responses {m_name} error: {exc}")
-                    continue
+                    except Exception:
+                        continue
 
-        # 2. Graceful fallback: /chat/completions if custom endpoint doesn't support /responses
-        if not gpt_analysis:
-            for m_name in model_chain[:2]:
+        # Path B: Zero-Cost Built-in GitHub Models Official OpenAI GPT-4.1 / GPT-4o + Deep Live Web Excerpts!
+        if not gpt_analysis and gh_models_token:
+            gh_hdrs = {
+                "Authorization": f"Bearer {gh_models_token}",
+                "Accept": "application/vnd.github+json",
+                "Content-Type": "application/json",
+            }
+            for gh_m in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4.1-mini"):
                 try:
-                    cp_payload = {
-                        "model": m_name,
+                    gh_payload = {
+                        "model": gh_m,
                         "messages": [{"role": "user", "content": prompt}],
-                        "max_tokens": 700,
+                        "max_tokens": 750,
                         "temperature": 0.2,
                     }
-                    resp2 = sess.post(f"{base_url}/chat/completions", headers=auth_hdrs, json=cp_payload, timeout=25)
-                    if resp2.status_code == 200:
-                        choices = resp2.json().get("choices") or []
+                    gr = sess.post(
+                        "https://models.github.ai/inference/chat/completions",
+                        headers=gh_hdrs,
+                        json=gh_payload,
+                        timeout=28,
+                    )
+                    if gr.status_code == 200:
+                        choices = gr.json().get("choices") or []
                         if choices:
-                            txt2 = str(((choices[0].get("message") or {}).get("content") or "")).strip()
-                            if txt2:
-                                gpt_analysis = txt2
-                                gpt_model_used = m_name
+                            gtxt = str(((choices[0].get("message") or {}).get("content") or "")).strip()
+                            if gtxt:
+                                gpt_analysis = gtxt
+                                gpt_model_used = f"{gh_m} (免费云端 + 实时网页深挖)"
+                                gpt_citations = deep_cites[:4]
                                 break
-                except Exception:
+                    else:
+                        print(f"[GH-GPT WARN] {gh_m} HTTP {gr.status_code}: {gr.text[:160]}")
+                except Exception as exc:
+                    print(f"[GH-GPT WARN] {gh_m} err: {exc}")
                     continue
 
     return {
