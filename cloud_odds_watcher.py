@@ -1268,7 +1268,18 @@ def _fetch_deep_team_news_excerpts(
         f"{hc} {ac} team news injuries lineup",
         f"{hc} OR {ac} injury suspended ruled out squad",
     ]
-    ad_noise = ("betting sites", "free bets", "promo code", "bonus code", "gambleaware", "cookie", "subscribe")
+    ad_noise = (
+        "betting sites",
+        "free bets",
+        "promo code",
+        "bonus code",
+        "gambleaware",
+        "cookie",
+        "subscribe",
+        "advertisement",
+        "@media",
+        "display:",
+    )
     inj_kws = (
         "injur",
         "suspend",
@@ -1315,9 +1326,12 @@ def _fetch_deep_team_news_excerpts(
                 try:
                     ar = sess.get(real_u, timeout=4)
                     if ar.status_code == 200 and len(ar.text) > 800:
-                        paras = re.findall(r"<(?:p|li)[^>]*>(.*?)</(?:p|li)>", ar.text, flags=re.S | re.I)
+                        cleaned_html = re.sub(r"<(?:script|style|noscript)[^>]*>[\s\S]*?</(?:script|style|noscript)>", " ", ar.text, flags=re.I)
+                        paras = re.findall(r"<(?:p|li)[^>]*>(.*?)</(?:p|li)>", cleaned_html, flags=re.S | re.I)
                         for raw_p in paras:
                             cp = re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", " ", raw_p))).strip()
+                            if "{" in cp or "}" in cp:
+                                continue
                             low_p = cp.lower()
                             if 45 <= len(cp) <= 460 and not any(ad in low_p for ad in ad_noise):
                                 if any(kw in low_p for kw in inj_kws) and (hc.lower() in low_p or ac.lower() in low_p or len(body_hits) < 2):
@@ -1661,32 +1675,43 @@ def investigate_external_move_reason(
     )
 
     if gh_token:
-        for gh_model in ("openai/gpt-4.1", "openai/gpt-4o-mini"):
+        for gh_model in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
             try:
-                resp = sess.post(
+                # Must use clean requests.post (do NOT send scraper session cookies to models.github.ai)
+                resp = requests.post(
                     "https://models.github.ai/inference/chat/completions",
                     headers={
                         "Authorization": f"Bearer {gh_token}",
                         "Accept": "application/json",
                         "Content-Type": "application/json",
+                        "X-GitHub-Api-Version": "2022-11-28",
+                        "User-Agent": "jczq-odds-watcher/3.1",
                     },
                     json={
                         "model": gh_model,
                         "messages": [{"role": "user", "content": ai_prompt}],
-                        "temperature": 0.1,
-                        "max_tokens": 320,
+                        "temperature": 0.15,
+                        "max_tokens": 420,
                     },
-                    timeout=15,
+                    timeout=25,
                 )
-                if resp.status_code == 200 and resp.text.strip():
-                    rj = json.loads(resp.text)
-                    choices = rj.get("choices") or []
-                    if choices:
-                        txt = ((choices[0].get("message") or {}).get("content") or "").strip()
-                        if txt:
-                            gemini_summary = txt
-                            break
-            except Exception:
+                raw_body = (resp.text or "").strip()
+                if resp.status_code == 200 and raw_body:
+                    ct = (resp.headers.get("Content-Type") or "").lower()
+                    txt = ""
+                    if "json" in ct or raw_body.startswith("{"):
+                        choices = resp.json().get("choices") or []
+                        if choices:
+                            txt = str(((choices[0].get("message") or {}).get("content") or "")).strip()
+                    elif not raw_body.lower().startswith("<!doctype") and not raw_body.lower().startswith("<html"):
+                        txt = raw_body
+                    if txt:
+                        gemini_summary = txt
+                        break
+                else:
+                    print(f"[GH-MODELS WARN] {gh_model} HTTP {resp.status_code}: {raw_body[:180]}")
+            except Exception as exc:
+                print(f"[GH-MODELS WARN] {gh_model} err: {exc}")
                 continue
 
     if not gemini_summary and gemini_key:
@@ -2199,8 +2224,10 @@ def main() -> int:
         send_qq_email(subject=subject, text_body=text_body, html_body=html_body)
         print(f"\n[EMAIL SENT] Subject: {subject}")
         if not is_test_mode:
-            state["watch_date"] = now_dt.strftime("%Y-%m-%d")
-            state["baseline"] = {"ts_cst": (state.get("baseline") or {}).get("ts_cst") or now_str, "matches": baseline_matches}
+            today_d = now_dt.strftime("%Y-%m-%d")
+            prev_ts = (state.get("baseline") or {}).get("ts_cst") if state.get("watch_date") == today_d else None
+            state["watch_date"] = today_d
+            state["baseline"] = {"ts_cst": prev_ts or now_str, "matches": baseline_matches}
             state["last_alerted_matches"] = last_alerted
             state["last_alert_sent_cst"] = now_str
             STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
