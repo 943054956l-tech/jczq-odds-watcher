@@ -1,53 +1,8 @@
 {
   "watch_date": "2026-12-20",
   "baseline": {
-    "ts_cst": "2026-12-20 19:30:41 CST",
+    "ts_cst": "2026-12-20 21:50:30 CST",
     "matches": {
-      "周日005": {
-        "home_cn": "里昂",
-        "away_cn": "南锡",
-        "league": "法国杯",
-        "kickoff_cst": "2026-12-20 21:45",
-        "is_live_ext": false,
-        "ext_source": "竞彩反推基线",
-        "ext_open_1x2": [
-          1.23,
-          5.05,
-          7.8
-        ],
-        "ext_now_1x2": [
-          1.23,
-          5.05,
-          7.8
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": null,
-        "ext_probs_pct": [
-          77.77,
-          13.99,
-          8.25
-        ],
-        "ah": null,
-        "ou": null,
-        "jczq_spf": [
-          1.23,
-          5.05,
-          7.8
-        ],
-        "jczq_rqspf": [
-          1.82,
-          3.7,
-          3.13
-        ],
-        "en_home": "",
-        "en_away": "",
-        "espn_slug": "fra.coupe_de_france",
-        "espn_event_id": "",
-        "espn_home_id": "",
-        "espn_away_id": "",
-        "home_record": "",
-        "away_record": ""
-      },
       "周日006": {
         "home_cn": "桑德兰",
         "away_cn": "水晶宫",
@@ -661,51 +616,6 @@
     }
   },
   "last_alerted_matches": {
-    "周日005": {
-      "home_cn": "里昂",
-      "away_cn": "南锡",
-      "league": "法国杯",
-      "kickoff_cst": "2026-12-20 21:45",
-      "is_live_ext": false,
-      "ext_source": "竞彩反推基线",
-      "ext_open_1x2": [
-        1.23,
-        5.05,
-        7.8
-      ],
-      "ext_now_1x2": [
-        1.23,
-        5.05,
-        7.8
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": null,
-      "ext_probs_pct": [
-        77.77,
-        13.99,
-        8.25
-      ],
-      "ah": null,
-      "ou": null,
-      "jczq_spf": [
-        1.23,
-        5.05,
-        7.8
-      ],
-      "jczq_rqspf": [
-        1.82,
-        3.7,
-        3.13
-      ],
-      "en_home": "",
-      "en_away": "",
-      "espn_slug": "fra.coupe_de_france",
-      "espn_event_id": "",
-      "espn_home_id": "",
-      "espn_away_id": "",
-      "home_record": "",
-      "away_record": ""
-    },
     "周日006": {
       "home_cn": "桑德兰",
       "away_cn": "水晶宫",
@@ -1326,7 +1236,7 @@
       "away_record": "5-5-5"
     }
   },
-  "last_silent_seed_cst": "2026-12-20 19:30:41 CST",
+  "last_silent_seed_cst": "2026-12-20 21:50:30 CST",
   "last_alert_sent_cst": "2026-12-20 21:30:41 CST",
   "last_alert_meta": {
     "周日014": {
