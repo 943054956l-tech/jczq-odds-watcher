@@ -1,69 +1,8 @@
 {
   "watch_date": "2026-12-20",
   "baseline": {
-    "ts_cst": "2026-12-20 10:57:30 CST",
+    "ts_cst": "2026-12-20 19:30:41 CST",
     "matches": {
-      "周日003": {
-        "home_cn": "佛罗伦萨",
-        "away_cn": "博洛尼亚",
-        "league": "意甲",
-        "kickoff_cst": "2026-12-20 19:30",
-        "is_live_ext": true,
-        "ext_source": "Pinnacle+DK",
-        "ext_open_1x2": [
-          2.33,
-          3.28,
-          3.09
-        ],
-        "ext_now_1x2": [
-          2.16,
-          3.47,
-          3.57
-        ],
-        "pin_now_1x2": [
-          2.16,
-          3.47,
-          3.57
-        ],
-        "dk_now_1x2": [
-          2.15,
-          3.25,
-          3.25
-        ],
-        "ext_probs_pct": [
-          45.25,
-          27.77,
-          26.97
-        ],
-        "ah": [
-          -0.25,
-          1.88,
-          2.03
-        ],
-        "ou": [
-          2.5,
-          1.92,
-          1.97
-        ],
-        "jczq_spf": [
-          2.01,
-          3.2,
-          3.05
-        ],
-        "jczq_rqspf": [
-          4.4,
-          3.65,
-          1.57
-        ],
-        "en_home": "Fiorentina",
-        "en_away": "Bologna",
-        "espn_slug": "ita.1",
-        "espn_event_id": "401874836",
-        "espn_home_id": "109",
-        "espn_away_id": "107",
-        "home_record": "3-3-9",
-        "away_record": "6-4-5"
-      },
       "周日004": {
         "home_cn": "巴列卡诺",
         "away_cn": "马拉加",
@@ -783,68 +722,6 @@
     }
   },
   "last_alerted_matches": {
-    "周日003": {
-      "home_cn": "佛罗伦萨",
-      "away_cn": "博洛尼亚",
-      "league": "意甲",
-      "kickoff_cst": "2026-12-20 19:30",
-      "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
-      "ext_open_1x2": [
-        2.33,
-        3.28,
-        3.09
-      ],
-      "ext_now_1x2": [
-        2.09,
-        3.48,
-        3.87
-      ],
-      "pin_now_1x2": [
-        2.09,
-        3.48,
-        3.87
-      ],
-      "dk_now_1x2": [
-        2.05,
-        3.25,
-        3.5
-      ],
-      "ext_probs_pct": [
-        47.04,
-        27.92,
-        25.04
-      ],
-      "ah": [
-        -0.5,
-        2.09,
-        1.85
-      ],
-      "ou": [
-        2.75,
-        2.01,
-        1.89
-      ],
-      "jczq_spf": [
-        1.86,
-        3.35,
-        3.3
-      ],
-      "jczq_rqspf": [
-        4.25,
-        3.25,
-        1.68
-      ],
-      "rq": -1,
-      "en_home": "Fiorentina",
-      "en_away": "Bologna",
-      "espn_slug": "ita.1",
-      "espn_event_id": "401874836",
-      "espn_home_id": "109",
-      "espn_away_id": "107",
-      "home_record": "3-3-9",
-      "away_record": "6-4-5"
-    },
     "周日004": {
       "home_cn": "巴列卡诺",
       "away_cn": "马拉加",
@@ -1572,6 +1449,7 @@
       "away_record": "5-5-5"
     }
   },
-  "last_silent_seed_cst": "2026-12-20 10:57:30 CST",
-  "last_alert_sent_cst": "2026-12-20 19:20:32 CST"
+  "last_silent_seed_cst": "2026-12-20 19:30:41 CST",
+  "last_alert_sent_cst": "2026-12-20 19:20:32 CST",
+  "last_alert_meta": {}
 }
