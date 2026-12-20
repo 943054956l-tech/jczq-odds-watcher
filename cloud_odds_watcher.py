@@ -1191,7 +1191,7 @@ def _check_midweek_cup_load(
     cup_slugs = (
         ("uefa.champions", "欧冠"),
         ("uefa.europa", "欧联"),
-        ("uefa.europa_conf", "欧协联"),
+        ("uefa.europa.conf", "欧协联"),
         ("ita.coppa_italia", "意大利杯"),
         ("eng.league_cup", "英联杯"),
         ("eng.fa", "足总杯"),
@@ -1253,13 +1253,13 @@ def _fetch_deep_team_news_excerpts(
     sess: requests.Session,
     en_home: str,
     en_away: str,
-) -> List[str]:
+) -> List[Dict[str, str]]:
     """
     Real-time deep web article injury/suspension/lineup paragraph extractor ($0 cost).
     Queries Bing News RSS for cleaned team names, visits top non-spam sports articles,
     and extracts the concrete sentences naming injured/suspended/dropped/returning players!
     """
-    excerpts: List[str] = []
+    excerpts: List[Dict[str, str]] = []
     if not en_home or not en_away:
         return excerpts
     hc = _clean_en_search_name(en_home)
@@ -1289,16 +1289,21 @@ def _fetch_deep_team_news_excerpts(
         "doubt",
         "sidelined",
         "unavailable",
-        "miss",
-        "return",
+        "miss ",
+        "misses ",
+        "missing ",
+        "return to the starting",
+        "returned to",
         "squad",
         "absence",
         "absent",
-        "lineup",
-        "fit",
+        "starting xi",
+        "fit to ",
+        "fitness",
         "knock",
         "hamstring",
         "illness",
+        "sent off",
     )
     seen_urls = set()
     for q in queries:
@@ -1342,9 +1347,9 @@ def _fetch_deep_team_news_excerpts(
                     pass
 
                 if body_hits:
-                    excerpts.append(f"【{title[:68]}】伤停正文：{' / '.join(body_hits)[:420]}")
+                    excerpts.append({"title": title[:72], "body": " ".join(body_hits)[:440]})
                 elif desc and len(desc) > 35 and any(kw in f"{title} {desc}".lower() for kw in inj_kws):
-                    excerpts.append(f"【{title[:68]}】摘要：{desc[:240]}")
+                    excerpts.append({"title": title[:72], "body": desc[:260]})
                 if len(excerpts) >= 3:
                     break
         except Exception:
@@ -1380,25 +1385,64 @@ def _search_google_news_rss(sess: requests.Session, query: str, lang: str = "en"
     return items_out
 
 
-def _translate_en_clue_to_cn(en_text: str) -> str:
-    """Lightweight keyword annotator so English headlines/excerpts are immediately readable in Chinese fallback."""
-    t = en_text
+def _annotate_en_tags(en_text: str) -> str:
     tags = []
-    low = t.lower()
+    low = en_text.lower()
     if any(k in low for k in ("leave out", "left out", "excluded", "dropped from squad")):
         tags.append("排除出大名单")
     if any(k in low for k in ("ruled out", "injured", "injury", "sidelined", "absent", "miss", "absences", "out for")):
         tags.append("伤缺/缺阵")
-    if any(k in low for k in ("suspend", "ban", "red card", "yellow card")):
-        tags.append("停赛")
+    if any(k in low for k in ("suspend", "ban", "red card", "sent off", "yellow card")):
+        tags.append("染红/停赛")
     if any(k in low for k in ("doubt", "late fitness", "knock", "illness")):
         tags.append("出战存疑/生病")
     if any(k in low for k in ("return", "back in", "fit to", "boost")):
-        tags.append("伤愈回归利好")
-    if any(k in low for k in ("rotation", "rested", "lineup", "starting xi")):
-        tags.append("首发/轮换调整")
-    prefix = f"【中文要点：{'/'.join(tags)}】" if tags else ""
-    return f"{prefix}{t}"
+        tags.append("主力回归利好")
+    return f"【{'/'.join(tags)}】" if tags else ""
+
+
+def _translate_en_to_zh(en_text: str) -> str:
+    """Zero-cost fast EN->ZH football news translator with clean terminology polish & fallback."""
+    t = (en_text or "").strip()
+    if not t:
+        return ""
+    # Skip if already predominantly Chinese
+    if sum(1 for ch in t if "\u4e00" <= ch <= "\u9fff") >= max(6, len(t) // 5):
+        return t
+    try:
+        u = (
+            "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q="
+            + urllib.parse.quote(t[:480])
+        )
+        r = requests.get(u, headers={"User-Agent": HEADERS["User-Agent"]}, timeout=5)
+        if r.status_code == 200:
+            arr = r.json()
+            if isinstance(arr, list) and arr and isinstance(arr[0], list):
+                zh = "".join(seg[0] for seg in arr[0] if isinstance(seg, list) and seg and seg[0]).strip()
+                if zh:
+                    for old_w, new_w in (
+                        ("东道主", "主队"),
+                        ("转会报告", "转会传闻"),
+                        ("首发十一人", "首发11人"),
+                        ("首发十一", "首发11人"),
+                        ("伤病问题", "伤病"),
+                    ):
+                        zh = zh.replace(old_w, new_w)
+                    return zh
+    except Exception:
+        pass
+    return f"{_annotate_en_tags(t)}{t}"
+
+
+def _translate_rss_item_to_zh(item: str) -> str:
+    """Translate '[Source] English Headline (Date)' into '[Source] 中文直译标题 (Date)'."""
+    m = re.match(r"^(\[[^\]]+\]\s*)(.+?)(\s*\([A-Za-z]{3},\s*\d{1,2}\s+[A-Za-z]{3}\s+\d{4}[^)]*\))?$", item.strip())
+    if not m:
+        return _translate_en_to_zh(item)
+    src_part, title_part, date_part = m.group(1) or "", m.group(2) or "", m.group(3) or ""
+    tag_prefix = _annotate_en_tags(title_part)
+    zh_title = _translate_en_to_zh(title_part)
+    return f"{src_part}{tag_prefix}{zh_title}{date_part}"
 
 
 def investigate_external_move_reason(
@@ -1608,22 +1652,40 @@ def investigate_external_move_reason(
     elif cur_ou:
         dual_book_line += f" ｜ 大小球线 {cur_ou[0]} 球(大@{cur_ou[1]}/小@{cur_ou[2]})"
 
-    # Dim 4: Merge deep body excerpts + annotated media headlines
+    # Dim 4: Merge deep body excerpts + media headlines, translating all English clues into fluent Chinese!
     seen_titles = set()
-    merged_news: List[str] = []
+    raw_tasks: List[Tuple[str, str, str]] = []
     for ex_item in deep_excerpts:
-        merged_news.append(f"🔎 外媒正文深挖：{_translate_en_clue_to_cn(ex_item)}")
+        raw_tasks.append(("deep", ex_item.get("title", ""), ex_item.get("body", "")))
     for bucket, tag in ((news_zh, "中文快讯"), (news_weak, f"受挫方[{weakened_cn}]"), (news_back, f"受捧方[{backed_cn}]")):
         for item in bucket:
             key = item[:42].lower()
             if key not in seen_titles:
                 seen_titles.add(key)
-                annotated = item if tag == "中文快讯" else _translate_en_clue_to_cn(item)
-                merged_news.append(f"{tag}: {annotated}")
-            if len(merged_news) >= 6:
+                raw_tasks.append(("rss", tag, item))
+            if len(raw_tasks) >= 7:
                 break
-        if len(merged_news) >= 6:
+        if len(raw_tasks) >= 7:
             break
+
+    def _render_news_task(tsk: Tuple[str, str, str]) -> Tuple[str, str]:
+        kind, lbl, payload = tsk
+        if kind == "deep":
+            zh_b = _translate_en_to_zh(payload)
+            tag_p = _annotate_en_tags(payload)
+            return ("deep", f"🔎 外媒正文深挖{tag_p}：{zh_b}")
+        if lbl == "中文快讯":
+            return ("rss", f"{lbl}: {payload}")
+        return ("rss", f"{lbl}: {_translate_rss_item_to_zh(payload)}")
+
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        rendered_pairs = list(ex.map(_render_news_task, raw_tasks))
+
+    merged_news: List[str] = [txt for _, txt in rendered_pairs[:6]]
+    cn_deep_clues: List[str] = [
+        txt.replace("🔎 外媒正文深挖", "") for k, txt in rendered_pairs if k == "deep"
+    ]
+    cn_rss_clues: List[str] = [txt for k, txt in rendered_pairs if k == "rss"]
 
     # Sporttery lag / return-rate check
     spf = cur.get("jczq_spf") or []
@@ -1651,105 +1713,61 @@ def investigate_external_move_reason(
             lag_note = f"竞彩0球SP={spf}(主返{ret_h}%/客返{ret_a}%){rq_ret_txt}"
 
     # Synthesize plain-Chinese root-cause conclusion:
-    # 1) Prefer $0 GitHub Actions built-in GITHUB_TOKEN -> GitHub Models (openai/gpt-4.1 / gpt-4o-mini) or GEMINI_API_KEY
-    # 2) Always guarantee a deterministic plain-Chinese root-cause summary fallback so reason is NEVER blank!
+    # 1) Optional GEMINI_API_KEY if configured by user
+    # 2) Built-in $0 Deterministic Full-Chinese Multi-Dimensional Causal Synthesizer (zero quota risk, 100% Chinese!)
     gemini_summary = ""
-    gh_token = (os.environ.get("GITHUB_MODELS_TOKEN") or os.environ.get("GITHUB_TOKEN") or "").strip()
     gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
 
-    ai_prompt = (
-        "你是竞彩足球盘口异动中文查因助手。请严格根据下方刚抓取到的【一手伤停正文、官宣首发对比、上轮红牌停赛、周中杯赛体能差、基本面公允位】，"
-        "用 2~3 句直白简体中文（160字以内，纯干货不写废话，把英文球员名与伤停/排除名单原因翻译成中文）直接回答用户最关心的问题：\n"
-        "1. 这场外盘赔率下降/调整的具体原因是什么？（若有具体伤缺/停赛/未进名单球员、官宣轮换或周中杯赛消耗必须点名写出；若确无伤停，明确写属初盘偏离后的机构价值回归或纯资金调水，严禁编造未出现的球员！）\n"
-        "2. 当前竞彩水位是否有滞后高返还价值，是否值得用户找主AI做买点终审？\n\n"
-        f"比赛：{code} [{m_cfg['league']}] {h_cn}({eh}) vs {a_cn}({ea}) ｜ 开球：{m_cfg.get('kickoff_cst','')}\n"
-        f"外盘变化：初盘 {cur.get('ext_open_1x2')} -> 上次 {prev.get('ext_now_1x2')} -> 现 {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
-        f"{nature_verdict}\n"
-        f"{cup_load_line}\n"
-        f"{red_card_line}\n"
-        f"{lineup_line}\n"
-        f"{espn_inj_line}\n"
-        f"{recent_form_line}\n"
-        f"外媒正文与快讯：{' || '.join(merged_news) if merged_news else '未检出近72h突发主力伤停报道'}\n"
-        f"竞彩状态：{lag_note}"
-    )
-
-    if gh_token:
-        for gh_model in ("openai/gpt-4.1", "openai/gpt-4o", "openai/gpt-4o-mini"):
-            try:
-                # Must use clean requests.post (do NOT send scraper session cookies to models.github.ai)
-                resp = requests.post(
-                    "https://models.github.ai/inference/chat/completions",
-                    headers={
-                        "Authorization": f"Bearer {gh_token}",
-                        "Accept": "application/json",
-                        "Content-Type": "application/json",
-                        "X-GitHub-Api-Version": "2022-11-28",
-                        "User-Agent": "jczq-odds-watcher/3.1",
-                    },
-                    json={
-                        "model": gh_model,
-                        "messages": [{"role": "user", "content": ai_prompt}],
-                        "temperature": 0.15,
-                        "max_tokens": 420,
-                    },
-                    timeout=25,
-                )
-                raw_body = (resp.text or "").strip()
-                if resp.status_code == 200 and raw_body:
-                    ct = (resp.headers.get("Content-Type") or "").lower()
-                    txt = ""
-                    if "json" in ct or raw_body.startswith("{"):
-                        choices = resp.json().get("choices") or []
-                        if choices:
-                            txt = str(((choices[0].get("message") or {}).get("content") or "")).strip()
-                    elif not raw_body.lower().startswith("<!doctype") and not raw_body.lower().startswith("<html"):
-                        txt = raw_body
-                    if txt:
-                        gemini_summary = txt
-                        break
-                else:
-                    print(f"[GH-MODELS WARN] {gh_model} HTTP {resp.status_code}: {raw_body[:180]}")
-            except Exception as exc:
-                print(f"[GH-MODELS WARN] {gh_model} err: {exc}")
-                continue
-
-    if not gemini_summary and gemini_key:
+    if gemini_key:
+        ai_prompt = (
+            "你是竞彩足球盘口异动中文查因助手。请严格根据下方刚抓取到的【一手伤停正文、官宣首发对比、上轮红牌停赛、周中杯赛体能差、基本面公允位】，"
+            "用 2~3 句直白简体中文（180字以内，纯干货不写废话）直接说明：\n"
+            "1. 这场外盘赔率调整的具体原因（点名具体伤缺/停赛/排除名单球员、官宣轮换或周中杯赛消耗；若无伤停明确写初盘价值回归或纯资金调水，严禁编造球员）；\n"
+            "2. 当前竞彩水位是否有滞后高返还价值。\n\n"
+            f"比赛：{code} [{m_cfg['league']}] {h_cn} vs {a_cn} ｜ 外盘：{cur.get('ext_open_1x2')} -> {cur.get('ext_now_1x2')} ({move_dir_summary})\n"
+            f"{nature_verdict}\n{cup_load_line}\n{red_card_line}\n{lineup_line}\n{espn_inj_line}\n"
+            f"外媒中文伤停深挖：{' || '.join(merged_news) if merged_news else '无突发主力伤停报道'}\n竞彩：{lag_note}"
+        )
         for g_model in ("gemini-2.5-flash", "gemini-2.0-flash"):
             try:
                 url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}"
-                resp = sess.post(url, json={"contents": [{"parts": [{"text": ai_prompt}]}]}, timeout=12)
+                resp = requests.post(url, json={"contents": [{"parts": [{"text": ai_prompt}]}]}, timeout=12)
                 if resp.status_code == 200:
                     cands = resp.json().get("candidates") or []
                     if cands:
                         parts = ((cands[0].get("content") or {}).get("parts") or [])
                         txt = "".join(p.get("text", "") for p in parts).strip()
-                        if txt:
+                        if len(txt) >= 20:
                             gemini_summary = txt
                             break
             except Exception:
                 continue
 
-    # Deterministic plain-Chinese root-cause fallback (100% guaranteed non-empty!)
     if not gemini_summary:
         reason_bits: List[str] = []
         if has_official_xi:
-            reason_bits.append(f"官宣首发名单触发（{lineup_line.replace('🚨 【官宣11v11首发已出 · 本次调盘直接核验】', '')}）")
+            reason_bits.append(f"① 官宣首发变动：{lineup_line.replace('🚨 【官宣11v11首发已出 · 本次调盘直接核验】', '')}")
         if cup_load_line:
-            reason_bits.append(cup_load_line.replace("🔋 ", ""))
+            reason_bits.append(f"体能与赛程差：{cup_load_line.replace('🔋 ', '')}")
         if red_card_line:
-            reason_bits.append(red_card_line.replace("🟥 ", ""))
+            reason_bits.append(f"红牌停赛：{red_card_line.replace('🟥 ', '')}")
         if espn_inj_line:
-            reason_bits.append(espn_inj_line.replace("🏥 ", ""))
-        if deep_excerpts:
-            reason_bits.append(f"外媒伤停正文核出：{_translate_en_clue_to_cn(deep_excerpts[0][:220])}")
-        elif merged_news:
-            reason_bits.append(f"赛前媒体快讯：{merged_news[0][:180]}")
+            zh_espn_inj = _translate_en_to_zh(espn_inj_line.replace("🏥 ESPN官方伤停表：", ""))
+            reason_bits.append(f"官方伤停表：{zh_espn_inj}")
+        if cn_deep_clues:
+            reason_bits.append(f"赛前伤停/名单实锤{cn_deep_clues[0][:210]}")
+        if cn_rss_clues:
+            # Also surface top weak-side headline clue if distinct from deep excerpt
+            top_weak = next((x for x in cn_rss_clues if f"受挫方[{weakened_cn}]" in x and "【" in x), "")
+            if top_weak:
+                reason_bits.append(top_weak)
+            elif not cn_deep_clues:
+                reason_bits.append(f"媒体快讯：{cn_rss_clues[0][:180]}")
         if is_fair_reversion:
-            reason_bits.append("初盘偏离赛季基本面较深，本次调水包含向公允实力位回归成分")
+            reason_bits.append("盘口性质：初盘偏离赛季基本面较深，本次调水包含向公允实力位正常回归成分")
         if not reason_bits:
-            reason_bits.append("已排查官宣首发窗口、上轮红牌、周中杯赛及近72h外媒正文，均无突发主力伤停报道，属机构根据基本面与市场资金做的纯水口公允修正")
-        gemini_summary = f"{move_dir_summary}。核心查因：{'；'.join(reason_bits[:3])}。（{lag_note}）"
+            reason_bits.append("已核查赛前官宣窗口、上轮红牌、周中杯赛及近72h外媒正文，均无突发主力伤停报道，属机构基于赛季基本面与市场资金做的纯水口修正")
+        gemini_summary = f"{move_dir_summary}。\n• " + "\n• ".join(reason_bits[:4]) + f"\n• 买点参考：{lag_note}"
 
     return {
         "code": code,
