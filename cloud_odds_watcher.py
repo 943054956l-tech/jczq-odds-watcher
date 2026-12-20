@@ -623,6 +623,7 @@ def cn_matches_en(cn_name: str, en_name: str) -> bool:
 def discover_live_jczq_board(
     sess: requests.Session,
     cfg: Dict[str, Any],
+    state: Optional[Dict[str, Any]] = None,
 ) -> Tuple[List[Dict[str, Any]], str]:
     """
     Dynamically fetch ALL active JCZQ matches from Sporttery official gateway (fallback 500.com -> watch_config.json).
@@ -757,7 +758,41 @@ def discover_live_jczq_board(
         except Exception:
             pass
 
-    # 3. Last-resort fallback: watch_config.json
+    # 3. Overseas runner WAF resilience fallback: reuse today's active matches from watch_state.json
+    if not discovered and state:
+        saved_matches = ((state.get("baseline") or {}).get("matches") or {})
+        for code, sm in saved_matches.items():
+            lg = sm.get("league", "")
+            espn_slug, sw_path = route_league(lg)
+            spf = sm.get("jczq_spf")
+            rqspf = sm.get("jczq_rqspf")
+            if sm.get("rq") is not None:
+                rq_val = int(sm["rq"])
+            elif spf and rqspf and len(spf) == 3 and len(rqspf) == 3:
+                rq_val = 1 if float(rqspf[0]) < float(spf[0]) else -1
+            else:
+                rq_val = -1
+            discovered.append(
+                {
+                    "jczq_num": code,
+                    "league": lg,
+                    "espn_slug": sm.get("espn_slug") or espn_slug,
+                    "steamwatch_path": sw_path,
+                    "kickoff_cst": sm.get("kickoff_cst", ""),
+                    "home_cn": sm.get("home_cn", ""),
+                    "away_cn": sm.get("away_cn", ""),
+                    "home_en_keywords": [],
+                    "away_en_keywords": [],
+                    "rq": rq_val,
+                    "jczq_spf": spf,
+                    "jczq_rqspf": rqspf,
+                    "fundamental_note": "",
+                }
+            )
+        if discovered:
+            source_label = "已缓存当期竞彩盘面(海外节点防拦截兜底)"
+
+    # 4. Last-resort fallback: watch_config.json
     if not discovered:
         for ov in (cfg.get("all_slate_matches") or []):
             espn_slug, sw_path = route_league(ov.get("league", ""))
@@ -2041,7 +2076,7 @@ def main() -> int:
     sess = requests.Session()
     sess.headers.update(HEADERS)
 
-    all_matches, jczq_src = discover_live_jczq_board(sess, cfg)
+    all_matches, jczq_src = discover_live_jczq_board(sess, cfg, state)
     if not all_matches:
         print(f"[{now_str}] No active JCZQ matches on sale. Exiting silently.")
         return 0
@@ -2119,6 +2154,7 @@ def main() -> int:
             "ou": ou,
             "jczq_spf": spf,
             "jczq_rqspf": rqspf,
+            "rq": m_cfg["rq"],
             "en_home": (dk_q or pin_q or {}).get("en_home", ""),
             "en_away": (dk_q or pin_q or {}).get("en_away", ""),
             "espn_slug": (dk_q or {}).get("espn_slug") or m_cfg.get("espn_slug", ""),
