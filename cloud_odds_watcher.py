@@ -2222,10 +2222,15 @@ def investigate_external_move_reason(
             f"{nature_verdict}\n{cup_load_line}\n{red_card_line}\n{lineup_line}\n{espn_inj_line}\n"
             f"精选伤停线索：{' || '.join(merged_news) if merged_news else '无近72h新增突发伤停报道'}\n竞彩：{lag_note}（{ev_summary}）"
         )
-        for g_model in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        for g_model in ("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"):
             try:
-                url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent?key={gemini_key}"
-                resp = requests.post(url, json={"contents": [{"parts": [{"text": ai_prompt}]}]}, timeout=12)
+                url = f"https://generativelanguage.googleapis.com/v1beta/models/{g_model}:generateContent"
+                resp = requests.post(
+                    url,
+                    headers={"x-goog-api-key": gemini_key, "Content-Type": "application/json"},
+                    json={"contents": [{"parts": [{"text": ai_prompt}]}]},
+                    timeout=12,
+                )
                 if resp.status_code == 200:
                     cands = resp.json().get("candidates") or []
                     if cands:
