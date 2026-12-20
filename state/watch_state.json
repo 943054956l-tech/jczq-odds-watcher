@@ -3,67 +3,6 @@
   "baseline": {
     "ts_cst": "2026-12-20 19:30:41 CST",
     "matches": {
-      "周日004": {
-        "home_cn": "巴列卡诺",
-        "away_cn": "马拉加",
-        "league": "西甲",
-        "kickoff_cst": "2026-12-20 21:00",
-        "is_live_ext": true,
-        "ext_source": "Pinnacle+DK",
-        "ext_open_1x2": [
-          1.62,
-          4.04,
-          5.05
-        ],
-        "ext_now_1x2": [
-          1.56,
-          4.52,
-          5.79
-        ],
-        "pin_now_1x2": [
-          1.56,
-          4.52,
-          5.79
-        ],
-        "dk_now_1x2": [
-          1.556,
-          4.4,
-          5.5
-        ],
-        "ext_probs_pct": [
-          63.0,
-          20.86,
-          16.13
-        ],
-        "ah": [
-          -1.0,
-          1.94,
-          1.96
-        ],
-        "ou": [
-          2.75,
-          1.8,
-          2.11
-        ],
-        "jczq_spf": [
-          1.4,
-          4.15,
-          5.45
-        ],
-        "jczq_rqspf": [
-          2.3,
-          3.48,
-          2.4
-        ],
-        "en_home": "Rayo Vallecano",
-        "en_away": "Málaga",
-        "espn_slug": "esp.1",
-        "espn_event_id": "401882759",
-        "espn_home_id": "101",
-        "espn_away_id": "99",
-        "home_record": "5-3-8",
-        "away_record": "0-5-11"
-      },
       "周日005": {
         "home_cn": "里昂",
         "away_cn": "南锡",
@@ -722,68 +661,6 @@
     }
   },
   "last_alerted_matches": {
-    "周日004": {
-      "home_cn": "巴列卡诺",
-      "away_cn": "马拉加",
-      "league": "西甲",
-      "kickoff_cst": "2026-12-20 21:00",
-      "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
-      "ext_open_1x2": [
-        1.62,
-        4.04,
-        5.05
-      ],
-      "ext_now_1x2": [
-        1.52,
-        4.58,
-        6.23
-      ],
-      "pin_now_1x2": [
-        1.52,
-        4.58,
-        6.23
-      ],
-      "dk_now_1x2": [
-        1.54,
-        4.5,
-        5.75
-      ],
-      "ext_probs_pct": [
-        64.65,
-        20.49,
-        14.87
-      ],
-      "ah": [
-        -1.0,
-        1.9,
-        2.01
-      ],
-      "ou": [
-        2.75,
-        1.81,
-        2.1
-      ],
-      "jczq_spf": [
-        1.38,
-        4.2,
-        5.65
-      ],
-      "jczq_rqspf": [
-        2.25,
-        3.36,
-        2.52
-      ],
-      "rq": -1,
-      "en_home": "Rayo Vallecano",
-      "en_away": "Málaga",
-      "espn_slug": "esp.1",
-      "espn_event_id": "401882759",
-      "espn_home_id": "101",
-      "espn_away_id": "99",
-      "home_record": "5-3-8",
-      "away_record": "0-5-11"
-    },
     "周日005": {
       "home_cn": "里昂",
       "away_cn": "南锡",
@@ -842,44 +719,44 @@
         3.33
       ],
       "ext_now_1x2": [
-        2.48,
-        3.26,
-        3.18
+        2.7,
+        3.16,
+        2.96
       ],
       "pin_now_1x2": [
-        2.48,
-        3.26,
-        3.18
+        2.7,
+        3.16,
+        2.96
       ],
       "dk_now_1x2": [
-        2.45,
-        3.2,
-        3.05
+        2.6,
+        3.15,
+        2.85
       ],
       "ext_probs_pct": [
-        39.5,
-        29.86,
-        30.63
+        36.21,
+        30.83,
+        32.96
       ],
       "ah": [
-        -0.25,
-        2.11,
-        1.83
+        0.0,
+        1.87,
+        2.06
       ],
       "ou": [
         2.25,
-        1.88,
-        2.02
+        2.04,
+        1.87
       ],
       "jczq_spf": [
-        2.3,
-        2.82,
-        2.86
+        2.47,
+        2.75,
+        2.7
       ],
       "jczq_rqspf": [
-        5.25,
-        3.85,
-        1.45
+        5.7,
+        4.1,
+        1.39
       ],
       "rq": -1,
       "en_home": "Sunderland",
@@ -1450,11 +1327,15 @@
     }
   },
   "last_silent_seed_cst": "2026-12-20 19:30:41 CST",
-  "last_alert_sent_cst": "2026-12-20 20:30:42 CST",
+  "last_alert_sent_cst": "2026-12-20 21:00:47 CST",
   "last_alert_meta": {
     "周日014": {
       "ts_cst": "2026-12-20 20:30:42 CST",
       "has_official_xi": false
+    },
+    "周日006": {
+      "ts_cst": "2026-12-20 21:00:47 CST",
+      "has_official_xi": true
     }
   }
 }
