@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-24",
   "baseline": {
-    "ts_cst": "2026-12-24 12:00:52 CST",
+    "ts_cst": "2026-12-24 16:00:49 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -63,7 +63,17 @@
         "espn_home_id": "362",
         "espn_away_id": "357",
         "home_record": "6-7-3",
-        "away_record": "7-6-3"
+        "away_record": "7-6-3",
+        "jczq_open_spf": [
+          2.03,
+          3.2,
+          3.0
+        ],
+        "jczq_open_rqspf": [
+          4.3,
+          3.7,
+          1.57
+        ]
       },
       "周六005": {
         "home_cn": "埃弗顿",
@@ -125,7 +135,17 @@
         "espn_home_id": "368",
         "espn_away_id": "366",
         "home_record": "4-6-6",
-        "away_record": "3-5-8"
+        "away_record": "3-5-8",
+        "jczq_open_spf": [
+          1.61,
+          3.3,
+          4.65
+        ],
+        "jczq_open_rqspf": [
+          3.12,
+          3.2,
+          1.98
+        ]
       },
       "周六006": {
         "home_cn": "热刺",
@@ -187,7 +207,17 @@
         "espn_home_id": "367",
         "espn_away_id": "349",
         "home_record": "5-5-6",
-        "away_record": "6-5-5"
+        "away_record": "6-5-5",
+        "jczq_open_spf": [
+          2.05,
+          3.25,
+          2.92
+        ],
+        "jczq_open_rqspf": [
+          4.25,
+          3.8,
+          1.56
+        ]
       },
       "周六007": {
         "home_cn": "伊普斯",
@@ -249,7 +279,17 @@
         "espn_home_id": "373",
         "espn_away_id": "337",
         "home_record": "3-3-10",
-        "away_record": "6-7-3"
+        "away_record": "6-7-3",
+        "jczq_open_spf": [
+          4.3,
+          3.85,
+          1.55
+        ],
+        "jczq_open_rqspf": [
+          2.1,
+          3.5,
+          2.65
+        ]
       },
       "周六016": {
         "home_cn": "赫尔城",
@@ -311,7 +351,17 @@
         "espn_home_id": "306",
         "espn_away_id": "364",
         "home_record": "6-6-4",
-        "away_record": "8-5-3"
+        "away_record": "8-5-3",
+        "jczq_open_spf": [
+          5.9,
+          4.5,
+          1.34
+        ],
+        "jczq_open_rqspf": [
+          2.64,
+          3.65,
+          2.06
+        ]
       },
       "周六017": {
         "home_cn": "纽卡斯尔",
@@ -373,7 +423,17 @@
         "espn_home_id": "361",
         "espn_away_id": "382",
         "home_record": "7-4-5",
-        "away_record": "9-4-3"
+        "away_record": "9-4-3",
+        "jczq_open_spf": [
+          3.7,
+          3.8,
+          1.65
+        ],
+        "jczq_open_rqspf": [
+          1.92,
+          3.75,
+          2.85
+        ]
       }
     }
   },
@@ -751,7 +811,7 @@
       "away_record": "9-4-3"
     }
   },
-  "last_silent_seed_cst": "2026-12-24 12:00:52 CST",
+  "last_silent_seed_cst": "2026-12-24 16:00:49 CST",
   "last_alert_sent_cst": "2026-12-22 21:50:39 CST",
   "last_alert_meta": {}
 }
