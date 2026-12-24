@@ -141,7 +141,8 @@ STRONG_SQUAD_CAUSE_RE = re.compile(
     r"injur(?:y|ed|ies)|hamstring|knee\s+injur|ankle\s+injur|calf\s+injur|groin|thigh\s+injur|"
     r"shoulder\s+injur|acl|fracture|muscle\s+fatigue|concussion|illness|flu|sick|knock|"
     r"late\s+fitness|fitness\s+test|doubt(?:ful)?\s+(?:for|to\s+face)|"
-    r"rested\s+for|rotated\s+out|benched)\b",
+    r"rested\s+for|rotated\s+out|benched|"
+    r"sacked|dismissed|parts?\s+company|caretaker|interim\s+(?:manager|boss|coach|head\s+coach))\b",
     re.I,
 )
 
@@ -165,6 +166,7 @@ NON_CAUSE_TITLE_RE = re.compile(
     r"\btalks\s+expected\b|\bconsider(?:s|ing)?\s+[A-Z]\w+\s+after\b|"
     r"\bend(?:s|ing)?\s+chase\b|\bjanuary\s+(?:move|transfer|window|signing)\b|"
     r"\bnews,\s*rumou?rs?\s*(?:and|&)\s*updates?\b|\bmental\s+struggle|\bopens?\s+up\s+on\b|"
+    r"\b(?:betting|odds)\s+suspended\b|\bnext\s+[\w\s]{1,25}\bmanager\s+(?:odds|betting)\b|"
     r"\bsearch\s+query\b|电视频道|直播|哪里可以观看|投注技巧|预测阵容|实时比分|转会传闻|谣言和更新|心理斗争)",
     re.I,
 )
@@ -980,10 +982,15 @@ def discover_live_jczq_board(
                         if (hhad.get("h") and hhad.get("d") and hhad.get("a"))
                         else None
                     )
-                    rq_raw = hhad.get("fixedodds") or m.get("goalLine") or "-1"
-                    try:
-                        rq_val = int(float(str(rq_raw).replace("+", "")))
-                    except ValueError:
+                    rq_raw = hhad.get("goalLine") or hhad.get("fixedodds") or m.get("goalLine")
+                    if rq_raw is not None and str(rq_raw).strip() != "":
+                        try:
+                            rq_val = int(float(str(rq_raw).replace("+", "")))
+                        except ValueError:
+                            rq_val = 1 if (spf and rqspf and float(rqspf[0]) < float(spf[0])) else -1
+                    elif spf and rqspf:
+                        rq_val = 1 if float(rqspf[0]) < float(spf[0]) else -1
+                    else:
                         rq_val = -1
                     espn_slug, sw_path = route_league(lg)
                     ov = cfg_overrides.get(code) or {}
@@ -1973,11 +1980,17 @@ def _search_google_news_rss(
 def _annotate_en_tags(en_text: str) -> str:
     tags = []
     low = (en_text or "").lower()
+    if any(k in low for k in ("sacked", "dismissed", "part company", "parts company", "parted company", "caretaker", "interim manager", "interim boss", "interim coach", "interim head coach")):
+        tags.append("换帅动态")
     if any(k in low for k in ("leave out", "left out", "excluded from", "dropped from", "omitted from")):
         tags.append("排除出名单")
     if any(k in low for k in ("ruled out", "injured", "injury", "sidelined", "absent", "still injured", "unavailable", "out for", "miss the", "misses", "missing")):
         tags.append("伤缺")
-    if any(k in low for k in ("suspend", "ban ", "banned", "red card", "sent off", "yellow card")):
+    if (
+        "betting suspended" not in low
+        and "odds suspended" not in low
+        and any(k in low for k in ("suspend", "ban ", "banned", "red card", "sent off", "yellow card"))
+    ):
         tags.append("停赛/染红")
     if any(k in low for k in ("doubt", "late fitness", "knock", "illness", "muscle fatigue")):
         tags.append("存疑/不适")
@@ -2923,6 +2936,11 @@ def main() -> int:
             baseline_matches[code] = snap
             last_alerted[code] = snap
             newly_seeded_codes.append(code)
+            state_dirty = True
+        elif baseline_matches[code].get("rq") != m_cfg["rq"]:
+            baseline_matches[code]["rq"] = m_cfg["rq"]
+            if code in last_alerted:
+                last_alerted[code]["rq"] = m_cfg["rq"]
             state_dirty = True
 
     th = cfg.get("alert_thresholds") or {
