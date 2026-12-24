@@ -234,15 +234,15 @@ LEAGUE_ROUTE_MAP: Tuple[Tuple[str, str, str], ...] = (
     ("法甲", "fra.1", "/league/ligue-1"),
     ("法乙", "fra.2", ""),
     ("法国杯", "fra.coupe_de_france", ""),
-    ("荷甲", "ned.1", ""),
+    ("荷甲", "ned.1", "/league/eredivisie"),
     ("荷乙", "ned.2", ""),
     ("荷兰杯", "ned.cup", ""),
     ("荷杯", "ned.cup", ""),
-    ("葡超", "por.1", ""),
+    ("葡超", "por.1", "/league/primeira-liga"),
     ("葡甲", "por.2", ""),
-    ("比甲", "bel.1", ""),
+    ("比甲", "bel.1", "/league/jupiler-pro-league"),
     ("比乙", "bel.2", ""),
-    ("苏超", "sco.1", ""),
+    ("苏超", "sco.1", "/league/scottish-premiership"),
     ("苏冠", "sco.2", ""),
     ("土超", "tur.1", ""),
     ("奥甲", "aut.1", ""),
@@ -1146,6 +1146,17 @@ def discover_live_jczq_board(
             discovered = filtered
             source_label = f"{source_label}（仅盯{'/'.join(allowed_prefixes)}当期）"
 
+    # When watching multi-day boards across issue days, drop matches that already kicked off >5 min ago
+    now_cst = datetime.now(CST)
+    upcoming_only = []
+    for m in discovered:
+        ko_dt = parse_cst(m.get("kickoff_cst", ""))
+        if ko_dt and now_cst >= ko_dt + timedelta(minutes=5):
+            continue
+        upcoming_only.append(m)
+    if upcoming_only or not discovered:
+        discovered = upcoming_only
+
     return discovered, source_label
 
 
@@ -1214,14 +1225,14 @@ def fetch_steamwatch_league_quotes(
         try:
             idx_html = sess.get("https://steamwatch.io" + sw_p, timeout=6).text
             anchors = re.findall(r'<a[^>]*href="(/match/[a-f0-9]{20,40})"[^>]*>([\s\S]*?)</a>', idx_html)
-            for href, inner in anchors[:40]:
+            for href, inner in anchors[:100]:
                 if href in seen_hrefs:
                     continue
                 label = " ".join(re.sub(r"<[^>]+>", " ", inner).split())
                 if " vs " not in label:
                     continue
                 lhs, rhs = label.split(" vs ", 1)
-                if not any(cn_matches_en(m["home_cn"], lhs) or cn_matches_en(m["away_cn"], rhs) for m in all_matches):
+                if not any(cn_matches_en(m["home_cn"], lhs) and cn_matches_en(m["away_cn"], rhs) for m in all_matches):
                     continue
                 seen_hrefs.add(href)
                 target_jobs.append((sw_p, href))
@@ -2373,6 +2384,8 @@ def investigate_external_move_reason(
     ext_now = cur.get("ext_now_1x2") or []
     lag_note = f"竞彩0球={spf} ｜ 让({m_cfg['rq']:+d})={rqspf}"
     ev_summary = ""
+    alert_tier = "NORMAL"
+    golden_buy_desc = ""
     if len(spf) == 3 and len(p_now) == 3:
         pw, pd, pl = p_now[0] / 100.0, p_now[1] / 100.0, p_now[2] / 100.0
         ret_h = round(pw * float(spf[0]) * 100.0, 1)
@@ -2403,6 +2416,32 @@ def investigate_external_move_reason(
             ev_summary = "竞彩返还率中性偏紧（87%~90%），无明显滞后捡漏"
         else:
             ev_summary = "竞彩已砍水（<87%），无追高性价比，仅作避雷参考"
+
+        # Directional grading: distinguish GOLDEN_BUY (external steamed & Sporttery hasn't cut) vs WARNING_ONLY
+        home_backed = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
+        away_backed = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
+        if home_backed:
+            h_inv = len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])
+            backed_rets = [ret_h] + ([rq_ret_val] if m_cfg["rq"] == 1 and rq_ret_val is not None else [])
+            if ret_h >= 91.5 or h_inv:
+                alert_tier = "GOLDEN_BUY"
+                golden_buy_desc = f"0球主胜@{float(spf[0]):.2f}(返{ret_h}%{'·倒挂外盘!' if h_inv else ''})"
+            elif m_cfg["rq"] == 1 and rq_ret_val is not None and rq_ret_val >= 91.5:
+                alert_tier = "GOLDEN_BUY"
+                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(返{rq_ret_val}%)"
+            elif max(backed_rets) < 87.5:
+                alert_tier = "WARNING_ONLY"
+        elif away_backed:
+            a_inv = len(ext_now) == 3 and float(spf[2]) > float(ext_now[2])
+            backed_rets = [ret_a] + ([rq_ret_val] if m_cfg["rq"] == -1 and rq_ret_val is not None else [])
+            if ret_a >= 91.5 or a_inv:
+                alert_tier = "GOLDEN_BUY"
+                golden_buy_desc = f"0球客胜@{float(spf[2]):.2f}(返{ret_a}%{'·倒挂外盘!' if a_inv else ''})"
+            elif m_cfg["rq"] == -1 and rq_ret_val is not None and rq_ret_val >= 91.5:
+                alert_tier = "GOLDEN_BUY"
+                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(返{rq_ret_val}%)"
+            elif max(backed_rets) < 87.5:
+                alert_tier = "WARNING_ONLY"
 
         if len(ext_now) == 3 and dh_step >= 1.2 and (len(prev_spf) == 3 and float(spf[0]) >= float(prev_spf[0])):
             inv_tag = "，倒挂高于外盘！" if float(spf[0]) > float(ext_now[0]) else ""
@@ -2495,6 +2534,8 @@ def investigate_external_move_reason(
         "espn_inj_line": espn_inj_line,
         "news_items": merged_news,
         "lag_note": lag_note,
+        "alert_tier": alert_tier,
+        "golden_buy_desc": golden_buy_desc,
         "gemini_summary": gemini_summary,
         "has_official_xi": has_official_xi,
     }
@@ -2604,8 +2645,34 @@ def build_adjustment_email(
     for inv in investigations:
         code = inv["code"]
         trig = trigger_map.get(code, "外盘显著调整")
+        tier = inv.get("alert_tier", "NORMAL")
+        if tier == "GOLDEN_BUY":
+            tier_badge_txt = f"🔥 [黄金时间差买点] 外盘先动体彩滞后：{inv.get('golden_buy_desc', '')}"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#14532d;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#16a34a"
+        elif tier == "WARNING_ONLY":
+            tier_badge_txt = "⚠️ [纯排雷预警] 体彩受捧侧已砍水(<87.5%)，勿盲目追低赔，重点防持有反方向踩雷"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#fef3c7;border:1px solid #d97706;color:#78350f;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#d97706"
+        else:
+            tier_badge_txt = "📡 [常规异动观察] 外盘显著调水（体彩返还率 87.5%~91.5% 正常区间）"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#eff6ff;border:1px solid #3b82f6;color:#1e40af;"
+                f"font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#2563eb"
         lines.append(f"==================================================")
         lines.append(f"🚨 {inv['match_title']}")
+        lines.append(f"▶ 买点分级：{tier_badge_txt}")
         lines.append(f"▶ 触发信号：{trig} ｜ {inv['move_dir_summary']}")
         lines.append(f"▶ {inv['odds_path_line']}")
         if inv.get("gemini_summary"):
@@ -2654,8 +2721,9 @@ def build_adjustment_email(
 
         inv_cards_html.append(
             f"""
-            <div style="background:#ffffff;border:2px solid #2563eb;border-radius:10px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
+            <div style="background:#ffffff;border:2px solid {card_border};border-radius:10px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
               <div style="font-size:15.5px;font-weight:700;color:#1e3a8a;">🚨 {html_lib.escape(inv['match_title'])}</div>
+              {tier_badge_html}
               <div style="font-size:13px;color:#b91c1c;font-weight:600;margin-top:4px;">触发异动：{html_lib.escape(trig)}</div>
               <div style="font-size:12.5px;color:#374151;background:#f3f4f6;padding:6px 10px;border-radius:6px;margin-top:6px;">{html_lib.escape(inv['odds_path_line'])}</div>
               {gem_box}
@@ -2758,12 +2826,16 @@ def main() -> int:
 
     sw_paths = [m.get("steamwatch_path", "") for m in all_matches if m.get("steamwatch_path")]
     espn_slugs = [m.get("espn_slug", "") for m in all_matches if m.get("espn_slug")]
-    date_tokens = [
-        (now_dt - timedelta(days=1)).strftime("%Y%m%d"),
-        now_dt.strftime("%Y%m%d"),
-        (now_dt + timedelta(days=1)).strftime("%Y%m%d"),
-        (now_dt + timedelta(days=2)).strftime("%Y%m%d"),
-    ]
+    dt_set = {
+        (now_dt + timedelta(days=offset)).strftime("%Y%m%d")
+        for offset in (-1, 0, 1, 2, 3)
+    }
+    for m_cfg in all_matches:
+        ko_dt = parse_cst(m_cfg.get("kickoff_cst", ""))
+        if ko_dt:
+            for offset in (-1, 0, 1):
+                dt_set.add((ko_dt + timedelta(days=offset)).strftime("%Y%m%d"))
+    date_tokens = sorted(dt_set)
 
     with ThreadPoolExecutor(max_workers=2) as ex:
         f_sw = ex.submit(fetch_steamwatch_league_quotes, sess, sw_paths, all_matches)
@@ -2775,11 +2847,14 @@ def main() -> int:
     last_alerted: Dict[str, Dict[str, Any]] = dict(state.get("last_alerted_matches") or {})
     last_alert_meta: Dict[str, Dict[str, Any]] = dict(state.get("last_alert_meta") or {})
 
-    # Prune stale matches no longer on the active board to keep watch_state.json compact
+    # Prune stale matches ONLY after kickoff+2h so early-opened multi-day baselines are never wiped out
     active_codes = {m["jczq_num"] for m in all_matches}
     state_dirty = False
     for old_k in list(baseline_matches.keys()):
         if old_k not in active_codes:
+            old_ko = parse_cst((baseline_matches[old_k] or {}).get("kickoff_cst", ""))
+            if old_ko is not None and now_dt < old_ko + timedelta(hours=2):
+                continue
             del baseline_matches[old_k]
             last_alerted.pop(old_k, None)
             last_alert_meta.pop(old_k, None)
@@ -2963,11 +3038,19 @@ def main() -> int:
     if len(adjusted_matches) > 3:
         moved_brief += f" 等{len(adjusted_matches)}场"
 
-    subject = (
-        f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
-        if is_test_mode
-        else f"📡 [外盘异动+原因排查] {moved_brief} 外盘调整归因报告"
-    )
+    if is_test_mode:
+        subject = f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
+    elif any(inv.get("alert_tier") == "GOLDEN_BUY" for inv in investigations):
+        golden_tags = " / ".join(
+            f"{inv['code']}{inv.get('golden_buy_desc', '')}"
+            for inv in investigations
+            if inv.get("alert_tier") == "GOLDEN_BUY"
+        )
+        subject = f"🔥 [黄金时间差买点!] {golden_tags} 外盘先动体彩未砍"
+    elif all(inv.get("alert_tier") == "WARNING_ONLY" for inv in investigations):
+        subject = f"⚠️ [外盘异动排雷] {moved_brief} (体彩已砍水·防反方向踩雷)"
+    else:
+        subject = f"📡 [外盘异动+原因排查] {moved_brief} 外盘调整归因报告"
 
     text_body, html_body = build_adjustment_email(
         now_str=now_str,
