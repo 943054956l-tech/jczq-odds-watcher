@@ -41,6 +41,7 @@ from pathlib import Path
 import re
 import smtplib
 import ssl
+import statistics
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 import urllib.parse
 import xml.etree.ElementTree as ET
@@ -1619,8 +1620,9 @@ def _fetch_team_recent_4_stats(
     team_id: str,
 ) -> Dict[str, Any]:
     """
-    Fetch a team's last 4 completed matches in this league/competition from ESPN,
-    including real possession %, total shots, shots on target, and last round's 11v11 starters!
+    Fetch a team's last 5 completed matches in this league/competition from ESPN,
+    stripping <=60' early-red-card distorted games and computing CLEAN MEDIAN possession %,
+    total shots, shots against, low-possession bubble flag, and last round's 11v11 starters + red cards!
     Directly prevents 'fake unbeaten bubble' blind spots (like Fri007 Sheffield United <40% poss).
     """
     res: Dict[str, Any] = {
@@ -1629,6 +1631,8 @@ def _fetch_team_recent_4_stats(
         "avg_poss": None,
         "avg_shots": None,
         "avg_shots_against": None,
+        "low_poss_bubble": False,
+        "stripped_early_reds": 0,
         "last_starters": [],
         "last_match_label": "",
         "last_red_cards": [],
@@ -1647,12 +1651,12 @@ def _fetch_team_recent_4_stats(
             if st:
                 completed.append((ev.get("date") or "", ev.get("id") or "", c0))
         completed.sort(key=lambda x: x[0])
-        last4 = completed[-4:]
+        last5 = completed[-5:]
         poss_list: List[float] = []
         sh_for_list: List[int] = []
         sh_ag_list: List[int] = []
 
-        for idx, (_, eid, c0) in enumerate(last4):
+        for idx, (_, eid, c0) in enumerate(last5):
             cs = c0.get("competitors") or []
             me = next((c for c in cs if str((c.get("team") or {}).get("id") or "") == str(team_id)), None)
             opp = next((c for c in cs if str((c.get("team") or {}).get("id") or "") != str(team_id)), None)
@@ -1668,32 +1672,10 @@ def _fetch_team_recent_4_stats(
                 sr = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/summary?event={eid}", timeout=5)
                 if sr.status_code == 200:
                     sdata = sr.json()
-                    bteams = (sdata.get("boxscore") or {}).get("teams") or []
-                    my_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") == str(team_id)), None)
-                    op_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") != str(team_id)), None)
-                    if my_bt:
-                        smap = {s.get("name"): s.get("displayValue") for s in (my_bt.get("statistics") or [])}
-                        if smap.get("possessionPct"):
-                            try:
-                                poss_list.append(float(str(smap["possessionPct"]).replace("%", "")))
-                            except ValueError:
-                                pass
-                        if smap.get("totalShots"):
-                            try:
-                                sh_for_list.append(int(float(smap["totalShots"])))
-                            except ValueError:
-                                pass
-                    if op_bt:
-                        osmap = {s.get("name"): s.get("displayValue") for s in (op_bt.get("statistics") or [])}
-                        if osmap.get("totalShots"):
-                            try:
-                                sh_ag_list.append(int(float(osmap["totalShots"])))
-                            except ValueError:
-                                pass
-                    # Save starters & red-card suspensions from the single most recent completed match
-                    if idx == len(last4) - 1:
+                    is_last_match = idx == len(last5) - 1
+                    my_roster_names = set()
+                    if is_last_match:
                         res["last_match_label"] = f"{ha}{my_sc}-{op_sc} {op_nm}"
-                        my_roster_names = set()
                         for r_team in (sdata.get("rosters") or []):
                             if str((r_team.get("team") or {}).get("id") or "") == str(team_id):
                                 for p in (r_team.get("roster") or []):
@@ -1702,21 +1684,63 @@ def _fetch_team_recent_4_stats(
                                         my_roster_names.add(pnm)
                                     if p.get("starter") and pnm:
                                         res["last_starters"].append(pnm)
-                        for ke in (sdata.get("keyEvents") or []):
-                            tp_txt = ((ke.get("type") or {}).get("text") or "").lower()
-                            if "red card" in tp_txt or "second yellow" in tp_txt:
+
+                    early_red = False
+                    for ke in (sdata.get("keyEvents") or []):
+                        tp_txt = ((ke.get("type") or {}).get("text") or "").lower()
+                        if "red card" in tp_txt or "second yellow" in tp_txt:
+                            clk = ((ke.get("clock") or {}).get("displayValue") or "")
+                            mm = re.match(r"(\d+)", clk)
+                            minute = int(mm.group(1)) if mm else 90
+                            if minute <= 60:
+                                early_red = True
+                            if is_last_match:
                                 ke_tid = str(((ke.get("team") or {}).get("id") or ""))
                                 stxt = (ke.get("shortText") or ke.get("text") or "").strip()
-                                clk = ((ke.get("clock") or {}).get("displayValue") or "")
                                 if ke_tid == str(team_id) or any(rn in stxt for rn in my_roster_names):
                                     res["last_red_cards"].append(f"{stxt}({clk})")
 
+                    if early_red:
+                        res["stripped_early_reds"] += 1
+                    else:
+                        bteams = (sdata.get("boxscore") or {}).get("teams") or []
+                        my_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") == str(team_id)), None)
+                        op_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") != str(team_id)), None)
+                        if my_bt:
+                            smap = {s.get("name"): s.get("displayValue") for s in (my_bt.get("statistics") or [])}
+                            if smap.get("possessionPct"):
+                                try:
+                                    poss_list.append(float(str(smap["possessionPct"]).replace("%", "")))
+                                except ValueError:
+                                    pass
+                            if smap.get("totalShots"):
+                                try:
+                                    sh_for_list.append(int(float(smap["totalShots"])))
+                                except ValueError:
+                                    pass
+                        if op_bt:
+                            osmap = {s.get("name"): s.get("displayValue") for s in (op_bt.get("statistics") or [])}
+                            if osmap.get("totalShots"):
+                                try:
+                                    sh_ag_list.append(int(float(osmap["totalShots"])))
+                                except ValueError:
+                                    pass
+
         if poss_list:
-            res["avg_poss"] = round(sum(poss_list) / len(poss_list), 1)
+            res["avg_poss"] = round(float(statistics.median(poss_list)), 1)
         if sh_for_list:
-            res["avg_shots"] = round(sum(sh_for_list) / len(sh_for_list), 1)
+            res["avg_shots"] = round(float(statistics.median(sh_for_list)), 1)
         if sh_ag_list:
-            res["avg_shots_against"] = round(sum(sh_ag_list) / len(sh_ag_list), 1)
+            res["avg_shots_against"] = round(float(statistics.median(sh_ag_list)), 1)
+        if (
+            res["avg_poss"] is not None
+            and res["avg_shots"] is not None
+            and res["avg_shots_against"] is not None
+            and res["avg_poss"] < 40.5
+            and res["avg_shots_against"] >= 15.0
+            and (res["avg_shots"] - res["avg_shots_against"]) <= -3.5
+        ):
+            res["low_poss_bubble"] = True
     except Exception:
         pass
     return res
@@ -2709,19 +2733,21 @@ def investigate_external_move_reason(
             f"较初盘 主{dh_open:+.1f}pp/客{da_open:+.1f}pp）。"
         )
 
-    # Recent-4 possession & shots check
+    # Clean last-5 median possession & shots check (stripping <=60' early red cards)
     form_parts = []
     if h4.get("avg_poss") is not None or h4.get("recent_scores"):
-        h_warn = "⚠️低控球被动" if (h4.get("avg_poss") is not None and h4["avg_poss"] < 40.5) else ""
+        h_warn = "🫧低控球被围殴泡沫" if h4.get("low_poss_bubble") else ("⚠️低控球被动" if (h4.get("avg_poss") is not None and h4["avg_poss"] < 40.5) else "")
+        h_strip = f"[已剔{h4['stripped_early_reds']}场早红]" if h4.get("stripped_early_reds") else ""
         form_parts.append(
-            f"主[{h_cn}]近3场({', '.join(h4['recent_scores'][-3:])}): 控球{h4.get('avg_poss','-')}%{h_warn} / 射门{h4.get('avg_shots','-')}:{h4.get('avg_shots_against','-')}"
+            f"主[{h_cn}]近5轮中位数{h_strip}({', '.join(h4['recent_scores'][-3:])}): 控球{h4.get('avg_poss','-')}%{h_warn} / 射门{h4.get('avg_shots','-')}:{h4.get('avg_shots_against','-')}"
         )
     if a4.get("avg_poss") is not None or a4.get("recent_scores"):
-        a_warn = "⚠️低控球被动" if (a4.get("avg_poss") is not None and a4["avg_poss"] < 40.5) else ""
+        a_warn = "🫧低控球被围殴泡沫" if a4.get("low_poss_bubble") else ("⚠️低控球被动" if (a4.get("avg_poss") is not None and a4["avg_poss"] < 40.5) else "")
+        a_strip = f"[已剔{a4['stripped_early_reds']}场早红]" if a4.get("stripped_early_reds") else ""
         form_parts.append(
-            f"客[{a_cn}]近3场({', '.join(a4['recent_scores'][-3:])}): 控球{a4.get('avg_poss','-')}%{a_warn} / 射门{a4.get('avg_shots','-')}:{a4.get('avg_shots_against','-')}"
+            f"客[{a_cn}]近5轮中位数{a_strip}({', '.join(a4['recent_scores'][-3:])}): 控球{a4.get('avg_poss','-')}%{a_warn} / 射门{a4.get('avg_shots','-')}:{a4.get('avg_shots_against','-')}"
         )
-    recent_form_line = "🔍 近4轮场面：" + (" ｜ ".join(form_parts) if form_parts else "暂无同赛事控球射门明细")
+    recent_form_line = "🔍 近5轮去红牌中位数场面：" + (" ｜ ".join(form_parts) if form_parts else "暂无同赛事控球射门明细")
 
     # Dual-book & O/U line
     pin_now = cur.get("pin_now_1x2")
@@ -2804,6 +2830,7 @@ def investigate_external_move_reason(
     ev_summary = ""
     alert_tier = "NORMAL"
     golden_buy_desc = ""
+    extra_tier_desc = ""
     if len(spf) == 3 and len(p_now) == 3:
         pw, pd, pl = p_now[0] / 100.0, p_now[1] / 100.0, p_now[2] / 100.0
         ret_h = round(pw * float(spf[0]) * 100.0, 1)
@@ -2838,39 +2865,58 @@ def investigate_external_move_reason(
         else:
             ev_summary = "竞彩已砍水（<87%），无追高性价比，仅作避雷参考"
 
-        # Directional grading: distinguish GOLDEN_BUY (external steamed & Sporttery hasn't cut, and NOT whip-saw reversal!) vs WARNING_ONLY
+        # Directional grading (V3.4 synced with V7.4 4D model):
+        # 1) Never promote a low-possession shot-against bubble team (e.g. 12-18 Sheffield Utd) to GOLDEN_BUY -> flag BUBBLE_WARN!
+        # 2) Require true probability sovereignty (>=45% for 0球 win, >=52% for ±1 unbeaten) for GOLDEN_BUY; <45% longshots -> LONGSHOT_WATCH!
+        # 3) Append mandatory draw-moat reminder when severe kickoff weather or draw-compression is active!
         home_backed = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
         draw_backed = dd_step >= 1.6 or (dd_step >= 1.0 and dd_open >= 2.2)
         away_backed = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
+        severe_wx = bool(weather_line and str(weather_line).startswith("🌧️"))
+        draw_squeeze = (dd_step >= 1.5 or dd_open >= 1.8)
+        moat_hint = "·⚠️须配防平/受让(禁裸独赢)" if (severe_wx or draw_squeeze) else ""
+
         if is_whipsaw:
             alert_tier = "WARNING_ONLY"
         elif draw_backed and not (home_backed or away_backed):
             d_inv = len(ext_now) == 3 and float(spf[1]) > float(ext_now[1])
             if ret_d >= 91.5 or d_inv:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"0球平@{float(spf[1]):.2f}(返{ret_d}%{'·倒挂外盘!' if d_inv else ''})"
+                golden_buy_desc = f"0球平@{float(spf[1]):.2f}(平真率{pd*100:.1f}%/返{ret_d}%{'·倒挂外盘!' if d_inv else ''}·防平补网买点)"
             elif ret_d < 87.0:
                 alert_tier = "WARNING_ONLY"
         elif home_backed:
             h_inv = len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])
             backed_rets = [ret_h] + ([rq_ret_val] if m_cfg["rq"] == 1 and rq_ret_val is not None else [])
-            if ret_h >= 91.5 or h_inv:
+            if h4.get("low_poss_bubble"):
+                alert_tier = "BUBBLE_WARN"
+                extra_tier_desc = f"主[{h_cn}]近5轮中位数控球{h4.get('avg_poss')}%/射门{h4.get('avg_shots')}:{h4.get('avg_shots_against')}属被围殴场面泡沫，禁当稳胆追买"
+            elif (ret_h >= 91.5 or (h_inv and ret_h >= 89.0)) and pw >= 0.45:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"0球主胜@{float(spf[0]):.2f}(返{ret_h}%{'·倒挂外盘!' if h_inv else ''})"
-            elif m_cfg["rq"] == 1 and rq_ret_val is not None and rq_ret_val >= 91.5:
+                golden_buy_desc = f"0球主胜@{float(spf[0]):.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}{moat_hint})"
+            elif m_cfg["rq"] == 1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pw + pd) >= 0.52:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(返{rq_ret_val}%)"
+                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(主不败{(pw+pd)*100:.1f}%/返{rq_ret_val}%)"
+            elif (ret_h >= 91.5 or h_inv) and pw < 0.45:
+                alert_tier = "LONGSHOT_WATCH"
+                extra_tier_desc = f"0球主胜@{float(spf[0]):.2f}(真率仅{pw*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(+1)受让或防平)"
             elif max(backed_rets) < 87.5:
                 alert_tier = "WARNING_ONLY"
         elif away_backed:
             a_inv = len(ext_now) == 3 and float(spf[2]) > float(ext_now[2])
             backed_rets = [ret_a] + ([rq_ret_val] if m_cfg["rq"] == -1 and rq_ret_val is not None else [])
-            if ret_a >= 91.5 or a_inv:
+            if a4.get("low_poss_bubble"):
+                alert_tier = "BUBBLE_WARN"
+                extra_tier_desc = f"客[{a_cn}]近5轮中位数控球{a4.get('avg_poss')}%/射门{a4.get('avg_shots')}:{a4.get('avg_shots_against')}属被围殴场面泡沫，禁当稳胆追买"
+            elif (ret_a >= 91.5 or (a_inv and ret_a >= 89.0)) and pl >= 0.45:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"0球客胜@{float(spf[2]):.2f}(返{ret_a}%{'·倒挂外盘!' if a_inv else ''})"
-            elif m_cfg["rq"] == -1 and rq_ret_val is not None and rq_ret_val >= 91.5:
+                golden_buy_desc = f"0球客胜@{float(spf[2]):.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}{moat_hint})"
+            elif m_cfg["rq"] == -1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pl + pd) >= 0.52:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(返{rq_ret_val}%)"
+                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(客不败{(pl+pd)*100:.1f}%/返{rq_ret_val}%)"
+            elif (ret_a >= 91.5 or a_inv) and pl < 0.45:
+                alert_tier = "LONGSHOT_WATCH"
+                extra_tier_desc = f"0球客胜@{float(spf[2]):.2f}(真率仅{pl*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(-1)让负或防平)"
             elif max(backed_rets) < 87.5:
                 alert_tier = "WARNING_ONLY"
 
@@ -2980,6 +3026,7 @@ def investigate_external_move_reason(
         "lag_note": lag_note,
         "alert_tier": alert_tier,
         "golden_buy_desc": golden_buy_desc,
+        "extra_tier_desc": extra_tier_desc,
         "gemini_summary": gemini_summary,
         "has_official_xi": has_official_xi,
     }
@@ -3120,6 +3167,22 @@ def build_adjustment_email(
                 f"{html_lib.escape(tier_badge_txt)}</div>"
             )
             card_border = "#16a34a"
+        elif tier == "BUBBLE_WARN":
+            tier_badge_txt = f"🫧 [场面泡沫·慎追预警] {inv.get('extra_tier_desc', '受捧方近期中位数控球射门严重劣势，禁入稳胆')}"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#fee2e2;border:1px solid #dc2626;color:#7f1d1d;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#dc2626"
+        elif tier == "LONGSHOT_WATCH":
+            tier_badge_txt = f"👀 [冷门异动提醒] {inv.get('extra_tier_desc', '受捧侧真胜率未达45%稳胆底盘，勿当裸主胆')}"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#f3e8ff;border:1px solid #9333ea;color:#581c87;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#9333ea"
         elif tier == "WARNING_ONLY":
             tier_badge_txt = "⚠️ [纯排雷预警] 体彩受捧侧已砍水(<87.5%)，勿盲目追低赔，重点防持有反方向踩雷"
             tier_badge_html = (
@@ -3609,6 +3672,10 @@ def main() -> int:
         subject = f"🔥 [黄金时间差买点!] {golden_tags} 外盘先动体彩未砍"
     elif has_xi_rot_trig:
         subject = f"📋 [官宣首发大轮换预警!] {moved_brief} (速查体彩滞后水口)"
+    elif any(inv.get("alert_tier") == "BUBBLE_WARN" for inv in investigations):
+        subject = f"🫧 [场面泡沫·慎追预警] {moved_brief} (受捧方低控球被围殴·禁当稳胆追)"
+    elif any(inv.get("alert_tier") == "LONGSHOT_WATCH" for inv in investigations):
+        subject = f"👀 [冷门资金异动提醒] {moved_brief} (未达45%稳胆线·仅看受让/防平)"
     elif all(inv.get("alert_tier") == "WARNING_ONLY" for inv in investigations):
         subject = f"⚠️ [外盘异动排雷] {moved_brief} (体彩已砍水·防反方向踩雷)"
     else:
