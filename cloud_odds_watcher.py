@@ -1631,7 +1631,9 @@ def _fetch_team_recent_4_stats(
         "avg_poss": None,
         "avg_shots": None,
         "avg_shots_against": None,
+        "clean_ga_avg": None,
         "low_poss_bubble": False,
+        "iron_counter_shield": False,
         "stripped_early_reds": 0,
         "last_starters": [],
         "last_match_label": "",
@@ -1655,6 +1657,7 @@ def _fetch_team_recent_4_stats(
         poss_list: List[float] = []
         sh_for_list: List[int] = []
         sh_ag_list: List[int] = []
+        ga_clean_list: List[int] = []
 
         for idx, (_, eid, c0) in enumerate(last5):
             cs = c0.get("competitors") or []
@@ -1703,6 +1706,7 @@ def _fetch_team_recent_4_stats(
                     if early_red:
                         res["stripped_early_reds"] += 1
                     else:
+                        ga_clean_list.append(op_sc)
                         bteams = (sdata.get("boxscore") or {}).get("teams") or []
                         my_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") == str(team_id)), None)
                         op_bt = next((b for b in bteams if str((b.get("team") or {}).get("id") or "") != str(team_id)), None)
@@ -1732,6 +1736,8 @@ def _fetch_team_recent_4_stats(
             res["avg_shots"] = round(float(statistics.median(sh_for_list)), 1)
         if sh_ag_list:
             res["avg_shots_against"] = round(float(statistics.median(sh_ag_list)), 1)
+        if ga_clean_list:
+            res["clean_ga_avg"] = round(sum(ga_clean_list) / len(ga_clean_list), 2)
         if (
             res["avg_poss"] is not None
             and res["avg_shots"] is not None
@@ -1741,6 +1747,8 @@ def _fetch_team_recent_4_stats(
             and (res["avg_shots"] - res["avg_shots_against"]) <= -3.5
         ):
             res["low_poss_bubble"] = True
+            if res["clean_ga_avg"] is not None and res["clean_ga_avg"] <= 1.15:
+                res["iron_counter_shield"] = True
     except Exception:
         pass
     return res
@@ -2888,15 +2896,17 @@ def investigate_external_move_reason(
         elif home_backed:
             h_inv = len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])
             backed_rets = [ret_h] + ([rq_ret_val] if m_cfg["rq"] == 1 and rq_ret_val is not None else [])
-            if h4.get("low_poss_bubble"):
+            h_counter_exempt = bool(m_cfg["rq"] == 1 and h4.get("iron_counter_shield"))
+            if h4.get("low_poss_bubble") and not h_counter_exempt:
                 alert_tier = "BUBBLE_WARN"
-                extra_tier_desc = f"主[{h_cn}]近5轮中位数控球{h4.get('avg_poss')}%/射门{h4.get('avg_shots')}:{h4.get('avg_shots_against')}属被围殴场面泡沫，禁当稳胆追买"
-            elif (ret_h >= 91.5 or (h_inv and ret_h >= 89.0)) and pw >= 0.45:
+                extra_tier_desc = f"主[{h_cn}]近5轮中位数控球{h4.get('avg_poss')}%/射门{h4.get('avg_shots')}:{h4.get('avg_shots_against')}属被围殴场面泡沫，禁当上盘稳胆追买"
+            elif (not h4.get("low_poss_bubble")) and (ret_h >= 91.5 or (h_inv and ret_h >= 89.0)) and pw >= 0.45:
                 alert_tier = "GOLDEN_BUY"
                 golden_buy_desc = f"0球主胜@{float(spf[0]):.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}{moat_hint})"
             elif m_cfg["rq"] == 1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pw + pd) >= 0.52:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(主不败{(pw+pd)*100:.1f}%/返{rq_ret_val}%)"
+                shield_tag = "·🛡️防反铁盾受让" if h_counter_exempt else ""
+                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(主不败{(pw+pd)*100:.1f}%/返{rq_ret_val}%{shield_tag})"
             elif (ret_h >= 91.5 or h_inv) and pw < 0.45:
                 alert_tier = "LONGSHOT_WATCH"
                 extra_tier_desc = f"0球主胜@{float(spf[0]):.2f}(真率仅{pw*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(+1)受让或防平)"
@@ -2905,15 +2915,17 @@ def investigate_external_move_reason(
         elif away_backed:
             a_inv = len(ext_now) == 3 and float(spf[2]) > float(ext_now[2])
             backed_rets = [ret_a] + ([rq_ret_val] if m_cfg["rq"] == -1 and rq_ret_val is not None else [])
-            if a4.get("low_poss_bubble"):
+            a_counter_exempt = bool(m_cfg["rq"] == -1 and a4.get("iron_counter_shield"))
+            if a4.get("low_poss_bubble") and not a_counter_exempt:
                 alert_tier = "BUBBLE_WARN"
-                extra_tier_desc = f"客[{a_cn}]近5轮中位数控球{a4.get('avg_poss')}%/射门{a4.get('avg_shots')}:{a4.get('avg_shots_against')}属被围殴场面泡沫，禁当稳胆追买"
-            elif (ret_a >= 91.5 or (a_inv and ret_a >= 89.0)) and pl >= 0.45:
+                extra_tier_desc = f"客[{a_cn}]近5轮中位数控球{a4.get('avg_poss')}%/射门{a4.get('avg_shots')}:{a4.get('avg_shots_against')}属被围殴场面泡沫，禁当上盘稳胆追买"
+            elif (not a4.get("low_poss_bubble")) and (ret_a >= 91.5 or (a_inv and ret_a >= 89.0)) and pl >= 0.45:
                 alert_tier = "GOLDEN_BUY"
                 golden_buy_desc = f"0球客胜@{float(spf[2]):.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}{moat_hint})"
             elif m_cfg["rq"] == -1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pl + pd) >= 0.52:
                 alert_tier = "GOLDEN_BUY"
-                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(客不败{(pl+pd)*100:.1f}%/返{rq_ret_val}%)"
+                shield_tag = "·🛡️防反铁盾受让" if a_counter_exempt else ""
+                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(客不败{(pl+pd)*100:.1f}%/返{rq_ret_val}%{shield_tag})"
             elif (ret_a >= 91.5 or a_inv) and pl < 0.45:
                 alert_tier = "LONGSHOT_WATCH"
                 extra_tier_desc = f"0球客胜@{float(spf[2]):.2f}(真率仅{pl*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(-1)让负或防平)"
