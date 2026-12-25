@@ -1445,8 +1445,11 @@ def _check_kickoff_weather(
         "west ham": "London",
         "everton": "Liverpool",
         "brighton": "Brighton",
+        "newcastle united": "Newcastle upon Tyne",
+        "newcastle jets": "Newcastle, Australia",
         "western sydney": "Sydney",
         "central coast": "Gosford",
+        "santa clara": "Ponta Delgada",
     }
     low_eh = (en_home or "").lower()
     for k, v in city_overrides.items():
