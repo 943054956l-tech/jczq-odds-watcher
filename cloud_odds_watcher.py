@@ -1427,6 +1427,12 @@ def _check_kickoff_weather(
     if not ko_dt:
         return ""
     q_city = _clean_en_search_name(en_home or "").strip()
+    q_city = re.sub(
+        r"\s+(?:Town|United|City|Hotspur|Wanderers|Albion|Athletic|Rovers|County|Forest|Argyle|Wednesday|Jets|Mariners)\b.*$",
+        "",
+        q_city,
+        flags=re.I,
+    ).strip() or q_city
     city_overrides = {
         "aston villa": "Birmingham",
         "tottenham": "London",
