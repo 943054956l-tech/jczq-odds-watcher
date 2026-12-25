@@ -1169,7 +1169,7 @@ def discover_live_jczq_board(
 
 def _fetch_one_sw_match(sess: requests.Session, sw_p: str, href: str) -> Optional[Dict[str, Any]]:
     try:
-        raw = sess.get("https://steamwatch.io" + href, timeout=6).text
+        raw = sess.get("https://steamwatch.io" + href, timeout=10).text
         txt = " ".join(html_lib.unescape(re.sub(r"<[^>]+>", " ", raw)).split())
         idx = txt.find("Pinnacle prices, open to now")
         if idx < 0:
@@ -1230,7 +1230,14 @@ def fetch_steamwatch_league_quotes(
     unique_paths = sorted(set(p for p in sw_paths if p))
     for sw_p in unique_paths:
         try:
-            idx_html = sess.get("https://steamwatch.io" + sw_p, timeout=6).text
+            idx_html = ""
+            for _attempt in range(2):
+                try:
+                    idx_html = sess.get("https://steamwatch.io" + sw_p, timeout=10).text
+                    if "/match/" in idx_html:
+                        break
+                except Exception:
+                    continue
             anchors = re.findall(r'<a[^>]*href="(/match/[a-f0-9]{20,40})"[^>]*>([\s\S]*?)</a>', idx_html)
             for href, inner in anchors[:100]:
                 if href in seen_hrefs:
@@ -2744,9 +2751,26 @@ def detect_external_adjustment(
     if not prev or not prev.get("ext_now_1x2"):
         return None
 
-    p_now = cur["ext_probs_pct"]
-    p_prev = prev.get("ext_probs_pct") or p_now
-    p_base = base.get("ext_probs_pct") or p_prev
+    same_book_tier = bool(cur.get("pin_now_1x2")) == bool(prev.get("pin_now_1x2"))
+    if same_book_tier:
+        p_now = cur["ext_probs_pct"]
+        p_prev = prev.get("ext_probs_pct") or p_now
+        e_now = cur["ext_now_1x2"]
+        e_prev = prev["ext_now_1x2"]
+    elif cur.get("dk_now_1x2") and prev.get("dk_now_1x2"):
+        # Pinnacle momentarily timed out or recovered: compare apples-to-apples DraftKings vs DraftKings!
+        e_now = cur["dk_now_1x2"]
+        e_prev = prev["dk_now_1x2"]
+        p_now = [round(x * 100.0, 2) for x in devig_power(e_now)]
+        p_prev = [round(x * 100.0, 2) for x in devig_power(e_prev)]
+    else:
+        return None
+
+    p_base = (
+        [round(x * 100.0, 2) for x in devig_power(base["dk_now_1x2"])]
+        if (not cur.get("pin_now_1x2") and base.get("dk_now_1x2"))
+        else (base.get("ext_probs_pct") or p_prev)
+    )
 
     dh_step = round(p_now[0] - p_prev[0], 2)
     da_step = round(p_now[2] - p_prev[2], 2)
@@ -2762,25 +2786,23 @@ def detect_external_adjustment(
 
     # 1. Direct single-step external probability jump >= 1.5pp, OR cumulative >= 2.0pp with >= 1.2pp fresh step
     if max_step_pp >= step_th or (max_base_pp >= cum_th and max_step_pp >= min_step_with_cum):
-        return f"外盘1X2调盘 {prev['ext_now_1x2']} -> {cur['ext_now_1x2']} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
+        return f"外盘1X2调盘 {e_prev} -> {e_now} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
 
     # 2. Decimal price move >= 0.07 on a <2.65 favorite/co-favorite side with >= 1.2pp probability shift
-    e_now = cur["ext_now_1x2"]
-    e_prev = prev["ext_now_1x2"]
     for idx, side_lbl in ((0, "主胜"), (2, "客胜")):
         if min(e_now[idx], e_prev[idx]) <= 2.65 and abs(e_now[idx] - e_prev[idx]) >= 0.07 and max_step_pp >= 1.2:
             return f"外盘{side_lbl}赔率调整 {e_prev[idx]:.2f} -> {e_now[idx]:.2f} (真率变化 {p_now[idx]-p_prev[idx]:+.1f}pp)"
 
-    # 3. External Asian Handicap line shift >= 0.25 goals
-    if cur.get("ah") and prev.get("ah"):
-        if abs(float(cur["ah"][0]) - float(prev["ah"][0])) >= 0.25:
-            return f"外盘亚盘让球线变盘 {prev['ah'][0]:+g} -> {cur['ah'][0]:+g}"
+    # 3 & 4. Only compare AH / O/U lines across the SAME bookmaker tier (Pinnacle quarter-lines vs DK half-lines differ structurally!)
+    if same_book_tier:
+        if cur.get("ah") and prev.get("ah"):
+            if abs(float(cur["ah"][0]) - float(prev["ah"][0])) >= 0.25:
+                return f"外盘亚盘让球线变盘 {prev['ah'][0]:+g} -> {cur['ah'][0]:+g}"
 
-    # 4. External Over/Under total goals line shift (>= 0.50 goal jump OR >= 0.25 goal coupled with >= 0.8pp 1X2 move)
-    if cur.get("ou") and prev.get("ou"):
-        ou_diff = abs(float(cur["ou"][0]) - float(prev["ou"][0]))
-        if ou_diff >= 0.50 or (ou_diff >= 0.25 and max_step_pp >= 0.8):
-            return f"外盘大小球线变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
+        if cur.get("ou") and prev.get("ou"):
+            ou_diff = abs(float(cur["ou"][0]) - float(prev["ou"][0]))
+            if ou_diff >= 0.50 or (ou_diff >= 0.25 and max_step_pp >= 0.8):
+                return f"外盘大小球线变盘 {prev['ou'][0]:g}球 -> {cur['ou'][0]:g}球"
 
     return None
 
