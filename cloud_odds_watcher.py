@@ -236,15 +236,15 @@ LEAGUE_ROUTE_MAP: Tuple[Tuple[str, str, str], ...] = (
     ("法甲", "fra.1", "/league/ligue-1"),
     ("法乙", "fra.2", ""),
     ("法国杯", "fra.coupe_de_france", ""),
-    ("荷甲", "ned.1", "/league/eredivisie"),
+    ("荷甲", "ned.1", ""),
     ("荷乙", "ned.2", ""),
     ("荷兰杯", "ned.cup", ""),
     ("荷杯", "ned.cup", ""),
-    ("葡超", "por.1", "/league/primeira-liga"),
+    ("葡超", "por.1", ""),
     ("葡甲", "por.2", ""),
-    ("比甲", "bel.1", "/league/jupiler-pro-league"),
+    ("比甲", "bel.1", ""),
     ("比乙", "bel.2", ""),
-    ("苏超", "sco.1", "/league/scottish-premiership"),
+    ("苏超", "sco.1", ""),
     ("苏冠", "sco.2", ""),
     ("土超", "tur.1", ""),
     ("奥甲", "aut.1", ""),
@@ -274,7 +274,7 @@ LEAGUE_ROUTE_MAP: Tuple[Tuple[str, str, str], ...] = (
     ("日乙", "jpn.2", ""),
     ("日联", "jpn.league_cup", ""),
     ("亚冠", "afc.champions", ""),
-    ("欧国联", "uefa.nations", ""),
+    ("欧国联", "uefa.nations", "/league/nations-league"),
     ("澳超", "aus.1", ""),
     ("洲际杯", "fifa.intercontinental_cup", ""),
 )
@@ -787,6 +787,8 @@ CN_TEAM_ALIASES: Dict[str, Tuple[str, ...]] = {
     '勒芒': ('le mans',),
     '海尔蒙德': ('helmond',),
     '阿维卡': ('alverca',),
+    '阿马多拉': ('estrela', 'amadora'),
+    '圣克拉拉': ('santa clara',),
     '维泽拉': ('vizela',),
     '佩纳菲耶尔': ('penafiel',),
     '沙维什': ('chaves',),
@@ -1364,6 +1366,216 @@ def fetch_espn_quotes(sess: requests.Session, slugs: Sequence[str], dates: Seque
                     seen_eids.add(eid)
                 quotes.append(q)
     return quotes
+
+
+def fetch_500_eu_fallback_quotes(
+    sess: requests.Session,
+    unmatched_codes: Sequence[str],
+) -> Dict[str, List[float]]:
+    """
+    3rd-tier zero-cost external odds fallback for minor/Asian matches missing both Pinnacle & ESPN DraftKings.
+    Aligns JCZQ `data-matchnum` -> `data-fixtureid` on `trade.500.com/jczq/` with `fid` -> `pjoz` (500 百家实时欧赔)
+    on `trade.500.com/bjdc/`.
+    """
+    if not unmatched_codes:
+        return {}
+    out: Dict[str, List[float]] = {}
+    target_set = set(unmatched_codes)
+    try:
+        rj = sess.get("https://trade.500.com/jczq/", timeout=7)
+        rb = sess.get("https://trade.500.com/bjdc/", timeout=7)
+        if rj.status_code != 200 or rb.status_code != 200:
+            return {}
+        hj = rj.content.decode("gb18030", errors="ignore")
+        hb = rb.content.decode("gb18030", errors="ignore")
+        code_to_fid: Dict[str, str] = {}
+        for row in re.findall(r'<tr[^>]*class="[^"]*bet-tb-tr[^"]*"[^>]*>', hj):
+            mn = re.search(r'data-matchnum="([^"]+)"', row)
+            fd = re.search(r'data-fixtureid="(\d+)"', row)
+            if mn and fd and mn.group(1).strip() in target_set:
+                code_to_fid[mn.group(1).strip()] = fd.group(1)
+        if not code_to_fid:
+            return {}
+        fid_to_eu: Dict[str, List[float]] = {}
+        for row in re.findall(r'<tr[^>]*class="[^"]*vs_lines[^"]*"[^>]*>[\s\S]*?</tr>', hb):
+            fd = re.search(r'fid="(\d+)"', row)
+            if not fd:
+                continue
+            pjs = re.findall(r'class="[^"]*pjoz[^"]*">([^<]+)<', row)
+            if len(pjs) >= 3:
+                try:
+                    e1, e2, e3 = float(pjs[0].strip()), float(pjs[1].strip()), float(pjs[2].strip())
+                    if min(e1, e2, e3) > 1.01:
+                        fid_to_eu[fd.group(1)] = [round(e1, 2), round(e2, 2), round(e3, 2)]
+                except ValueError:
+                    continue
+        for code, fid in code_to_fid.items():
+            if fid in fid_to_eu:
+                out[code] = fid_to_eu[fid]
+    except Exception:
+        pass
+    return out
+
+
+def _check_kickoff_weather(
+    sess: requests.Session,
+    en_home: str,
+    home_cn: str,
+    ko_dt: Optional[datetime],
+) -> str:
+    """Query zero-key Open-Meteo API for home venue weather at kickoff hour; flag severe winter rain/snow/gale/freeze."""
+    if not ko_dt:
+        return ""
+    q_city = _clean_en_search_name(en_home or "").strip()
+    city_overrides = {
+        "aston villa": "Birmingham",
+        "tottenham": "London",
+        "spurs": "London",
+        "arsenal": "London",
+        "chelsea": "London",
+        "fulham": "London",
+        "brentford": "London",
+        "crystal palace": "London",
+        "west ham": "London",
+        "everton": "Liverpool",
+        "brighton": "Brighton",
+        "western sydney": "Sydney",
+        "central coast": "Gosford",
+    }
+    low_eh = (en_home or "").lower()
+    for k, v in city_overrides.items():
+        if k in low_eh:
+            q_city = v
+            break
+    if not q_city or len(q_city) < 3:
+        return ""
+    try:
+        gr = sess.get(
+            f"https://geocoding-api.open-meteo.com/v1/search?name={urllib.parse.quote(q_city)}&count=1&language=en&format=json",
+            timeout=4,
+        )
+        if gr.status_code != 200:
+            return ""
+        g_res = (gr.json() or {}).get("results") or []
+        if not g_res:
+            return ""
+        lat, lon, cname = g_res[0]["latitude"], g_res[0]["longitude"], g_res[0].get("name", q_city)
+        wr = sess.get(
+            f"https://api.open-meteo.com/v1/forecast?latitude={lat}&longitude={lon}"
+            f"&hourly=temperature_2m,precipitation,snowfall,wind_gusts_10m&timezone=UTC&forecast_days=5",
+            timeout=4,
+        )
+        if wr.status_code != 200:
+            return ""
+        hourly = (wr.json() or {}).get("hourly") or {}
+        times = hourly.get("time") or []
+        target_iso = ko_dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:00")
+        if target_iso not in times:
+            return ""
+        idx = times.index(target_iso)
+        temp = float((hourly.get("temperature_2m") or [10])[idx] or 0.0)
+        precip = float((hourly.get("precipitation") or [0])[idx] or 0.0)
+        snow = float((hourly.get("snowfall") or [0])[idx] or 0.0)
+        gust = float((hourly.get("wind_gusts_10m") or [0])[idx] or 0.0)
+        hazards = []
+        if snow >= 0.1:
+            hazards.append(f"降雪{snow:.1f}cm/h")
+        if precip >= 2.5:
+            hazards.append(f"强降雨{precip:.1f}mm/h")
+        if gust >= 45.0:
+            hazards.append(f"狂风阵风{gust:.0f}km/h")
+        if temp <= -1.0:
+            hazards.append(f"严寒冰冻{temp:.1f}°C")
+        if hazards:
+            return (
+                f"🌧️ 【严冬恶劣气象预警】主队[{home_cn}]({cname})开球时段检出 {' + '.join(hazards)} "
+                f"（气温{temp:.1f}°C/阵风{gust:.0f}km/h），草皮湿滑/大风严重削弱地面传控强队，利好小球闷平与定位球破门！"
+            )
+        return f"🌤️ 开球气象({cname})：{temp:.1f}°C ｜ 降水{precip:.1f}mm ｜ 阵风{gust:.0f}km/h（无极端天气干扰）"
+    except Exception:
+        return ""
+
+
+def _update_odds_timeline(
+    prev_tl: Optional[Dict[str, Any]],
+    ext_open: Optional[Sequence[float]],
+    ext_now: Optional[Sequence[float]],
+    probs_pct: Sequence[float],
+    mins_to_ko: Optional[float],
+) -> Dict[str, Any]:
+    """Maintain 5-milestone external odds trajectory [open, t6h, t2h, t60m, t15m] + peak home/away prob."""
+    tl: Dict[str, Any] = dict(prev_tl or {})
+    if ext_open and not tl.get("open"):
+        tl["open"] = list(ext_open)
+    if ext_now and len(probs_pct) == 3:
+        cur_l = list(ext_now)
+        if not tl.get("open"):
+            tl["open"] = cur_l
+        if mins_to_ko is not None:
+            if mins_to_ko <= 390 and not tl.get("t6h"):
+                tl["t6h"] = cur_l
+            if mins_to_ko <= 135 and not tl.get("t2h"):
+                tl["t2h"] = cur_l
+            if mins_to_ko <= 68 and not tl.get("t60m"):
+                tl["t60m"] = cur_l
+            if mins_to_ko <= 28:
+                tl["t15m"] = cur_l
+        ph, _, pa = float(probs_pct[0]), float(probs_pct[1]), float(probs_pct[2])
+        tl["peak_h_pct"] = round(max(float(tl.get("peak_h_pct") or ph), ph), 2)
+        tl["peak_a_pct"] = round(max(float(tl.get("peak_a_pct") or pa), pa), 2)
+    return tl
+
+
+def _analyze_timeline_slope(
+    cur: Dict[str, Any],
+    base: Dict[str, Any],
+    h_cn: str,
+    a_cn: str,
+) -> Tuple[str, bool]:
+    """
+    Inspect 5-milestone odds trajectory to separate 'Early Sharp Consolidation', 'Late Breakout',
+    and 'Late Whip-Saw Reversal (先诱后退晚盘回吐)'. Returns (summary_line, is_whipsaw_reversal).
+    """
+    tl = cur.get("odds_timeline") or base.get("odds_timeline") or {}
+    op = tl.get("open") or cur.get("ext_open_1x2") or base.get("ext_now_1x2")
+    now_o = cur.get("ext_now_1x2")
+    p_now = cur.get("ext_probs_pct") or []
+    if not (op and now_o and len(p_now) == 3):
+        return ("", False)
+    p_op = [round(x * 100.0, 2) for x in devig_power(op)]
+    peak_h = float(tl.get("peak_h_pct") or max(p_op[0], p_now[0]))
+    peak_a = float(tl.get("peak_a_pct") or max(p_op[2], p_now[2]))
+
+    stages = [f"初{op}"]
+    for k_st, lbl in (("t6h", "6h前"), ("t2h", "2h前"), ("t60m", "首发T-60"), ("t15m", "临场T-15")):
+        if tl.get(k_st):
+            stages.append(f"{lbl}{tl[k_st]}")
+    stages.append(f"现{now_o}")
+    path_s = " → ".join(stages)
+
+    # Detect whip-saw reversal: side steamed >=+2.2pp above opener to peak, then gave back >=1.5pp!
+    if (peak_h - p_op[0]) >= 2.2 and (peak_h - p_now[0]) >= 1.5:
+        return (
+            f"🚨 【晚盘冲高回吐预警·防诱盘】主队[{h_cn}]真率曾从初盘{p_op[0]:.1f}%拉升至峰值{peak_h:.1f}%，"
+            f"现已反抽回吐至{p_now[0]:.1f}%（回吐-{peak_h-p_now[0]:.1f}pp）｜ 轨迹：{path_s}",
+            True,
+        )
+    if (peak_a - p_op[2]) >= 2.2 and (peak_a - p_now[2]) >= 1.5:
+        return (
+            f"🚨 【晚盘冲高回吐预警·防诱盘】客队[{a_cn}]真率曾从初盘{p_op[2]:.1f}%拉升至峰值{peak_a:.1f}%，"
+            f"现已反抽回吐至{p_now[2]:.1f}%（回吐-{peak_a-p_now[2]:.1f}pp）｜ 轨迹：{path_s}",
+            True,
+        )
+
+    if tl.get("t2h"):
+        p_t2 = [round(x * 100.0, 2) for x in devig_power(tl["t2h"])]
+        early_move = max(abs(p_t2[0] - p_op[0]), abs(p_t2[2] - p_op[2]))
+        late_move = max(abs(p_now[0] - p_t2[0]), abs(p_now[2] - p_t2[2]))
+        if early_move <= 1.3 and late_move >= 1.8:
+            return (f"⚡ 【临场突发加速突破】赛前2h内突然发力变盘±{late_move:.1f}pp（早盘横盘仅±{early_move:.1f}pp）｜ 轨迹：{path_s}", False)
+
+    tot_move = max(abs(p_now[0] - p_op[0]), abs(p_now[1] - p_op[1]), abs(p_now[2] - p_op[2]))
+    return (f"⏱️ 变盘时间轴（累计最大振幅{tot_move:.1f}pp）：{path_s}", False)
 
 
 def match_quote_to_fixture(m_cfg: Dict[str, Any], q: Dict[str, Any]) -> bool:
@@ -2284,13 +2496,18 @@ def investigate_external_move_reason(
     p_open = [round(x * 100.0, 1) for x in devig_power(cur["ext_open_1x2"])] if cur.get("ext_open_1x2") else (base.get("ext_probs_pct") or p_now)
 
     dh_step = round(p_now[0] - p_prev[0], 1)
+    dd_step = round(p_now[1] - p_prev[1], 1)
     da_step = round(p_now[2] - p_prev[2], 1)
     dh_open = round(p_now[0] - p_open[0], 1)
+    dd_open = round(p_now[1] - p_open[1], 1)
     da_open = round(p_now[2] - p_open[2], 1)
 
     is_ou_trig = "大小球" in (trigger_label or "")
     is_ah_trig = "亚盘" in (trigger_label or "")
-    if is_ou_trig and abs(dh_step) < 0.8 and abs(da_step) < 0.8:
+    is_draw_trig = "平局赔率" in (trigger_label or "")
+    if is_draw_trig or (dd_step >= 1.8 and dd_step > max(dh_step, da_step)):
+        move_dir_summary = f"资金单独流向【平局】（平局真率本次 {dd_step:+.1f}pp / 较初盘 {dd_open:+.1f}pp，需高度警惕闷平握手言和）"
+    elif is_ou_trig and abs(dh_step) < 0.8 and abs(da_step) < 0.8:
         prev_ou = prev.get("ou")
         cur_ou = cur.get("ou")
         if prev_ou and cur_ou and float(cur_ou[0]) < float(prev_ou[0]):
@@ -2320,11 +2537,12 @@ def investigate_external_move_reason(
     hrs_to_ko = round((ko_dt - now_dt).total_seconds() / 3600.0, 1) if ko_dt else None
 
     # Concurrent HTTP fetches (query BOTH clubs symmetrically — never assume which side was hurt before reading the text!)
-    with ThreadPoolExecutor(max_workers=8) as ex:
+    with ThreadPoolExecutor(max_workers=9) as ex:
         f_h4 = ex.submit(_fetch_team_recent_4_stats, sess, slug, h_tid)
         f_a4 = ex.submit(_fetch_team_recent_4_stats, sess, slug, a_tid)
         f_cup = ex.submit(_check_midweek_cup_load, sess, h_tid, a_tid, h_cn, a_cn, eh, ea, now_dt)
         f_fwd = ex.submit(_check_forward_96h_sandwich, sess, slug, h_tid, a_tid, h_cn, a_cn, eh, ea, ko_dt)
+        f_wx = ex.submit(_check_kickoff_weather, sess, eh, h_cn, ko_dt)
         f_deep = ex.submit(_fetch_deep_team_news_excerpts, sess, eh, ea, now_dt)
         f_n_home = ex.submit(
             _search_google_news_rss,
@@ -2351,10 +2569,13 @@ def investigate_external_move_reason(
         a4 = f_a4.result()
         cup_load_line = f_cup.result()
         forward_sandwich_line = f_fwd.result()
+        weather_line = f_wx.result()
         deep_excerpts = f_deep.result()
         news_home_raw = f_n_home.result()
         news_away_raw = f_n_away.result()
         news_zh_raw = f_n_zh.result()
+
+    timeline_line, is_whipsaw = _analyze_timeline_slope(cur, base, h_cn, a_cn)
 
     # Check last-round red card suspensions!
     red_parts = []
@@ -2577,6 +2798,7 @@ def investigate_external_move_reason(
     if len(spf) == 3 and len(p_now) == 3:
         pw, pd, pl = p_now[0] / 100.0, p_now[1] / 100.0, p_now[2] / 100.0
         ret_h = round(pw * float(spf[0]) * 100.0, 1)
+        ret_d = round(pd * float(spf[1]) * 100.0, 1)
         ret_a = round(pl * float(spf[2]) * 100.0, 1)
         rq_ret_val = None
         rq_ret_txt = ""
@@ -2590,6 +2812,8 @@ def investigate_external_move_reason(
         high_ev_opts: List[str] = []
         if ret_h >= 90.0:
             high_ev_opts.append(f"0球主胜@{float(spf[0]):.2f}（返{ret_h}%）")
+        if ret_d >= 91.0:
+            high_ev_opts.append(f"0球平@{float(spf[1]):.2f}（返{ret_d}%）")
         if ret_a >= 90.0:
             high_ev_opts.append(f"0球客胜@{float(spf[2]):.2f}（返{ret_a}%）")
         if rq_ret_val is not None and rq_ret_val >= 90.0:
@@ -2597,7 +2821,7 @@ def investigate_external_move_reason(
                 high_ev_opts.append(f"(+1)让胜@{float(rqspf[0]):.2f}（返{rq_ret_val}%）")
             elif m_cfg["rq"] == -1:
                 high_ev_opts.append(f"(-1)让负@{float(rqspf[2]):.2f}（返{rq_ret_val}%）")
-        best_ret = max(x for x in (ret_h, ret_a, rq_ret_val) if x is not None)
+        best_ret = max(x for x in (ret_h, ret_d, ret_a, rq_ret_val) if x is not None)
         if high_ev_opts:
             ev_summary = f"高返还方向：{' / '.join(high_ev_opts)}（≥90%，可发给主AI终审）"
         elif best_ret >= 87.0:
@@ -2605,10 +2829,20 @@ def investigate_external_move_reason(
         else:
             ev_summary = "竞彩已砍水（<87%），无追高性价比，仅作避雷参考"
 
-        # Directional grading: distinguish GOLDEN_BUY (external steamed & Sporttery hasn't cut) vs WARNING_ONLY
+        # Directional grading: distinguish GOLDEN_BUY (external steamed & Sporttery hasn't cut, and NOT whip-saw reversal!) vs WARNING_ONLY
         home_backed = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
+        draw_backed = dd_step >= 1.6 or (dd_step >= 1.0 and dd_open >= 2.2)
         away_backed = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
-        if home_backed:
+        if is_whipsaw:
+            alert_tier = "WARNING_ONLY"
+        elif draw_backed and not (home_backed or away_backed):
+            d_inv = len(ext_now) == 3 and float(spf[1]) > float(ext_now[1])
+            if ret_d >= 91.5 or d_inv:
+                alert_tier = "GOLDEN_BUY"
+                golden_buy_desc = f"0球平@{float(spf[1]):.2f}(返{ret_d}%{'·倒挂外盘!' if d_inv else ''})"
+            elif ret_d < 87.0:
+                alert_tier = "WARNING_ONLY"
+        elif home_backed:
             h_inv = len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])
             backed_rets = [ret_h] + ([rq_ret_val] if m_cfg["rq"] == 1 and rq_ret_val is not None else [])
             if ret_h >= 91.5 or h_inv:
@@ -2655,7 +2889,7 @@ def investigate_external_move_reason(
             "2. 具体受影响球队与球员（必须写清主队或客队）；\n"
             "3. 竞彩当前较初盘砍没砍水、返还率值不值得留意。\n\n"
             f"比赛：{code} [{m_cfg['league']}] {h_cn} vs {a_cn} ｜ {move_dir_summary}\n"
-            f"{nature_verdict}\n{cup_load_line}\n{forward_sandwich_line}\n{red_card_line}\n{lineup_line}\n{espn_inj_line}\n"
+            f"{nature_verdict}\n{timeline_line}\n{cup_load_line}\n{forward_sandwich_line}\n{weather_line}\n{red_card_line}\n{lineup_line}\n{espn_inj_line}\n"
             f"精选伤停线索：{' || '.join(merged_news) if merged_news else '无近72h新增突发伤停报道'}\n竞彩：{lag_note}（{ev_summary}）"
         )
         for g_model in ("gemini-3.5-flash-lite", "gemini-3.6-flash", "gemini-2.5-flash"):
@@ -2691,6 +2925,10 @@ def investigate_external_move_reason(
             reason_bits.append(cup_load_line.replace("🔋 ", "").replace("⚖️ ", ""))
         if forward_sandwich_line:
             reason_bits.append(forward_sandwich_line.replace("⏭️ ", ""))
+        if is_whipsaw and timeline_line:
+            reason_bits.insert(0, timeline_line.replace("🚨 ", ""))
+        if weather_line and weather_line.startswith("🌧️"):
+            reason_bits.append(weather_line.replace("🌧️ ", ""))
         # 4) ESPN official injury list (already clean Chinese status)
         if espn_inj_line:
             reason_bits.append(espn_inj_line.replace("🏥 ", ""))
@@ -2720,6 +2958,8 @@ def investigate_external_move_reason(
             f"当前 {cur.get('ext_now_1x2')}（本次主{dh_step:+.1f}pp/客{da_step:+.1f}pp ｜ 较初盘主{dh_open:+.1f}pp/客{da_open:+.1f}pp）"
         ),
         "nature_verdict": nature_verdict,
+        "timeline_line": timeline_line,
+        "weather_line": weather_line,
         "cup_load_line": cup_load_line,
         "forward_sandwich_line": forward_sandwich_line,
         "red_card_line": red_card_line,
@@ -2773,20 +3013,27 @@ def detect_external_adjustment(
     )
 
     dh_step = round(p_now[0] - p_prev[0], 2)
+    dd_step = round(p_now[1] - p_prev[1], 2)
     da_step = round(p_now[2] - p_prev[2], 2)
     max_step_pp = max(abs(dh_step), abs(da_step))
 
     dh_base = round(p_now[0] - p_base[0], 2)
+    dd_base = round(p_now[1] - p_base[1], 2)
     da_base = round(p_now[2] - p_base[2], 2)
     max_base_pp = max(abs(dh_base), abs(da_base))
 
     step_th = float(th.get("ext_prob_step_pp", 1.5))
+    draw_step_th = float(th.get("ext_draw_step_pp", 2.0))
     cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.0))
     min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.2))
 
     # 1. Direct single-step external probability jump >= 1.5pp, OR cumulative >= 2.0pp with >= 1.2pp fresh step
     if max_step_pp >= step_th or (max_base_pp >= cum_th and max_step_pp >= min_step_with_cum):
         return f"外盘1X2调盘 {e_prev} -> {e_now} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
+
+    # 1b. Pure Draw-odds anomaly compression (draw probability jumps >=2.0pp or cum >=2.5pp with >=1.4pp fresh step)
+    if dd_step >= draw_step_th or (dd_base >= 2.5 and dd_step >= 1.4):
+        return f"外盘平局赔率单独异常下压 {e_prev[1]:.2f} -> {e_now[1]:.2f} (平局真率本次{dd_step:+.1f}pp/较基线{dd_base:+.1f}pp)"
 
     # 2. Decimal price move >= 0.07 on a <2.65 favorite/co-favorite side with >= 1.2pp probability shift
     for idx, side_lbl in ((0, "主胜"), (2, "客胜")):
@@ -2888,10 +3135,14 @@ def build_adjustment_email(
         if inv.get("gemini_summary"):
             lines.append(f"▶ 🧠 赔率变化核心原因：{inv['gemini_summary']}")
         lines.append(f"  1) {inv['nature_verdict']}")
+        if inv.get("timeline_line"):
+            lines.append(f"  1b) {inv['timeline_line']}")
         if inv.get("cup_load_line"):
             lines.append(f"  2) {inv['cup_load_line']}")
         if inv.get("forward_sandwich_line"):
             lines.append(f"  2b) {inv['forward_sandwich_line']}")
+        if inv.get("weather_line"):
+            lines.append(f"  2c) {inv['weather_line']}")
         if inv.get("red_card_line"):
             lines.append(f"  3) {inv['red_card_line']}")
         lines.append(f"  4) {inv['recent_form_line']}")
@@ -2917,6 +3168,18 @@ def build_adjustment_email(
             f"<div style='background:#faf5ff;border-left:4px solid #8b5cf6;padding:10px 12px;margin:8px 0;font-size:13.5px;color:#3b0764;line-height:1.65;'>"
             f"<b>🧠 赔率变化原因（精简结论）：</b><br>{html_lib.escape(inv['gemini_summary']).replace(chr(10), '<br>')}</div>"
             if inv.get("gemini_summary")
+            else ""
+        )
+        tl_color = "#b91c1c" if str(inv.get("timeline_line", "")).startswith("🚨") else "#1d4ed8"
+        tl_html = (
+            f"<div style='margin-top:4px;color:{tl_color};font-weight:600;'>{html_lib.escape(inv['timeline_line'])}</div>"
+            if inv.get("timeline_line")
+            else ""
+        )
+        wx_color = "#b91c1c" if str(inv.get("weather_line", "")).startswith("🌧️") else "#4b5563"
+        wx_html = (
+            f"<div style='margin-top:4px;color:{wx_color};font-weight:{'700' if wx_color=='#b91c1c' else '400'};'>{html_lib.escape(inv['weather_line'])}</div>"
+            if inv.get("weather_line")
             else ""
         )
         cup_html = (
@@ -2946,8 +3209,10 @@ def build_adjustment_email(
               {gem_box}
               <div style="font-size:13px;line-height:1.6;margin-top:8px;color:#111827;">
                 <div>{html_lib.escape(inv['nature_verdict'])}</div>
+                {tl_html}
                 {cup_html}
                 {fwd_html}
+                {wx_html}
                 {red_html}
                 <div style="margin-top:4px;">{html_lib.escape(inv['recent_form_line'])}</div>
                 <div style="margin-top:4px;">{html_lib.escape(inv['dual_book_line'])}</div>
@@ -3089,6 +3354,15 @@ def main() -> int:
     snapshots: Dict[str, Dict[str, Any]] = {}
     newly_seeded_codes: List[str] = []
 
+    # Identify any minor/Asian matches missing both Pinnacle & ESPN DraftKings and pull 500.com 百家欧赔 3rd-source fallback!
+    prelim_unmatched = [
+        m["jczq_num"]
+        for m in all_matches
+        if not any(match_quote_to_fixture(m, q) and q.get("now_1x2") for q in sw_quotes)
+        and not any(match_quote_to_fixture(m, q) and q.get("now_1x2") for q in espn_quotes)
+    ]
+    eu500_fallback = fetch_500_eu_fallback_quotes(sess, prelim_unmatched) if prelim_unmatched else {}
+
     for m_cfg in all_matches:
         code = m_cfg["jczq_num"]
         b0 = baseline_matches.get(code) or {}
@@ -3097,6 +3371,7 @@ def main() -> int:
 
         pin_q = next((q for q in sw_quotes if match_quote_to_fixture(m_cfg, q)), None)
         dk_q = next((q for q in espn_quotes if match_quote_to_fixture(m_cfg, q)), None)
+        eu500_1x2 = eu500_fallback.get(code)
 
         chosen = pin_q if (pin_q and pin_q.get("now_1x2")) else dk_q
         if chosen and chosen.get("now_1x2"):
@@ -3107,6 +3382,14 @@ def main() -> int:
             probs = [round(p * 100.0, 2) for p in devig_power(ext_now)]
             ah = (pin_q or {}).get("ah") or (dk_q or {}).get("ah") or b0.get("ah")
             ou = (pin_q or {}).get("ou") or (dk_q or {}).get("ou") or b0.get("ou")
+        elif eu500_1x2:
+            is_live_ext = True
+            ext_src = "500百家欧赔兜底"
+            ext_open = b0.get("ext_open_1x2") if b0.get("is_live_ext") else eu500_1x2
+            ext_now = eu500_1x2
+            probs = [round(p * 100.0, 2) for p in devig_power(ext_now)]
+            ah = b0.get("ah")
+            ou = b0.get("ou")
         else:
             is_live_ext = False
             ext_src = b0.get("ext_source") or ("竞彩反推基线" if spf else "未匹配外盘")
@@ -3115,6 +3398,16 @@ def main() -> int:
             probs = b0.get("ext_probs_pct") or ([round(p * 100.0, 2) for p in devig_power(spf)] if spf else [45.0, 27.0, 28.0])
             ah = b0.get("ah")
             ou = b0.get("ou")
+
+        ko_m = parse_cst(m_cfg.get("kickoff_cst", ""))
+        mins_to_ko = round((ko_m - now_dt).total_seconds() / 60.0, 1) if ko_m else None
+        new_tl = _update_odds_timeline(
+            b0.get("odds_timeline"),
+            ext_open if is_live_ext else None,
+            ext_now if is_live_ext else None,
+            probs,
+            mins_to_ko,
+        )
 
         snap = {
             "home_cn": m_cfg["home_cn"],
@@ -3128,6 +3421,7 @@ def main() -> int:
             "pin_now_1x2": (pin_q or {}).get("now_1x2"),
             "dk_now_1x2": (dk_q or {}).get("now_1x2"),
             "ext_probs_pct": probs,
+            "odds_timeline": new_tl,
             "ah": ah,
             "ou": ou,
             "jczq_open_spf": b0.get("jczq_open_spf") or b0.get("jczq_spf") or spf,
@@ -3152,14 +3446,20 @@ def main() -> int:
             last_alerted[code] = snap
             newly_seeded_codes.append(code)
             state_dirty = True
-        elif baseline_matches[code].get("rq") != m_cfg["rq"] or not baseline_matches[code].get("jczq_open_spf"):
+        elif (
+            baseline_matches[code].get("rq") != m_cfg["rq"]
+            or not baseline_matches[code].get("jczq_open_spf")
+            or baseline_matches[code].get("odds_timeline") != new_tl
+        ):
             baseline_matches[code]["rq"] = m_cfg["rq"]
+            baseline_matches[code]["odds_timeline"] = new_tl
             if not baseline_matches[code].get("jczq_open_spf") and (baseline_matches[code].get("jczq_spf") or spf):
                 baseline_matches[code]["jczq_open_spf"] = baseline_matches[code].get("jczq_spf") or spf
             if not baseline_matches[code].get("jczq_open_rqspf") and (baseline_matches[code].get("jczq_rqspf") or rqspf):
                 baseline_matches[code]["jczq_open_rqspf"] = baseline_matches[code].get("jczq_rqspf") or rqspf
             if code in last_alerted:
                 last_alerted[code]["rq"] = m_cfg["rq"]
+                last_alerted[code]["odds_timeline"] = new_tl
             state_dirty = True
 
     th = cfg.get("alert_thresholds") or {
