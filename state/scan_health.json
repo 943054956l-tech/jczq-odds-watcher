@@ -1,0 +1,44 @@
+{
+  "date_cst": "2026-12-26",
+  "scans": [
+    {
+      "time_cst": "16:30:43",
+      "slot": "16:30",
+      "delay_seconds": 43,
+      "status": "ok",
+      "source": "500竞彩实时全盘",
+      "on_sale": 27,
+      "domestic_live": 27,
+      "external_live": 27,
+      "pinnacle": 18,
+      "draftkings": 25,
+      "eu500": 2,
+      "cached": 0,
+      "alerts": 0,
+      "mail": "silent",
+      "run": "51922060026",
+      "event": "workflow_dispatch",
+      "attempt": "1"
+    }
+  ],
+  "tracking_from": "16:30",
+  "last": {
+    "time_cst": "16:30:43",
+    "slot": "16:30",
+    "delay_seconds": 43,
+    "status": "ok",
+    "source": "500竞彩实时全盘",
+    "on_sale": 27,
+    "domestic_live": 27,
+    "external_live": 27,
+    "pinnacle": 18,
+    "draftkings": 25,
+    "eu500": 2,
+    "cached": 0,
+    "alerts": 0,
+    "mail": "silent",
+    "run": "51922060026",
+    "event": "workflow_dispatch",
+    "attempt": "1"
+  }
+}
