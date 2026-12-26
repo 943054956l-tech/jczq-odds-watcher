@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-26",
   "baseline": {
-    "ts_cst": "2026-12-26 15:10:31 CST",
+    "ts_cst": "2026-12-26 15:20:40 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -4277,7 +4277,7 @@
       "away_record": "5-2-8"
     }
   },
-  "last_silent_seed_cst": "2026-12-26 15:10:31 CST",
+  "last_silent_seed_cst": "2026-12-26 15:20:40 CST",
   "last_alert_sent_cst": "2026-12-26 14:40:43 CST",
   "last_alert_meta": {
     "周六002": {
