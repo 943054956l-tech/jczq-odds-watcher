@@ -161,7 +161,7 @@
             3.32,
             4.01
           ],
-          "peak_h_pct": 50.47,
+          "peak_h_pct": 50.73,
           "peak_a_pct": 21.58
         }
       },
@@ -405,7 +405,7 @@
             1.52
           ],
           "peak_h_pct": 14.43,
-          "peak_a_pct": 66.1
+          "peak_a_pct": 66.56
         }
       },
       "周六017": {
@@ -1164,8 +1164,8 @@
             3.58,
             2.89
           ],
-          "peak_h_pct": 41.18,
-          "peak_a_pct": 33.34
+          "peak_h_pct": 41.33,
+          "peak_a_pct": 33.43
         },
         "ah": [
           -0.25,
@@ -1488,7 +1488,7 @@
             4.37,
             5.91
           ],
-          "peak_h_pct": 62.21,
+          "peak_h_pct": 62.22,
           "peak_a_pct": 16.55
         },
         "ah": [
@@ -2136,37 +2136,50 @@
       "league": "英超",
       "kickoff_cst": "2026-12-26 20:30",
       "is_live_ext": true,
-      "ext_source": "DraftKings",
+      "ext_source": "Pinnacle+DK",
       "ext_open_1x2": [
-        2.25,
-        3.4,
-        3.0
+        2.26,
+        3.43,
+        3.09
       ],
       "ext_now_1x2": [
-        2.2,
-        3.5,
-        3.25
+        2.18,
+        3.54,
+        3.46
       ],
-      "pin_now_1x2": null,
+      "pin_now_1x2": [
+        2.18,
+        3.54,
+        3.46
+      ],
       "dk_now_1x2": [
-        2.2,
-        3.5,
-        3.25
+        2.05,
+        3.55,
+        3.55
       ],
       "ext_probs_pct": [
-        43.85,
-        26.99,
-        29.16
+        44.86,
+        27.25,
+        27.89
       ],
+      "odds_timeline": {
+        "open": [
+          2.26,
+          3.43,
+          3.09
+        ],
+        "peak_h_pct": 44.86,
+        "peak_a_pct": 27.98
+      },
       "ah": [
-        -0.5,
-        2.05,
-        1.667
+        -0.25,
+        1.88,
+        2.03
       ],
       "ou": [
         2.5,
-        1.833,
-        1.952
+        1.86,
+        2.03
       ],
       "jczq_open_spf": [
         2.03,
@@ -2179,14 +2192,14 @@
         1.57
       ],
       "jczq_spf": [
-        2.0,
+        1.95,
         3.2,
-        3.06
+        3.18
       ],
       "jczq_rqspf": [
-        4.25,
-        3.58,
-        1.6
+        4.2,
+        3.48,
+        1.63
       ],
       "rq": -1,
       "en_home": "Aston Villa",
@@ -2196,16 +2209,7 @@
       "espn_home_id": "362",
       "espn_away_id": "357",
       "home_record": "6-7-3",
-      "away_record": "7-6-3",
-      "odds_timeline": {
-        "open": [
-          2.26,
-          3.43,
-          3.09
-        ],
-        "peak_h_pct": 44.86,
-        "peak_a_pct": 27.98
-      }
+      "away_record": "7-6-3"
     },
     "周六005": {
       "home_cn": "埃弗顿",
@@ -2274,7 +2278,7 @@
           3.32,
           4.01
         ],
-        "peak_h_pct": 50.47,
+        "peak_h_pct": 50.73,
         "peak_a_pct": 21.58
       }
     },
@@ -2465,7 +2469,7 @@
           1.52
         ],
         "peak_h_pct": 14.43,
-        "peak_a_pct": 66.1
+        "peak_a_pct": 66.56
       },
       "ah": [
         1.25,
@@ -3255,8 +3259,8 @@
           3.58,
           2.89
         ],
-        "peak_h_pct": 41.18,
-        "peak_a_pct": 33.34
+        "peak_h_pct": 41.33,
+        "peak_a_pct": 33.43
       },
       "ah": [
         -0.25,
@@ -3579,7 +3583,7 @@
           4.37,
           5.91
         ],
-        "peak_h_pct": 62.21,
+        "peak_h_pct": 62.22,
         "peak_a_pct": 16.55
       },
       "ah": [
@@ -4220,10 +4224,10 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 12:40:50 CST",
-  "last_alert_sent_cst": "2026-12-26 12:50:32 CST",
+  "last_alert_sent_cst": "2026-12-26 13:01:01 CST",
   "last_alert_meta": {
     "周六002": {
-      "ts_cst": "2026-12-25 14:00:46 CST",
+      "ts_cst": "2026-12-26 13:01:01 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     },
