@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-26",
   "baseline": {
-    "ts_cst": "2026-12-26 12:00:57 CST",
+    "ts_cst": "2026-12-26 12:10:34 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -243,7 +243,7 @@
             3.28
           ],
           "peak_h_pct": 43.22,
-          "peak_a_pct": 29.55
+          "peak_a_pct": 29.64
         }
       },
       "周六007": {
@@ -2346,7 +2346,7 @@
           3.28
         ],
         "peak_h_pct": 43.22,
-        "peak_a_pct": 29.55
+        "peak_a_pct": 29.64
       }
     },
     "周六007": {
@@ -4219,7 +4219,7 @@
       "away_record": "5-2-8"
     }
   },
-  "last_silent_seed_cst": "2026-12-25 12:00:50 CST",
+  "last_silent_seed_cst": "2026-12-26 12:10:34 CST",
   "last_alert_sent_cst": "2026-12-26 12:00:57 CST",
   "last_alert_meta": {
     "周六002": {
