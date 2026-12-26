@@ -568,7 +568,7 @@
             4.0
           ],
           "peak_h_pct": 56.39,
-          "peak_a_pct": 22.91
+          "peak_a_pct": 24.21
         }
       },
       "周日001": {
@@ -1561,7 +1561,7 @@
             3.84,
             3.1
           ],
-          "peak_h_pct": 46.75,
+          "peak_h_pct": 46.81,
           "peak_a_pct": 29.67
         },
         "ah": null,
@@ -2597,20 +2597,20 @@
         3.9
       ],
       "ext_now_1x2": [
-        1.714,
-        4.4,
-        4.0
+        1.769,
+        4.3,
+        3.8
       ],
       "pin_now_1x2": null,
       "dk_now_1x2": [
-        1.714,
-        4.4,
-        4.0
+        1.769,
+        4.3,
+        3.8
       ],
       "ext_probs_pct": [
-        56.39,
-        20.7,
-        22.91
+        54.55,
+        21.23,
+        24.21
       ],
       "odds_timeline": {
         "open": [
@@ -2624,12 +2624,12 @@
           4.0
         ],
         "peak_h_pct": 56.39,
-        "peak_a_pct": 22.91
+        "peak_a_pct": 24.21
       },
       "ah": [
         -0.5,
-        1.667,
-        2.1
+        1.714,
+        2.0
       ],
       "ou": [
         3.5,
@@ -2647,14 +2647,14 @@
         2.18
       ],
       "jczq_spf": [
-        1.52,
-        4.35,
-        3.97
+        1.55,
+        4.3,
+        3.82
       ],
       "jczq_rqspf": [
-        2.5,
+        2.6,
         3.75,
-        2.12
+        2.05
       ],
       "rq": -1,
       "en_home": "Western Sydney Wanderers FC",
@@ -3652,7 +3652,7 @@
           3.84,
           3.1
         ],
-        "peak_h_pct": 46.75,
+        "peak_h_pct": 46.81,
         "peak_a_pct": 29.67
       },
       "ah": null,
@@ -4220,7 +4220,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 12:40:50 CST",
-  "last_alert_sent_cst": "2026-12-26 12:00:57 CST",
+  "last_alert_sent_cst": "2026-12-26 12:50:32 CST",
   "last_alert_meta": {
     "周六002": {
       "ts_cst": "2026-12-25 14:00:46 CST",
@@ -4248,7 +4248,7 @@
       "xi_checked_done": false
     },
     "周六001": {
-      "ts_cst": "2026-12-26 12:00:57 CST",
+      "ts_cst": "2026-12-26 12:50:32 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     }
