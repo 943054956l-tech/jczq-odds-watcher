@@ -1,7 +1,7 @@
 {
-  "watch_date": "2026-12-25",
+  "watch_date": "2026-12-26",
   "baseline": {
-    "ts_cst": "2026-12-25 12:00:50 CST",
+    "ts_cst": "2026-12-26 12:00:57 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -73,7 +73,16 @@
           4.3,
           3.7,
           1.57
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            2.26,
+            3.43,
+            3.09
+          ],
+          "peak_h_pct": 44.86,
+          "peak_a_pct": 27.98
+        }
       },
       "周六005": {
         "home_cn": "埃弗顿",
@@ -145,7 +154,16 @@
           3.12,
           3.2,
           1.98
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            1.96,
+            3.32,
+            4.01
+          ],
+          "peak_h_pct": 50.47,
+          "peak_a_pct": 21.58
+        }
       },
       "周六006": {
         "home_cn": "热刺",
@@ -217,7 +235,16 @@
           4.25,
           3.8,
           1.56
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            2.14,
+            3.51,
+            3.28
+          ],
+          "peak_h_pct": 43.22,
+          "peak_a_pct": 29.55
+        }
       },
       "周六007": {
         "home_cn": "伊普斯",
@@ -289,7 +316,16 @@
           2.1,
           3.5,
           2.65
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            3.87,
+            4.0,
+            1.81
+          ],
+          "peak_h_pct": 19.43,
+          "peak_a_pct": 58.46
+        }
       },
       "周六016": {
         "home_cn": "赫尔城",
@@ -361,7 +397,16 @@
           2.64,
           3.65,
           2.06
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            5.53,
+            4.46,
+            1.52
+          ],
+          "peak_h_pct": 14.4,
+          "peak_a_pct": 66.1
+        }
       },
       "周六017": {
         "home_cn": "纽卡斯尔",
@@ -433,7 +478,16 @@
           1.92,
           3.75,
           2.85
-        ]
+        ],
+        "odds_timeline": {
+          "open": [
+            4.03,
+            4.03,
+            1.77
+          ],
+          "peak_h_pct": 26.07,
+          "peak_a_pct": 50.2
+        }
       },
       "周六001": {
         "home_cn": "西悉尼",
@@ -501,7 +555,21 @@
         "espn_home_id": "13696",
         "espn_away_id": "5323",
         "home_record": "4-2-2",
-        "away_record": "0-3-3"
+        "away_record": "0-3-3",
+        "odds_timeline": {
+          "open": [
+            1.69,
+            4.3,
+            3.9
+          ],
+          "t6h": [
+            1.714,
+            4.4,
+            4.0
+          ],
+          "peak_h_pct": 56.39,
+          "peak_a_pct": 22.91
+        }
       },
       "周日001": {
         "home_cn": "墨尔本城",
@@ -569,7 +637,16 @@
         "espn_home_id": "11143",
         "espn_away_id": "22344",
         "home_record": "3-2-2",
-        "away_record": "3-3-2"
+        "away_record": "3-3-2",
+        "odds_timeline": {
+          "open": [
+            2.05,
+            3.5,
+            3.3
+          ],
+          "peak_h_pct": 47.9,
+          "peak_a_pct": 26.44
+        }
       },
       "周日002": {
         "home_cn": "阿德莱德",
@@ -637,7 +714,16 @@
         "espn_home_id": "5321",
         "espn_away_id": "5325",
         "home_record": "0-2-6",
-        "away_record": "1-3-4"
+        "away_record": "1-3-4",
+        "odds_timeline": {
+          "open": [
+            1.714,
+            4.2,
+            3.85
+          ],
+          "peak_h_pct": 55.18,
+          "peak_a_pct": 23.89
+        }
       },
       "周日003": {
         "home_cn": "考文垂",
@@ -709,34 +795,64 @@
         "espn_home_id": "388",
         "espn_away_id": "363",
         "home_record": "5-1-10",
-        "away_record": "7-2-7"
+        "away_record": "7-2-7",
+        "odds_timeline": {
+          "open": [
+            3.95,
+            4.12,
+            1.76
+          ],
+          "peak_h_pct": 19.95,
+          "peak_a_pct": 58.46
+        }
       },
       "周日004": {
         "home_cn": "圣克拉拉",
         "away_cn": "阿马多拉",
         "league": "葡超",
         "kickoff_cst": "2026-12-27 23:30",
-        "is_live_ext": false,
-        "ext_source": "竞彩反推基线",
+        "is_live_ext": true,
+        "ext_source": "DraftKings",
         "ext_open_1x2": [
-          1.73,
-          3.25,
-          3.95
+          2.0,
+          3.3,
+          3.6
         ],
         "ext_now_1x2": [
-          1.73,
-          3.25,
-          3.95
+          1.952,
+          3.45,
+          3.75
         ],
         "pin_now_1x2": null,
-        "dk_now_1x2": null,
-        "ext_probs_pct": [
-          53.37,
-          25.91,
-          20.72
+        "dk_now_1x2": [
+          1.952,
+          3.45,
+          3.75
         ],
-        "ah": null,
-        "ou": null,
+        "ext_probs_pct": [
+          48.96,
+          26.65,
+          24.38
+        ],
+        "odds_timeline": {
+          "open": [
+            2.0,
+            3.3,
+            3.6
+          ],
+          "peak_h_pct": 48.96,
+          "peak_a_pct": 24.38
+        },
+        "ah": [
+          -0.5,
+          1.87,
+          1.8
+        ],
+        "ou": [
+          2.5,
+          1.952,
+          1.741
+        ],
         "jczq_open_spf": [
           1.73,
           3.25,
@@ -758,14 +874,14 @@
           1.8
         ],
         "rq": -1,
-        "en_home": "",
-        "en_away": "",
+        "en_home": "Santa Clara",
+        "en_away": "Estrela",
         "espn_slug": "por.1",
-        "espn_event_id": "",
-        "espn_home_id": "",
-        "espn_away_id": "",
-        "home_record": "",
-        "away_record": ""
+        "espn_event_id": "401885351",
+        "espn_home_id": "12215",
+        "espn_away_id": "21610",
+        "home_record": "7-5-3",
+        "away_record": "3-6-6"
       },
       "周日005": {
         "home_cn": "曼联",
@@ -837,7 +953,16 @@
         "espn_home_id": "360",
         "espn_away_id": "393",
         "home_record": "2-5-9",
-        "away_record": "4-6-6"
+        "away_record": "4-6-6",
+        "odds_timeline": {
+          "open": [
+            2.09,
+            3.61,
+            3.29
+          ],
+          "peak_h_pct": 47.48,
+          "peak_a_pct": 27.26
+        }
       },
       "周日006": {
         "home_cn": "水晶宫",
@@ -909,7 +1034,1098 @@
         "espn_home_id": "384",
         "espn_away_id": "359",
         "home_record": "3-3-10",
-        "away_record": "11-4-1"
+        "away_record": "11-4-1",
+        "odds_timeline": {
+          "open": [
+            6.48,
+            4.62,
+            1.44
+          ],
+          "peak_h_pct": 11.76,
+          "peak_a_pct": 69.9
+        }
+      },
+      "周六003": {
+        "home_cn": "谢菲联",
+        "away_cn": "米堡",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 20:30",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          3.05,
+          3.55,
+          2.23
+        ],
+        "ext_now_1x2": [
+          3.38,
+          3.62,
+          2.18
+        ],
+        "pin_now_1x2": [
+          3.38,
+          3.62,
+          2.18
+        ],
+        "dk_now_1x2": [
+          3.25,
+          3.55,
+          2.2
+        ],
+        "ext_probs_pct": [
+          28.55,
+          26.61,
+          44.84
+        ],
+        "odds_timeline": {
+          "open": [
+            3.05,
+            3.55,
+            2.23
+          ],
+          "peak_h_pct": 28.55,
+          "peak_a_pct": 44.84
+        },
+        "ah": [
+          0.25,
+          2.01,
+          1.89
+        ],
+        "ou": [
+          2.5,
+          1.95,
+          1.93
+        ],
+        "jczq_open_spf": [
+          3.08,
+          3.28,
+          1.96
+        ],
+        "jczq_open_rqspf": [
+          1.63,
+          3.72,
+          3.9
+        ],
+        "jczq_spf": [
+          3.08,
+          3.28,
+          1.96
+        ],
+        "jczq_rqspf": [
+          1.63,
+          3.72,
+          3.9
+        ],
+        "rq": 1,
+        "en_home": "Sheffield United",
+        "en_away": "Middlesbrough",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879681",
+        "espn_home_id": "398",
+        "espn_away_id": "369",
+        "home_record": "8-8-6",
+        "away_record": "13-6-3"
+      },
+      "周六004": {
+        "home_cn": "博尔顿",
+        "away_cn": "伯恩利",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 20:30",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          2.31,
+          3.58,
+          2.89
+        ],
+        "ext_now_1x2": [
+          2.37,
+          3.78,
+          2.91
+        ],
+        "pin_now_1x2": [
+          2.37,
+          3.78,
+          2.91
+        ],
+        "dk_now_1x2": [
+          2.35,
+          3.75,
+          2.8
+        ],
+        "ext_probs_pct": [
+          41.18,
+          25.48,
+          33.34
+        ],
+        "odds_timeline": {
+          "open": [
+            2.31,
+            3.58,
+            2.89
+          ],
+          "peak_h_pct": 41.18,
+          "peak_a_pct": 33.34
+        },
+        "ah": [
+          -0.25,
+          2.07,
+          1.85
+        ],
+        "ou": [
+          3.0,
+          2.02,
+          1.87
+        ],
+        "jczq_open_spf": [
+          2.3,
+          3.35,
+          2.46
+        ],
+        "jczq_open_rqspf": [
+          4.75,
+          4.18,
+          1.45
+        ],
+        "jczq_spf": [
+          2.3,
+          3.35,
+          2.46
+        ],
+        "jczq_rqspf": [
+          4.75,
+          4.18,
+          1.45
+        ],
+        "rq": -1,
+        "en_home": "Bolton Wanderers",
+        "en_away": "Burnley",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880075",
+        "espn_home_id": "358",
+        "espn_away_id": "379",
+        "home_record": "9-3-10",
+        "away_record": "2-11-9"
+      },
+      "周六008": {
+        "home_cn": "普雷斯顿",
+        "away_cn": "德比郡",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          2.72,
+          3.37,
+          2.55
+        ],
+        "ext_now_1x2": [
+          2.68,
+          3.43,
+          2.73
+        ],
+        "pin_now_1x2": [
+          2.68,
+          3.43,
+          2.73
+        ],
+        "dk_now_1x2": [
+          2.65,
+          3.4,
+          2.7
+        ],
+        "ext_probs_pct": [
+          36.27,
+          28.14,
+          35.59
+        ],
+        "odds_timeline": {
+          "open": [
+            2.72,
+            3.37,
+            2.55
+          ],
+          "peak_h_pct": 36.27,
+          "peak_a_pct": 35.59
+        },
+        "ah": [
+          0.0,
+          1.93,
+          1.97
+        ],
+        "ou": [
+          2.5,
+          2.0,
+          1.88
+        ],
+        "jczq_open_spf": [
+          2.34,
+          3.05,
+          2.6
+        ],
+        "jczq_open_rqspf": [
+          5.2,
+          3.95,
+          1.44
+        ],
+        "jczq_spf": [
+          2.34,
+          3.05,
+          2.6
+        ],
+        "jczq_rqspf": [
+          5.2,
+          3.95,
+          1.44
+        ],
+        "rq": -1,
+        "en_home": "Preston North End",
+        "en_away": "Derby County",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880070",
+        "espn_home_id": "394",
+        "espn_away_id": "374",
+        "home_record": "3-6-13",
+        "away_record": "4-7-11"
+      },
+      "周六009": {
+        "home_cn": "斯托克城",
+        "away_cn": "雷克斯",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          2.42,
+          2.89,
+          3.35
+        ],
+        "ext_now_1x2": [
+          2.29,
+          3.08,
+          3.71
+        ],
+        "pin_now_1x2": [
+          2.29,
+          3.08,
+          3.71
+        ],
+        "dk_now_1x2": [
+          2.25,
+          3.1,
+          3.55
+        ],
+        "ext_probs_pct": [
+          42.63,
+          31.42,
+          25.95
+        ],
+        "odds_timeline": {
+          "open": [
+            2.42,
+            2.89,
+            3.35
+          ],
+          "peak_h_pct": 42.63,
+          "peak_a_pct": 25.95
+        },
+        "ah": [
+          -0.25,
+          1.93,
+          1.97
+        ],
+        "ou": [
+          2.0,
+          1.89,
+          2.0
+        ],
+        "jczq_open_spf": [
+          1.98,
+          2.87,
+          3.5
+        ],
+        "jczq_open_rqspf": [
+          4.35,
+          3.42,
+          1.62
+        ],
+        "jczq_spf": [
+          1.98,
+          2.87,
+          3.5
+        ],
+        "jczq_rqspf": [
+          4.35,
+          3.42,
+          1.62
+        ],
+        "rq": -1,
+        "en_home": "Stoke City",
+        "en_away": "Wrexham",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879680",
+        "espn_home_id": "336",
+        "espn_away_id": "352",
+        "home_record": "13-3-6",
+        "away_record": "8-8-6"
+      },
+      "周六010": {
+        "home_cn": "西汉姆联",
+        "away_cn": "诺维奇",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          1.71,
+          4.03,
+          4.34
+        ],
+        "ext_now_1x2": [
+          1.75,
+          4.12,
+          4.56
+        ],
+        "pin_now_1x2": [
+          1.75,
+          4.12,
+          4.56
+        ],
+        "dk_now_1x2": [
+          1.741,
+          4.1,
+          4.4
+        ],
+        "ext_probs_pct": [
+          56.06,
+          23.12,
+          20.82
+        ],
+        "odds_timeline": {
+          "open": [
+            1.71,
+            4.03,
+            4.34
+          ],
+          "peak_h_pct": 56.06,
+          "peak_a_pct": 20.82
+        },
+        "ah": [
+          -0.75,
+          1.96,
+          1.94
+        ],
+        "ou": [
+          3.0,
+          2.06,
+          1.84
+        ],
+        "jczq_open_spf": [
+          1.62,
+          3.55,
+          4.15
+        ],
+        "jczq_open_rqspf": [
+          2.82,
+          3.57,
+          1.98
+        ],
+        "jczq_spf": [
+          1.62,
+          3.55,
+          4.15
+        ],
+        "jczq_rqspf": [
+          2.82,
+          3.57,
+          1.98
+        ],
+        "rq": -1,
+        "en_home": "West Ham United",
+        "en_away": "Norwich City",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879679",
+        "espn_home_id": "371",
+        "espn_away_id": "381",
+        "home_record": "9-7-6",
+        "away_record": "9-5-8"
+      },
+      "周六011": {
+        "home_cn": "伍尔弗汉普顿",
+        "away_cn": "斯旺西",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          1.5,
+          4.37,
+          5.91
+        ],
+        "ext_now_1x2": [
+          1.58,
+          4.45,
+          5.66
+        ],
+        "pin_now_1x2": [
+          1.58,
+          4.45,
+          5.66
+        ],
+        "dk_now_1x2": [
+          1.556,
+          4.5,
+          5.5
+        ],
+        "ext_probs_pct": [
+          62.21,
+          21.24,
+          16.55
+        ],
+        "odds_timeline": {
+          "open": [
+            1.5,
+            4.37,
+            5.91
+          ],
+          "peak_h_pct": 62.21,
+          "peak_a_pct": 16.55
+        },
+        "ah": [
+          -1.0,
+          1.97,
+          1.93
+        ],
+        "ou": [
+          3.0,
+          2.04,
+          1.85
+        ],
+        "jczq_open_spf": [
+          1.4,
+          4.05,
+          5.6
+        ],
+        "jczq_open_rqspf": [
+          2.3,
+          3.43,
+          2.42
+        ],
+        "jczq_spf": [
+          1.4,
+          4.05,
+          5.6
+        ],
+        "jczq_rqspf": [
+          2.3,
+          3.43,
+          2.42
+        ],
+        "rq": -1,
+        "en_home": "Wolverhampton Wanderers",
+        "en_away": "Swansea City",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879678",
+        "espn_home_id": "380",
+        "espn_away_id": "318",
+        "home_record": "12-6-4",
+        "away_record": "10-5-7"
+      },
+      "周六012": {
+        "home_cn": "加的夫城",
+        "away_cn": "米尔沃尔",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "500百家欧赔兜底",
+        "ext_open_1x2": [
+          2.03,
+          3.84,
+          3.1
+        ],
+        "ext_now_1x2": [
+          2.03,
+          3.84,
+          3.1
+        ],
+        "pin_now_1x2": null,
+        "dk_now_1x2": null,
+        "ext_probs_pct": [
+          46.75,
+          23.58,
+          29.67
+        ],
+        "odds_timeline": {
+          "open": [
+            2.03,
+            3.84,
+            3.1
+          ],
+          "peak_h_pct": 46.75,
+          "peak_a_pct": 29.67
+        },
+        "ah": null,
+        "ou": null,
+        "jczq_open_spf": [
+          1.9,
+          3.65,
+          2.95
+        ],
+        "jczq_open_rqspf": [
+          3.45,
+          4.0,
+          1.67
+        ],
+        "jczq_spf": [
+          1.9,
+          3.65,
+          2.95
+        ],
+        "jczq_rqspf": [
+          3.45,
+          4.0,
+          1.67
+        ],
+        "rq": -1,
+        "en_home": "",
+        "en_away": "",
+        "espn_slug": "eng.2",
+        "espn_event_id": "",
+        "espn_home_id": "",
+        "espn_away_id": "",
+        "home_record": "",
+        "away_record": ""
+      },
+      "周六013": {
+        "home_cn": "布莱克本",
+        "away_cn": "伯明翰",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          3.51,
+          3.49,
+          2.05
+        ],
+        "ext_now_1x2": [
+          3.43,
+          3.63,
+          2.15
+        ],
+        "pin_now_1x2": [
+          3.43,
+          3.63,
+          2.15
+        ],
+        "dk_now_1x2": [
+          3.3,
+          3.55,
+          2.15
+        ],
+        "ext_probs_pct": [
+          28.08,
+          26.48,
+          45.44
+        ],
+        "odds_timeline": {
+          "open": [
+            3.51,
+            3.49,
+            2.05
+          ],
+          "peak_h_pct": 28.08,
+          "peak_a_pct": 45.44
+        },
+        "ah": [
+          0.25,
+          2.04,
+          1.87
+        ],
+        "ou": [
+          2.5,
+          1.89,
+          2.0
+        ],
+        "jczq_open_spf": [
+          3.2,
+          3.27,
+          1.92
+        ],
+        "jczq_open_rqspf": [
+          1.66,
+          3.7,
+          3.75
+        ],
+        "jczq_spf": [
+          3.2,
+          3.27,
+          1.92
+        ],
+        "jczq_rqspf": [
+          1.66,
+          3.7,
+          3.75
+        ],
+        "rq": 1,
+        "en_home": "Blackburn Rovers",
+        "en_away": "Birmingham City",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880076",
+        "espn_home_id": "365",
+        "espn_away_id": "392",
+        "home_record": "8-5-9",
+        "away_record": "10-6-6"
+      },
+      "周六014": {
+        "home_cn": "林肯城",
+        "away_cn": "西布罗姆",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          3.7,
+          3.37,
+          2.03
+        ],
+        "ext_now_1x2": [
+          4.11,
+          3.45,
+          2.01
+        ],
+        "pin_now_1x2": [
+          4.11,
+          3.45,
+          2.01
+        ],
+        "dk_now_1x2": [
+          4.0,
+          3.45,
+          1.952
+        ],
+        "ext_probs_pct": [
+          23.33,
+          27.94,
+          48.73
+        ],
+        "odds_timeline": {
+          "open": [
+            3.7,
+            3.37,
+            2.03
+          ],
+          "peak_h_pct": 23.33,
+          "peak_a_pct": 48.73
+        },
+        "ah": [
+          0.5,
+          1.9,
+          2.01
+        ],
+        "ou": [
+          2.25,
+          1.96,
+          1.93
+        ],
+        "jczq_open_spf": [
+          3.55,
+          2.95,
+          1.93
+        ],
+        "jczq_open_rqspf": [
+          1.66,
+          3.48,
+          4.0
+        ],
+        "jczq_spf": [
+          3.55,
+          2.95,
+          1.93
+        ],
+        "jczq_rqspf": [
+          1.66,
+          3.48,
+          4.0
+        ],
+        "rq": 1,
+        "en_home": "Lincoln City",
+        "en_away": "West Bromwich Albion",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880072",
+        "espn_home_id": "314",
+        "espn_away_id": "383",
+        "home_record": "5-6-11",
+        "away_record": "12-6-4"
+      },
+      "周六015": {
+        "home_cn": "查尔顿",
+        "away_cn": "南安普敦",
+        "league": "英冠",
+        "kickoff_cst": "2026-12-26 23:00",
+        "is_live_ext": true,
+        "ext_source": "Pinnacle+DK",
+        "ext_open_1x2": [
+          3.55,
+          3.7,
+          1.96
+        ],
+        "ext_now_1x2": [
+          3.89,
+          3.93,
+          1.92
+        ],
+        "pin_now_1x2": [
+          3.89,
+          3.93,
+          1.92
+        ],
+        "dk_now_1x2": [
+          3.8,
+          3.85,
+          1.909
+        ],
+        "ext_probs_pct": [
+          24.62,
+          24.36,
+          51.02
+        ],
+        "odds_timeline": {
+          "open": [
+            3.55,
+            3.7,
+            1.96
+          ],
+          "peak_h_pct": 24.62,
+          "peak_a_pct": 51.02
+        },
+        "ah": [
+          0.5,
+          1.98,
+          1.93
+        ],
+        "ou": [
+          3.0,
+          2.06,
+          1.84
+        ],
+        "jczq_open_spf": [
+          3.7,
+          3.56,
+          1.7
+        ],
+        "jczq_open_rqspf": [
+          1.86,
+          3.62,
+          3.08
+        ],
+        "jczq_spf": [
+          3.7,
+          3.56,
+          1.7
+        ],
+        "jczq_rqspf": [
+          1.86,
+          3.62,
+          3.08
+        ],
+        "rq": 1,
+        "en_home": "Charlton Athletic",
+        "en_away": "Southampton",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880073",
+        "espn_home_id": "372",
+        "espn_away_id": "376",
+        "home_record": "6-7-9",
+        "away_record": "11-6-5"
+      },
+      "周一001": {
+        "home_cn": "悉尼FC",
+        "away_cn": "麦克阿瑟FC",
+        "league": "澳超",
+        "kickoff_cst": "2026-12-28 16:00",
+        "is_live_ext": true,
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [
+          1.909,
+          3.55,
+          3.55
+        ],
+        "ext_now_1x2": [
+          1.87,
+          3.7,
+          3.85
+        ],
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.87,
+          3.7,
+          3.85
+        ],
+        "ext_probs_pct": [
+          51.36,
+          24.84,
+          23.81
+        ],
+        "odds_timeline": {
+          "open": [
+            1.909,
+            3.55,
+            3.55
+          ],
+          "peak_h_pct": 51.36,
+          "peak_a_pct": 23.81
+        },
+        "ah": [
+          -0.5,
+          1.8,
+          1.87
+        ],
+        "ou": [
+          2.5,
+          1.69,
+          2.05
+        ],
+        "jczq_open_spf": [
+          1.63,
+          3.55,
+          4.1
+        ],
+        "jczq_open_rqspf": [
+          3.06,
+          3.4,
+          1.93
+        ],
+        "jczq_spf": [
+          1.63,
+          3.55,
+          4.1
+        ],
+        "jczq_rqspf": [
+          3.06,
+          3.4,
+          1.93
+        ],
+        "rq": -1,
+        "en_home": "Sydney FC",
+        "en_away": "Macarthur FC",
+        "espn_slug": "aus.1",
+        "espn_event_id": "401892113",
+        "espn_home_id": "5327",
+        "espn_away_id": "19340",
+        "home_record": "4-3-1",
+        "away_record": "4-2-2"
+      },
+      "周一002": {
+        "home_cn": "马里迪莫",
+        "away_cn": "布拉加",
+        "league": "葡超",
+        "kickoff_cst": "2026-12-29 02:00",
+        "is_live_ext": true,
+        "ext_source": "500百家欧赔兜底",
+        "ext_open_1x2": [
+          5.06,
+          3.74,
+          1.64
+        ],
+        "ext_now_1x2": [
+          5.06,
+          3.74,
+          1.64
+        ],
+        "pin_now_1x2": null,
+        "dk_now_1x2": null,
+        "ext_probs_pct": [
+          17.35,
+          24.05,
+          58.6
+        ],
+        "odds_timeline": {
+          "open": [
+            5.06,
+            3.74,
+            1.64
+          ],
+          "peak_h_pct": 17.35,
+          "peak_a_pct": 58.6
+        },
+        "ah": null,
+        "ou": null,
+        "jczq_open_spf": [
+          5.2,
+          3.75,
+          1.47
+        ],
+        "jczq_open_rqspf": [
+          2.22,
+          3.3,
+          2.6
+        ],
+        "jczq_spf": [
+          5.2,
+          3.75,
+          1.47
+        ],
+        "jczq_rqspf": [
+          2.22,
+          3.3,
+          2.6
+        ],
+        "rq": 1,
+        "en_home": "",
+        "en_away": "",
+        "espn_slug": "por.1",
+        "espn_event_id": "",
+        "espn_home_id": "",
+        "espn_away_id": "",
+        "home_record": "",
+        "away_record": ""
+      },
+      "周一003": {
+        "home_cn": "吉维森特",
+        "away_cn": "阿罗卡",
+        "league": "葡超",
+        "kickoff_cst": "2026-12-29 02:45",
+        "is_live_ext": true,
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [
+          2.05,
+          3.25,
+          3.55
+        ],
+        "ext_now_1x2": [
+          2.05,
+          3.3,
+          3.6
+        ],
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          2.05,
+          3.3,
+          3.6
+        ],
+        "ext_probs_pct": [
+          46.5,
+          27.99,
+          25.51
+        ],
+        "odds_timeline": {
+          "open": [
+            2.05,
+            3.25,
+            3.55
+          ],
+          "peak_h_pct": 46.5,
+          "peak_a_pct": 25.51
+        },
+        "ah": [
+          -0.5,
+          1.952,
+          1.714
+        ],
+        "ou": [
+          2.5,
+          2.0,
+          1.714
+        ],
+        "jczq_open_spf": [
+          1.87,
+          3.1,
+          3.55
+        ],
+        "jczq_open_rqspf": [
+          4.0,
+          3.4,
+          1.68
+        ],
+        "jczq_spf": [
+          1.87,
+          3.1,
+          3.55
+        ],
+        "jczq_rqspf": [
+          4.0,
+          3.4,
+          1.68
+        ],
+        "rq": -1,
+        "en_home": "Gil Vicente",
+        "en_away": "Arouca",
+        "espn_slug": "por.1",
+        "espn_event_id": "401885355",
+        "espn_home_id": "3699",
+        "espn_away_id": "15784",
+        "home_record": "7-3-5",
+        "away_record": "6-5-4"
+      },
+      "周一004": {
+        "home_cn": "波尔图",
+        "away_cn": "葡国民",
+        "league": "葡超",
+        "kickoff_cst": "2026-12-29 04:45",
+        "is_live_ext": true,
+        "ext_source": "DraftKings",
+        "ext_open_1x2": [
+          1.1,
+          9.0,
+          17.0
+        ],
+        "ext_now_1x2": [
+          1.1,
+          10.0,
+          19.0
+        ],
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.1,
+          10.0,
+          19.0
+        ],
+        "ext_probs_pct": [
+          89.6,
+          7.04,
+          3.36
+        ],
+        "odds_timeline": {
+          "open": [
+            1.1,
+            9.0,
+            17.0
+          ],
+          "peak_h_pct": 89.6,
+          "peak_a_pct": 3.36
+        },
+        "ah": [
+          -2.5,
+          1.8,
+          1.87
+        ],
+        "ou": [
+          3.5,
+          1.833,
+          1.87
+        ],
+        "jczq_open_spf": null,
+        "jczq_open_rqspf": [
+          1.82,
+          4.15,
+          2.87
+        ],
+        "jczq_spf": null,
+        "jczq_rqspf": [
+          1.82,
+          4.15,
+          2.87
+        ],
+        "rq": -2,
+        "en_home": "FC Porto",
+        "en_away": "C.D. Nacional",
+        "espn_slug": "por.1",
+        "espn_event_id": "401885352",
+        "espn_home_id": "437",
+        "espn_away_id": "3472",
+        "home_record": "14-1-0",
+        "away_record": "5-2-8"
       }
     }
   },
@@ -980,7 +2196,16 @@
       "espn_home_id": "362",
       "espn_away_id": "357",
       "home_record": "6-7-3",
-      "away_record": "7-6-3"
+      "away_record": "7-6-3",
+      "odds_timeline": {
+        "open": [
+          2.26,
+          3.43,
+          3.09
+        ],
+        "peak_h_pct": 44.86,
+        "peak_a_pct": 27.98
+      }
     },
     "周六005": {
       "home_cn": "埃弗顿",
@@ -1042,7 +2267,16 @@
       "espn_home_id": "368",
       "espn_away_id": "366",
       "home_record": "4-6-6",
-      "away_record": "3-5-8"
+      "away_record": "3-5-8",
+      "odds_timeline": {
+        "open": [
+          1.96,
+          3.32,
+          4.01
+        ],
+        "peak_h_pct": 50.47,
+        "peak_a_pct": 21.58
+      }
     },
     "周六006": {
       "home_cn": "热刺",
@@ -1104,7 +2338,16 @@
       "espn_home_id": "367",
       "espn_away_id": "349",
       "home_record": "5-5-6",
-      "away_record": "6-5-5"
+      "away_record": "6-5-5",
+      "odds_timeline": {
+        "open": [
+          2.14,
+          3.51,
+          3.28
+        ],
+        "peak_h_pct": 43.22,
+        "peak_a_pct": 29.55
+      }
     },
     "周六007": {
       "home_cn": "伊普斯",
@@ -1172,7 +2415,16 @@
       "espn_home_id": "373",
       "espn_away_id": "337",
       "home_record": "3-3-10",
-      "away_record": "6-7-3"
+      "away_record": "6-7-3",
+      "odds_timeline": {
+        "open": [
+          3.87,
+          4.0,
+          1.81
+        ],
+        "peak_h_pct": 19.43,
+        "peak_a_pct": 58.46
+      }
     },
     "周六016": {
       "home_cn": "赫尔城",
@@ -1180,37 +2432,50 @@
       "league": "英超",
       "kickoff_cst": "2026-12-27 01:30",
       "is_live_ext": true,
-      "ext_source": "DraftKings",
+      "ext_source": "Pinnacle+DK",
       "ext_open_1x2": [
-        5.75,
-        4.5,
-        1.488
+        5.53,
+        4.46,
+        1.52
       ],
       "ext_now_1x2": [
-        5.75,
-        4.5,
-        1.54
+        6.47,
+        4.83,
+        1.49
       ],
-      "pin_now_1x2": null,
+      "pin_now_1x2": [
+        6.47,
+        4.83,
+        1.49
+      ],
       "dk_now_1x2": [
-        5.75,
-        4.5,
-        1.54
+        6.0,
+        4.8,
+        1.476
       ],
       "ext_probs_pct": [
-        15.9,
-        20.58,
-        63.52
+        14.4,
+        19.5,
+        66.1
       ],
+      "odds_timeline": {
+        "open": [
+          5.53,
+          4.46,
+          1.52
+        ],
+        "peak_h_pct": 14.4,
+        "peak_a_pct": 66.1
+      },
       "ah": [
-        1.5,
-        1.526,
-        2.35
+        1.25,
+        1.87,
+        2.04
       ],
       "ou": [
-        2.5,
-        1.588,
-        2.4
+        3.25,
+        2.02,
+        1.87
       ],
       "jczq_open_spf": [
         5.9,
@@ -1308,7 +2573,16 @@
       "espn_home_id": "361",
       "espn_away_id": "382",
       "home_record": "7-4-5",
-      "away_record": "9-4-3"
+      "away_record": "9-4-3",
+      "odds_timeline": {
+        "open": [
+          4.03,
+          4.03,
+          1.77
+        ],
+        "peak_h_pct": 26.07,
+        "peak_a_pct": 50.2
+      }
     },
     "周六001": {
       "home_cn": "西悉尼",
@@ -1323,30 +2597,44 @@
         3.9
       ],
       "ext_now_1x2": [
-        1.645,
-        4.5,
-        4.2
+        1.714,
+        4.4,
+        4.0
       ],
       "pin_now_1x2": null,
       "dk_now_1x2": [
-        1.645,
-        4.5,
-        4.2
+        1.714,
+        4.4,
+        4.0
       ],
       "ext_probs_pct": [
-        58.63,
-        19.92,
-        21.45
+        56.39,
+        20.7,
+        22.91
       ],
+      "odds_timeline": {
+        "open": [
+          1.69,
+          4.3,
+          3.9
+        ],
+        "t6h": [
+          1.714,
+          4.4,
+          4.0
+        ],
+        "peak_h_pct": 56.39,
+        "peak_a_pct": 22.91
+      },
       "ah": [
         -0.5,
-        1.588,
-        2.15
+        1.667,
+        2.1
       ],
       "ou": [
         3.5,
-        1.769,
-        1.909
+        1.8,
+        1.952
       ],
       "jczq_open_spf": [
         1.49,
@@ -1359,14 +2647,14 @@
         2.18
       ],
       "jczq_spf": [
-        1.49,
-        4.4,
-        4.15
+        1.52,
+        4.35,
+        3.97
       ],
       "jczq_rqspf": [
-        2.4,
-        3.8,
-        2.18
+        2.5,
+        3.75,
+        2.12
       ],
       "rq": -1,
       "en_home": "Western Sydney Wanderers FC",
@@ -1444,7 +2732,16 @@
       "espn_home_id": "11143",
       "espn_away_id": "22344",
       "home_record": "3-2-2",
-      "away_record": "3-3-2"
+      "away_record": "3-3-2",
+      "odds_timeline": {
+        "open": [
+          2.05,
+          3.5,
+          3.3
+        ],
+        "peak_h_pct": 47.9,
+        "peak_a_pct": 26.44
+      }
     },
     "周日002": {
       "home_cn": "阿德莱德",
@@ -1512,7 +2809,16 @@
       "espn_home_id": "5321",
       "espn_away_id": "5325",
       "home_record": "0-2-6",
-      "away_record": "1-3-4"
+      "away_record": "1-3-4",
+      "odds_timeline": {
+        "open": [
+          1.714,
+          4.2,
+          3.85
+        ],
+        "peak_h_pct": 55.18,
+        "peak_a_pct": 23.89
+      }
     },
     "周日003": {
       "home_cn": "考文垂",
@@ -1584,34 +2890,64 @@
       "espn_home_id": "388",
       "espn_away_id": "363",
       "home_record": "5-1-10",
-      "away_record": "7-2-7"
+      "away_record": "7-2-7",
+      "odds_timeline": {
+        "open": [
+          3.95,
+          4.12,
+          1.76
+        ],
+        "peak_h_pct": 19.95,
+        "peak_a_pct": 58.46
+      }
     },
     "周日004": {
       "home_cn": "圣克拉拉",
       "away_cn": "阿马多拉",
       "league": "葡超",
       "kickoff_cst": "2026-12-27 23:30",
-      "is_live_ext": false,
-      "ext_source": "竞彩反推基线",
+      "is_live_ext": true,
+      "ext_source": "DraftKings",
       "ext_open_1x2": [
-        1.73,
-        3.25,
-        3.95
+        2.0,
+        3.3,
+        3.6
       ],
       "ext_now_1x2": [
-        1.73,
-        3.25,
-        3.95
+        1.952,
+        3.45,
+        3.75
       ],
       "pin_now_1x2": null,
-      "dk_now_1x2": null,
-      "ext_probs_pct": [
-        53.37,
-        25.91,
-        20.72
+      "dk_now_1x2": [
+        1.952,
+        3.45,
+        3.75
       ],
-      "ah": null,
-      "ou": null,
+      "ext_probs_pct": [
+        48.96,
+        26.65,
+        24.38
+      ],
+      "odds_timeline": {
+        "open": [
+          2.0,
+          3.3,
+          3.6
+        ],
+        "peak_h_pct": 48.96,
+        "peak_a_pct": 24.38
+      },
+      "ah": [
+        -0.5,
+        1.87,
+        1.8
+      ],
+      "ou": [
+        2.5,
+        1.952,
+        1.741
+      ],
       "jczq_open_spf": [
         1.73,
         3.25,
@@ -1633,14 +2969,14 @@
         1.8
       ],
       "rq": -1,
-      "en_home": "",
-      "en_away": "",
+      "en_home": "Santa Clara",
+      "en_away": "Estrela",
       "espn_slug": "por.1",
-      "espn_event_id": "",
-      "espn_home_id": "",
-      "espn_away_id": "",
-      "home_record": "",
-      "away_record": ""
+      "espn_event_id": "401885351",
+      "espn_home_id": "12215",
+      "espn_away_id": "21610",
+      "home_record": "7-5-3",
+      "away_record": "3-6-6"
     },
     "周日005": {
       "home_cn": "曼联",
@@ -1712,7 +3048,16 @@
       "espn_home_id": "360",
       "espn_away_id": "393",
       "home_record": "2-5-9",
-      "away_record": "4-6-6"
+      "away_record": "4-6-6",
+      "odds_timeline": {
+        "open": [
+          2.09,
+          3.61,
+          3.29
+        ],
+        "peak_h_pct": 47.48,
+        "peak_a_pct": 27.26
+      }
     },
     "周日006": {
       "home_cn": "水晶宫",
@@ -1780,11 +3125,1102 @@
       "espn_home_id": "384",
       "espn_away_id": "359",
       "home_record": "3-3-10",
-      "away_record": "11-4-1"
+      "away_record": "11-4-1",
+      "odds_timeline": {
+        "open": [
+          6.48,
+          4.62,
+          1.44
+        ],
+        "peak_h_pct": 11.76,
+        "peak_a_pct": 69.9
+      }
+    },
+    "周六003": {
+      "home_cn": "谢菲联",
+      "away_cn": "米堡",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 20:30",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        3.05,
+        3.55,
+        2.23
+      ],
+      "ext_now_1x2": [
+        3.38,
+        3.62,
+        2.18
+      ],
+      "pin_now_1x2": [
+        3.38,
+        3.62,
+        2.18
+      ],
+      "dk_now_1x2": [
+        3.25,
+        3.55,
+        2.2
+      ],
+      "ext_probs_pct": [
+        28.55,
+        26.61,
+        44.84
+      ],
+      "odds_timeline": {
+        "open": [
+          3.05,
+          3.55,
+          2.23
+        ],
+        "peak_h_pct": 28.55,
+        "peak_a_pct": 44.84
+      },
+      "ah": [
+        0.25,
+        2.01,
+        1.89
+      ],
+      "ou": [
+        2.5,
+        1.95,
+        1.93
+      ],
+      "jczq_open_spf": [
+        3.08,
+        3.28,
+        1.96
+      ],
+      "jczq_open_rqspf": [
+        1.63,
+        3.72,
+        3.9
+      ],
+      "jczq_spf": [
+        3.08,
+        3.28,
+        1.96
+      ],
+      "jczq_rqspf": [
+        1.63,
+        3.72,
+        3.9
+      ],
+      "rq": 1,
+      "en_home": "Sheffield United",
+      "en_away": "Middlesbrough",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879681",
+      "espn_home_id": "398",
+      "espn_away_id": "369",
+      "home_record": "8-8-6",
+      "away_record": "13-6-3"
+    },
+    "周六004": {
+      "home_cn": "博尔顿",
+      "away_cn": "伯恩利",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 20:30",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        2.31,
+        3.58,
+        2.89
+      ],
+      "ext_now_1x2": [
+        2.37,
+        3.78,
+        2.91
+      ],
+      "pin_now_1x2": [
+        2.37,
+        3.78,
+        2.91
+      ],
+      "dk_now_1x2": [
+        2.35,
+        3.75,
+        2.8
+      ],
+      "ext_probs_pct": [
+        41.18,
+        25.48,
+        33.34
+      ],
+      "odds_timeline": {
+        "open": [
+          2.31,
+          3.58,
+          2.89
+        ],
+        "peak_h_pct": 41.18,
+        "peak_a_pct": 33.34
+      },
+      "ah": [
+        -0.25,
+        2.07,
+        1.85
+      ],
+      "ou": [
+        3.0,
+        2.02,
+        1.87
+      ],
+      "jczq_open_spf": [
+        2.3,
+        3.35,
+        2.46
+      ],
+      "jczq_open_rqspf": [
+        4.75,
+        4.18,
+        1.45
+      ],
+      "jczq_spf": [
+        2.3,
+        3.35,
+        2.46
+      ],
+      "jczq_rqspf": [
+        4.75,
+        4.18,
+        1.45
+      ],
+      "rq": -1,
+      "en_home": "Bolton Wanderers",
+      "en_away": "Burnley",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880075",
+      "espn_home_id": "358",
+      "espn_away_id": "379",
+      "home_record": "9-3-10",
+      "away_record": "2-11-9"
+    },
+    "周六008": {
+      "home_cn": "普雷斯顿",
+      "away_cn": "德比郡",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        2.72,
+        3.37,
+        2.55
+      ],
+      "ext_now_1x2": [
+        2.68,
+        3.43,
+        2.73
+      ],
+      "pin_now_1x2": [
+        2.68,
+        3.43,
+        2.73
+      ],
+      "dk_now_1x2": [
+        2.65,
+        3.4,
+        2.7
+      ],
+      "ext_probs_pct": [
+        36.27,
+        28.14,
+        35.59
+      ],
+      "odds_timeline": {
+        "open": [
+          2.72,
+          3.37,
+          2.55
+        ],
+        "peak_h_pct": 36.27,
+        "peak_a_pct": 35.59
+      },
+      "ah": [
+        0.0,
+        1.93,
+        1.97
+      ],
+      "ou": [
+        2.5,
+        2.0,
+        1.88
+      ],
+      "jczq_open_spf": [
+        2.34,
+        3.05,
+        2.6
+      ],
+      "jczq_open_rqspf": [
+        5.2,
+        3.95,
+        1.44
+      ],
+      "jczq_spf": [
+        2.34,
+        3.05,
+        2.6
+      ],
+      "jczq_rqspf": [
+        5.2,
+        3.95,
+        1.44
+      ],
+      "rq": -1,
+      "en_home": "Preston North End",
+      "en_away": "Derby County",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880070",
+      "espn_home_id": "394",
+      "espn_away_id": "374",
+      "home_record": "3-6-13",
+      "away_record": "4-7-11"
+    },
+    "周六009": {
+      "home_cn": "斯托克城",
+      "away_cn": "雷克斯",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        2.42,
+        2.89,
+        3.35
+      ],
+      "ext_now_1x2": [
+        2.29,
+        3.08,
+        3.71
+      ],
+      "pin_now_1x2": [
+        2.29,
+        3.08,
+        3.71
+      ],
+      "dk_now_1x2": [
+        2.25,
+        3.1,
+        3.55
+      ],
+      "ext_probs_pct": [
+        42.63,
+        31.42,
+        25.95
+      ],
+      "odds_timeline": {
+        "open": [
+          2.42,
+          2.89,
+          3.35
+        ],
+        "peak_h_pct": 42.63,
+        "peak_a_pct": 25.95
+      },
+      "ah": [
+        -0.25,
+        1.93,
+        1.97
+      ],
+      "ou": [
+        2.0,
+        1.89,
+        2.0
+      ],
+      "jczq_open_spf": [
+        1.98,
+        2.87,
+        3.5
+      ],
+      "jczq_open_rqspf": [
+        4.35,
+        3.42,
+        1.62
+      ],
+      "jczq_spf": [
+        1.98,
+        2.87,
+        3.5
+      ],
+      "jczq_rqspf": [
+        4.35,
+        3.42,
+        1.62
+      ],
+      "rq": -1,
+      "en_home": "Stoke City",
+      "en_away": "Wrexham",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879680",
+      "espn_home_id": "336",
+      "espn_away_id": "352",
+      "home_record": "13-3-6",
+      "away_record": "8-8-6"
+    },
+    "周六010": {
+      "home_cn": "西汉姆联",
+      "away_cn": "诺维奇",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        1.71,
+        4.03,
+        4.34
+      ],
+      "ext_now_1x2": [
+        1.75,
+        4.12,
+        4.56
+      ],
+      "pin_now_1x2": [
+        1.75,
+        4.12,
+        4.56
+      ],
+      "dk_now_1x2": [
+        1.741,
+        4.1,
+        4.4
+      ],
+      "ext_probs_pct": [
+        56.06,
+        23.12,
+        20.82
+      ],
+      "odds_timeline": {
+        "open": [
+          1.71,
+          4.03,
+          4.34
+        ],
+        "peak_h_pct": 56.06,
+        "peak_a_pct": 20.82
+      },
+      "ah": [
+        -0.75,
+        1.96,
+        1.94
+      ],
+      "ou": [
+        3.0,
+        2.06,
+        1.84
+      ],
+      "jczq_open_spf": [
+        1.62,
+        3.55,
+        4.15
+      ],
+      "jczq_open_rqspf": [
+        2.82,
+        3.57,
+        1.98
+      ],
+      "jczq_spf": [
+        1.62,
+        3.55,
+        4.15
+      ],
+      "jczq_rqspf": [
+        2.82,
+        3.57,
+        1.98
+      ],
+      "rq": -1,
+      "en_home": "West Ham United",
+      "en_away": "Norwich City",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879679",
+      "espn_home_id": "371",
+      "espn_away_id": "381",
+      "home_record": "9-7-6",
+      "away_record": "9-5-8"
+    },
+    "周六011": {
+      "home_cn": "伍尔弗汉普顿",
+      "away_cn": "斯旺西",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        1.5,
+        4.37,
+        5.91
+      ],
+      "ext_now_1x2": [
+        1.58,
+        4.45,
+        5.66
+      ],
+      "pin_now_1x2": [
+        1.58,
+        4.45,
+        5.66
+      ],
+      "dk_now_1x2": [
+        1.556,
+        4.5,
+        5.5
+      ],
+      "ext_probs_pct": [
+        62.21,
+        21.24,
+        16.55
+      ],
+      "odds_timeline": {
+        "open": [
+          1.5,
+          4.37,
+          5.91
+        ],
+        "peak_h_pct": 62.21,
+        "peak_a_pct": 16.55
+      },
+      "ah": [
+        -1.0,
+        1.97,
+        1.93
+      ],
+      "ou": [
+        3.0,
+        2.04,
+        1.85
+      ],
+      "jczq_open_spf": [
+        1.4,
+        4.05,
+        5.6
+      ],
+      "jczq_open_rqspf": [
+        2.3,
+        3.43,
+        2.42
+      ],
+      "jczq_spf": [
+        1.4,
+        4.05,
+        5.6
+      ],
+      "jczq_rqspf": [
+        2.3,
+        3.43,
+        2.42
+      ],
+      "rq": -1,
+      "en_home": "Wolverhampton Wanderers",
+      "en_away": "Swansea City",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879678",
+      "espn_home_id": "380",
+      "espn_away_id": "318",
+      "home_record": "12-6-4",
+      "away_record": "10-5-7"
+    },
+    "周六012": {
+      "home_cn": "加的夫城",
+      "away_cn": "米尔沃尔",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "500百家欧赔兜底",
+      "ext_open_1x2": [
+        2.03,
+        3.84,
+        3.1
+      ],
+      "ext_now_1x2": [
+        2.03,
+        3.84,
+        3.1
+      ],
+      "pin_now_1x2": null,
+      "dk_now_1x2": null,
+      "ext_probs_pct": [
+        46.75,
+        23.58,
+        29.67
+      ],
+      "odds_timeline": {
+        "open": [
+          2.03,
+          3.84,
+          3.1
+        ],
+        "peak_h_pct": 46.75,
+        "peak_a_pct": 29.67
+      },
+      "ah": null,
+      "ou": null,
+      "jczq_open_spf": [
+        1.9,
+        3.65,
+        2.95
+      ],
+      "jczq_open_rqspf": [
+        3.45,
+        4.0,
+        1.67
+      ],
+      "jczq_spf": [
+        1.9,
+        3.65,
+        2.95
+      ],
+      "jczq_rqspf": [
+        3.45,
+        4.0,
+        1.67
+      ],
+      "rq": -1,
+      "en_home": "",
+      "en_away": "",
+      "espn_slug": "eng.2",
+      "espn_event_id": "",
+      "espn_home_id": "",
+      "espn_away_id": "",
+      "home_record": "",
+      "away_record": ""
+    },
+    "周六013": {
+      "home_cn": "布莱克本",
+      "away_cn": "伯明翰",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        3.51,
+        3.49,
+        2.05
+      ],
+      "ext_now_1x2": [
+        3.43,
+        3.63,
+        2.15
+      ],
+      "pin_now_1x2": [
+        3.43,
+        3.63,
+        2.15
+      ],
+      "dk_now_1x2": [
+        3.3,
+        3.55,
+        2.15
+      ],
+      "ext_probs_pct": [
+        28.08,
+        26.48,
+        45.44
+      ],
+      "odds_timeline": {
+        "open": [
+          3.51,
+          3.49,
+          2.05
+        ],
+        "peak_h_pct": 28.08,
+        "peak_a_pct": 45.44
+      },
+      "ah": [
+        0.25,
+        2.04,
+        1.87
+      ],
+      "ou": [
+        2.5,
+        1.89,
+        2.0
+      ],
+      "jczq_open_spf": [
+        3.2,
+        3.27,
+        1.92
+      ],
+      "jczq_open_rqspf": [
+        1.66,
+        3.7,
+        3.75
+      ],
+      "jczq_spf": [
+        3.2,
+        3.27,
+        1.92
+      ],
+      "jczq_rqspf": [
+        1.66,
+        3.7,
+        3.75
+      ],
+      "rq": 1,
+      "en_home": "Blackburn Rovers",
+      "en_away": "Birmingham City",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880076",
+      "espn_home_id": "365",
+      "espn_away_id": "392",
+      "home_record": "8-5-9",
+      "away_record": "10-6-6"
+    },
+    "周六014": {
+      "home_cn": "林肯城",
+      "away_cn": "西布罗姆",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        3.7,
+        3.37,
+        2.03
+      ],
+      "ext_now_1x2": [
+        4.11,
+        3.45,
+        2.01
+      ],
+      "pin_now_1x2": [
+        4.11,
+        3.45,
+        2.01
+      ],
+      "dk_now_1x2": [
+        4.0,
+        3.45,
+        1.952
+      ],
+      "ext_probs_pct": [
+        23.33,
+        27.94,
+        48.73
+      ],
+      "odds_timeline": {
+        "open": [
+          3.7,
+          3.37,
+          2.03
+        ],
+        "peak_h_pct": 23.33,
+        "peak_a_pct": 48.73
+      },
+      "ah": [
+        0.5,
+        1.9,
+        2.01
+      ],
+      "ou": [
+        2.25,
+        1.96,
+        1.93
+      ],
+      "jczq_open_spf": [
+        3.55,
+        2.95,
+        1.93
+      ],
+      "jczq_open_rqspf": [
+        1.66,
+        3.48,
+        4.0
+      ],
+      "jczq_spf": [
+        3.55,
+        2.95,
+        1.93
+      ],
+      "jczq_rqspf": [
+        1.66,
+        3.48,
+        4.0
+      ],
+      "rq": 1,
+      "en_home": "Lincoln City",
+      "en_away": "West Bromwich Albion",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880072",
+      "espn_home_id": "314",
+      "espn_away_id": "383",
+      "home_record": "5-6-11",
+      "away_record": "12-6-4"
+    },
+    "周六015": {
+      "home_cn": "查尔顿",
+      "away_cn": "南安普敦",
+      "league": "英冠",
+      "kickoff_cst": "2026-12-26 23:00",
+      "is_live_ext": true,
+      "ext_source": "Pinnacle+DK",
+      "ext_open_1x2": [
+        3.55,
+        3.7,
+        1.96
+      ],
+      "ext_now_1x2": [
+        3.89,
+        3.93,
+        1.92
+      ],
+      "pin_now_1x2": [
+        3.89,
+        3.93,
+        1.92
+      ],
+      "dk_now_1x2": [
+        3.8,
+        3.85,
+        1.909
+      ],
+      "ext_probs_pct": [
+        24.62,
+        24.36,
+        51.02
+      ],
+      "odds_timeline": {
+        "open": [
+          3.55,
+          3.7,
+          1.96
+        ],
+        "peak_h_pct": 24.62,
+        "peak_a_pct": 51.02
+      },
+      "ah": [
+        0.5,
+        1.98,
+        1.93
+      ],
+      "ou": [
+        3.0,
+        2.06,
+        1.84
+      ],
+      "jczq_open_spf": [
+        3.7,
+        3.56,
+        1.7
+      ],
+      "jczq_open_rqspf": [
+        1.86,
+        3.62,
+        3.08
+      ],
+      "jczq_spf": [
+        3.7,
+        3.56,
+        1.7
+      ],
+      "jczq_rqspf": [
+        1.86,
+        3.62,
+        3.08
+      ],
+      "rq": 1,
+      "en_home": "Charlton Athletic",
+      "en_away": "Southampton",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880073",
+      "espn_home_id": "372",
+      "espn_away_id": "376",
+      "home_record": "6-7-9",
+      "away_record": "11-6-5"
+    },
+    "周一001": {
+      "home_cn": "悉尼FC",
+      "away_cn": "麦克阿瑟FC",
+      "league": "澳超",
+      "kickoff_cst": "2026-12-28 16:00",
+      "is_live_ext": true,
+      "ext_source": "DraftKings",
+      "ext_open_1x2": [
+        1.909,
+        3.55,
+        3.55
+      ],
+      "ext_now_1x2": [
+        1.87,
+        3.7,
+        3.85
+      ],
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.87,
+        3.7,
+        3.85
+      ],
+      "ext_probs_pct": [
+        51.36,
+        24.84,
+        23.81
+      ],
+      "odds_timeline": {
+        "open": [
+          1.909,
+          3.55,
+          3.55
+        ],
+        "peak_h_pct": 51.36,
+        "peak_a_pct": 23.81
+      },
+      "ah": [
+        -0.5,
+        1.8,
+        1.87
+      ],
+      "ou": [
+        2.5,
+        1.69,
+        2.05
+      ],
+      "jczq_open_spf": [
+        1.63,
+        3.55,
+        4.1
+      ],
+      "jczq_open_rqspf": [
+        3.06,
+        3.4,
+        1.93
+      ],
+      "jczq_spf": [
+        1.63,
+        3.55,
+        4.1
+      ],
+      "jczq_rqspf": [
+        3.06,
+        3.4,
+        1.93
+      ],
+      "rq": -1,
+      "en_home": "Sydney FC",
+      "en_away": "Macarthur FC",
+      "espn_slug": "aus.1",
+      "espn_event_id": "401892113",
+      "espn_home_id": "5327",
+      "espn_away_id": "19340",
+      "home_record": "4-3-1",
+      "away_record": "4-2-2"
+    },
+    "周一002": {
+      "home_cn": "马里迪莫",
+      "away_cn": "布拉加",
+      "league": "葡超",
+      "kickoff_cst": "2026-12-29 02:00",
+      "is_live_ext": true,
+      "ext_source": "500百家欧赔兜底",
+      "ext_open_1x2": [
+        5.06,
+        3.74,
+        1.64
+      ],
+      "ext_now_1x2": [
+        5.06,
+        3.74,
+        1.64
+      ],
+      "pin_now_1x2": null,
+      "dk_now_1x2": null,
+      "ext_probs_pct": [
+        17.35,
+        24.05,
+        58.6
+      ],
+      "odds_timeline": {
+        "open": [
+          5.06,
+          3.74,
+          1.64
+        ],
+        "peak_h_pct": 17.35,
+        "peak_a_pct": 58.6
+      },
+      "ah": null,
+      "ou": null,
+      "jczq_open_spf": [
+        5.2,
+        3.75,
+        1.47
+      ],
+      "jczq_open_rqspf": [
+        2.22,
+        3.3,
+        2.6
+      ],
+      "jczq_spf": [
+        5.2,
+        3.75,
+        1.47
+      ],
+      "jczq_rqspf": [
+        2.22,
+        3.3,
+        2.6
+      ],
+      "rq": 1,
+      "en_home": "",
+      "en_away": "",
+      "espn_slug": "por.1",
+      "espn_event_id": "",
+      "espn_home_id": "",
+      "espn_away_id": "",
+      "home_record": "",
+      "away_record": ""
+    },
+    "周一003": {
+      "home_cn": "吉维森特",
+      "away_cn": "阿罗卡",
+      "league": "葡超",
+      "kickoff_cst": "2026-12-29 02:45",
+      "is_live_ext": true,
+      "ext_source": "DraftKings",
+      "ext_open_1x2": [
+        2.05,
+        3.25,
+        3.55
+      ],
+      "ext_now_1x2": [
+        2.05,
+        3.3,
+        3.6
+      ],
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        2.05,
+        3.3,
+        3.6
+      ],
+      "ext_probs_pct": [
+        46.5,
+        27.99,
+        25.51
+      ],
+      "odds_timeline": {
+        "open": [
+          2.05,
+          3.25,
+          3.55
+        ],
+        "peak_h_pct": 46.5,
+        "peak_a_pct": 25.51
+      },
+      "ah": [
+        -0.5,
+        1.952,
+        1.714
+      ],
+      "ou": [
+        2.5,
+        2.0,
+        1.714
+      ],
+      "jczq_open_spf": [
+        1.87,
+        3.1,
+        3.55
+      ],
+      "jczq_open_rqspf": [
+        4.0,
+        3.4,
+        1.68
+      ],
+      "jczq_spf": [
+        1.87,
+        3.1,
+        3.55
+      ],
+      "jczq_rqspf": [
+        4.0,
+        3.4,
+        1.68
+      ],
+      "rq": -1,
+      "en_home": "Gil Vicente",
+      "en_away": "Arouca",
+      "espn_slug": "por.1",
+      "espn_event_id": "401885355",
+      "espn_home_id": "3699",
+      "espn_away_id": "15784",
+      "home_record": "7-3-5",
+      "away_record": "6-5-4"
+    },
+    "周一004": {
+      "home_cn": "波尔图",
+      "away_cn": "葡国民",
+      "league": "葡超",
+      "kickoff_cst": "2026-12-29 04:45",
+      "is_live_ext": true,
+      "ext_source": "DraftKings",
+      "ext_open_1x2": [
+        1.1,
+        9.0,
+        17.0
+      ],
+      "ext_now_1x2": [
+        1.1,
+        10.0,
+        19.0
+      ],
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.1,
+        10.0,
+        19.0
+      ],
+      "ext_probs_pct": [
+        89.6,
+        7.04,
+        3.36
+      ],
+      "odds_timeline": {
+        "open": [
+          1.1,
+          9.0,
+          17.0
+        ],
+        "peak_h_pct": 89.6,
+        "peak_a_pct": 3.36
+      },
+      "ah": [
+        -2.5,
+        1.8,
+        1.87
+      ],
+      "ou": [
+        3.5,
+        1.833,
+        1.87
+      ],
+      "jczq_open_spf": null,
+      "jczq_open_rqspf": [
+        1.82,
+        4.15,
+        2.87
+      ],
+      "jczq_spf": null,
+      "jczq_rqspf": [
+        1.82,
+        4.15,
+        2.87
+      ],
+      "rq": -2,
+      "en_home": "FC Porto",
+      "en_away": "C.D. Nacional",
+      "espn_slug": "por.1",
+      "espn_event_id": "401885352",
+      "espn_home_id": "437",
+      "espn_away_id": "3472",
+      "home_record": "14-1-0",
+      "away_record": "5-2-8"
     }
   },
   "last_silent_seed_cst": "2026-12-25 12:00:50 CST",
-  "last_alert_sent_cst": "2026-12-25 14:00:46 CST",
+  "last_alert_sent_cst": "2026-12-26 12:00:57 CST",
   "last_alert_meta": {
     "周六002": {
       "ts_cst": "2026-12-25 14:00:46 CST",
@@ -1797,7 +4233,7 @@
       "xi_checked_done": false
     },
     "周六016": {
-      "ts_cst": "2026-12-25 14:00:46 CST",
+      "ts_cst": "2026-12-26 12:00:57 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     },
@@ -1808,6 +4244,11 @@
     },
     "周日006": {
       "ts_cst": "2026-12-25 14:00:46 CST",
+      "has_official_xi": false,
+      "xi_checked_done": false
+    },
+    "周六001": {
+      "ts_cst": "2026-12-26 12:00:57 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     }
