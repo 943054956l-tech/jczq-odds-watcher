@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-26",
   "baseline": {
-    "ts_cst": "2026-12-26 19:30:58 CST",
+    "ts_cst": "2026-12-26 19:40:31 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -96,9 +96,9 @@
               3.4
             ],
             "reference": [
-              2.13,
-              3.5,
-              3.71
+              2.23,
+              3.49,
+              3.44
             ],
             "open": [
               2.26,
@@ -130,13 +130,13 @@
             },
             "ah": [
               -0.25,
-              1.83,
-              2.1
+              1.93,
+              2.0
             ],
             "ou": [
               2.5,
-              1.88,
-              2.04
+              1.84,
+              2.08
             ]
           },
           "DraftKings": {
@@ -146,9 +146,9 @@
               3.25
             ],
             "reference": [
-              2.05,
+              2.1,
               3.5,
-              3.7
+              3.55
             ],
             "open": [
               2.25,
@@ -1901,7 +1901,7 @@
                 2.15
               ],
               "peak_h_pct": 29.29,
-              "peak_a_pct": 45.89,
+              "peak_a_pct": 47.08,
               "t2h": [
                 3.3,
                 3.55,
@@ -3753,14 +3753,14 @@
       "ext_source": "Pinnacle",
       "is_live_ext": true,
       "pin_now_1x2": [
-        2.13,
-        3.5,
-        3.71
+        2.23,
+        3.49,
+        3.44
       ],
       "dk_now_1x2": [
-        2.05,
+        2.1,
         3.5,
-        3.7
+        3.55
       ],
       "ext_open_1x2": [
         2.26,
@@ -3791,26 +3791,26 @@
         "t60m_cst": "2026-12-26 19:30:58 CST"
       },
       "ext_now_1x2": [
-        2.13,
-        3.5,
-        3.71
+        2.23,
+        3.49,
+        3.44
       ],
       "ext_probs_pct": [
-        46.12,
-        27.74,
-        26.14
+        43.98,
+        27.8,
+        28.22
       ],
       "ah_source": "Pinnacle",
       "ah": [
         -0.25,
-        1.83,
-        2.1
+        1.93,
+        2.0
       ],
       "ou_source": "Pinnacle",
       "ou": [
         2.5,
-        1.88,
-        2.04
+        1.84,
+        2.08
       ],
       "jczq_open_spf": [
         2.03,
@@ -5839,12 +5839,12 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-26 19:30:58 CST",
+  "last_alert_sent_cst": "2026-12-26 19:40:31 CST",
   "last_alert_meta": {
     "周六002": {
-      "ts_cst": "2026-12-26 19:30:58 CST",
-      "has_official_xi": false,
-      "xi_checked_done": false
+      "ts_cst": "2026-12-26 19:40:31 CST",
+      "has_official_xi": true,
+      "xi_checked_done": true
     },
     "周六007": {
       "ts_cst": "2026-12-26 17:50:32 CST",
@@ -5882,9 +5882,12 @@
       "xi_checked_done": false
     },
     "周六004": {
-      "ts_cst": "2026-12-26 19:30:58 CST",
-      "has_official_xi": false,
-      "xi_checked_done": false
+      "ts_cst": "2026-12-26 19:40:31 CST",
+      "has_official_xi": true,
+      "xi_checked_done": true
+    },
+    "周六003": {
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
