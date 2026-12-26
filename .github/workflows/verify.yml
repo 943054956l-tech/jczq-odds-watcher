@@ -1,0 +1,37 @@
+name: JCZQ checks
+on:
+  push:
+    branches: [main]
+    paths:
+      - '*.py'
+      - 'tests/*.py'
+      - '.github/workflows/*.yml'
+      - 'watch_config.json'
+      - 'requirements.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      PYTHONPATH: .
+      PYTHONDONTWRITEBYTECODE: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --quiet -r requirements.txt
+      - name: Offline regression tests
+        run: python -m unittest discover -s tests -p 'test_*.py'
+      - name: Read-only live scan in monitoring hours
+        run: python tests/cloud_probe.py
+      - name: Verify state untouched
+        if: always()
+        run: test -z "$(git status --porcelain -- state/)"
