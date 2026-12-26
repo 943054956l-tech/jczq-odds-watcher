@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-26",
   "baseline": {
-    "ts_cst": "2026-12-26 18:20:31 CST",
+    "ts_cst": "2026-12-26 18:30:44 CST",
     "matches": {
       "周六002": {
         "home_cn": "维拉",
@@ -55,7 +55,7 @@
           3.7,
           1.57
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Aston Villa",
         "en_away": "Leeds United",
         "espn_slug": "eng.1",
@@ -115,11 +115,11 @@
               "peak_a_pct": 28.35,
               "t2h": [
                 2.17,
-                3.53,
+                3.54,
                 3.55
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             },
             "ah": [
               -0.25,
@@ -161,8 +161,8 @@
                 3.55,
                 3.6
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             }
           }
         }
@@ -219,7 +219,7 @@
           3.2,
           1.98
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Everton",
         "en_away": "Sunderland",
         "espn_slug": "eng.1",
@@ -378,7 +378,7 @@
           3.8,
           1.56
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Tottenham Hotspur",
         "en_away": "AFC Bournemouth",
         "espn_slug": "eng.1",
@@ -537,7 +537,7 @@
           3.5,
           2.65
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Ipswich Town",
         "en_away": "Brentford",
         "espn_slug": "eng.1",
@@ -696,7 +696,7 @@
           3.65,
           2.06
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Hull City",
         "en_away": "Liverpool",
         "espn_slug": "eng.1",
@@ -732,9 +732,9 @@
               1.56
             ],
             "reference": [
-              6.57,
-              5.15,
-              1.46
+              6.22,
+              5.0,
+              1.49
             ],
             "open": [
               5.53,
@@ -752,13 +752,13 @@
             },
             "ah": [
               1.25,
-              1.93,
-              1.99
+              1.87,
+              2.06
             ],
             "ou": [
               3.25,
-              1.86,
-              2.05
+              1.88,
+              2.02
             ]
           },
           "DraftKings": {
@@ -841,7 +841,7 @@
           3.75,
           2.85
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Newcastle United",
         "en_away": "Manchester City",
         "espn_slug": "eng.1",
@@ -1134,7 +1134,7 @@
           3.45,
           1.77
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Melbourne City FC",
         "en_away": "Auckland FC",
         "espn_slug": "aus.1",
@@ -1249,7 +1249,7 @@
           3.76,
           1.89
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Adelaide United FC",
         "en_away": "Central Coast Mariners FC",
         "espn_slug": "aus.1",
@@ -1368,7 +1368,7 @@
           3.55,
           2.48
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Coventry City",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -1518,7 +1518,7 @@
           3.35,
           1.8
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Santa Clara",
         "en_away": "Estrela",
         "espn_slug": "por.1",
@@ -1628,7 +1628,7 @@
           3.75,
           1.63
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Manchester United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -1773,7 +1773,7 @@
           3.6,
           1.96
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Crystal Palace",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -1932,7 +1932,7 @@
           3.72,
           3.9
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Sheffield United",
         "en_away": "Middlesbrough",
         "espn_slug": "eng.2",
@@ -1967,12 +1967,12 @@
               "peak_h_pct": 28.55,
               "peak_a_pct": 45.07,
               "t2h": [
-                3.44,
+                3.45,
                 3.57,
                 2.17
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             },
             "ah": [
               0.25,
@@ -2014,8 +2014,8 @@
                 3.55,
                 2.15
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             }
           }
         }
@@ -2096,7 +2096,7 @@
           4.18,
           1.45
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Bolton Wanderers",
         "en_away": "Burnley",
         "espn_slug": "eng.2",
@@ -2135,8 +2135,8 @@
                 3.8,
                 2.95
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             },
             "ah": [
               -0.25,
@@ -2178,8 +2178,8 @@
                 3.75,
                 2.85
               ],
-              "t2h_minutes": 129.5,
-              "t2h_cst": "2026-12-26 18:20:31 CST"
+              "t2h_minutes": 119.3,
+              "t2h_cst": "2026-12-26 18:30:44 CST"
             }
           }
         }
@@ -2255,7 +2255,7 @@
           3.95,
           1.44
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Preston North End",
         "en_away": "Derby County",
         "espn_slug": "eng.2",
@@ -2414,7 +2414,7 @@
           3.42,
           1.62
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Stoke City",
         "en_away": "Wrexham",
         "espn_slug": "eng.2",
@@ -2573,7 +2573,7 @@
           3.57,
           1.98
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "West Ham United",
         "en_away": "Norwich City",
         "espn_slug": "eng.2",
@@ -2732,7 +2732,7 @@
           3.43,
           2.42
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Wolverhampton Wanderers",
         "en_away": "Swansea City",
         "espn_slug": "eng.2",
@@ -2875,7 +2875,7 @@
           4.0,
           1.67
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "eng.2",
@@ -2991,7 +2991,7 @@
           3.7,
           3.75
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Blackburn Rovers",
         "en_away": "Birmingham City",
         "espn_slug": "eng.2",
@@ -3024,7 +3024,7 @@
                 2.05
               ],
               "peak_h_pct": 28.08,
-              "peak_a_pct": 45.47,
+              "peak_a_pct": 45.5,
               "t6h": [
                 3.47,
                 3.6,
@@ -3150,7 +3150,7 @@
           3.48,
           4.0
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Lincoln City",
         "en_away": "West Bromwich Albion",
         "espn_slug": "eng.2",
@@ -3309,7 +3309,7 @@
           3.62,
           3.08
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Charlton Athletic",
         "en_away": "Southampton",
         "espn_slug": "eng.2",
@@ -3384,7 +3384,7 @@
                 3.7,
                 1.952
               ],
-              "peak_h_pct": 24.75,
+              "peak_h_pct": 25.85,
               "peak_a_pct": 50.85,
               "t6h": [
                 3.8,
@@ -3464,7 +3464,7 @@
           3.4,
           1.93
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Sydney FC",
         "en_away": "Macarthur FC",
         "espn_slug": "aus.1",
@@ -3567,7 +3567,7 @@
           3.3,
           2.6
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -3672,7 +3672,7 @@
           3.4,
           1.68
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Gil Vicente",
         "en_away": "Arouca",
         "espn_slug": "por.1",
@@ -3779,7 +3779,7 @@
           4.15,
           2.87
         ],
-        "rq": null,
+        "rq": -2,
         "en_home": "FC Porto",
         "en_away": "C.D. Nacional",
         "espn_slug": "por.1",
@@ -4164,32 +4164,23 @@
       "away_cn": "利物浦",
       "league": "英超",
       "kickoff_cst": "2026-12-27 01:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
       "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
-      "ext_open_1x2": [
-        5.53,
-        4.46,
-        1.52
-      ],
-      "ext_now_1x2": [
-        6.57,
-        5.15,
-        1.46
-      ],
       "pin_now_1x2": [
-        6.57,
-        5.15,
-        1.46
+        6.22,
+        5.0,
+        1.49
       ],
       "dk_now_1x2": [
         6.5,
         5.0,
         1.454
       ],
-      "ext_probs_pct": [
-        14.19,
-        18.27,
-        67.54
+      "ext_open_1x2": [
+        5.53,
+        4.46,
+        1.52
       ],
       "odds_timeline": {
         "open": [
@@ -4197,18 +4188,30 @@
           4.46,
           1.52
         ],
-        "peak_h_pct": 16.15,
+        "peak_h_pct": 16.16,
         "peak_a_pct": 67.54
       },
+      "ext_now_1x2": [
+        6.22,
+        5.0,
+        1.49
+      ],
+      "ext_probs_pct": [
+        15.03,
+        18.84,
+        66.13
+      ],
+      "ah_source": "Pinnacle",
       "ah": [
         1.25,
-        1.88,
-        2.03
+        1.87,
+        2.06
       ],
+      "ou_source": "Pinnacle",
       "ou": [
         3.25,
-        1.85,
-        2.04
+        1.88,
+        2.02
       ],
       "jczq_open_spf": [
         5.9,
@@ -5985,7 +5988,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-26 17:50:32 CST",
+  "last_alert_sent_cst": "2026-12-26 18:30:44 CST",
   "last_alert_meta": {
     "周六002": {
       "ts_cst": "2026-12-26 13:01:01 CST",
@@ -5998,7 +6001,7 @@
       "xi_checked_done": false
     },
     "周六016": {
-      "ts_cst": "2026-12-26 16:20:33 CST",
+      "ts_cst": "2026-12-26 18:30:44 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     },
