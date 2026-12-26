@@ -2646,19 +2646,19 @@
       ],
       "ext_now_1x2": [
         1.769,
-        4.3,
-        3.8
+        4.4,
+        3.75
       ],
       "pin_now_1x2": null,
       "dk_now_1x2": [
         1.769,
-        4.3,
-        3.8
+        4.4,
+        3.75
       ],
       "ext_probs_pct": [
-        54.55,
-        21.23,
-        24.21
+        54.61,
+        20.78,
+        24.61
       ],
       "odds_timeline": {
         "open": [
@@ -2705,14 +2705,14 @@
         2.18
       ],
       "jczq_spf": [
-        1.55,
-        4.3,
-        3.82
+        1.52,
+        4.35,
+        3.97
       ],
       "jczq_rqspf": [
-        2.6,
-        3.75,
-        2.05
+        2.55,
+        3.7,
+        2.1
       ],
       "rq": -1,
       "en_home": "Western Sydney Wanderers FC",
@@ -4288,7 +4288,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 15:40:37 CST",
-  "last_alert_sent_cst": "2026-12-26 14:40:43 CST",
+  "last_alert_sent_cst": "2026-12-26 15:50:36 CST",
   "last_alert_meta": {
     "周六002": {
       "ts_cst": "2026-12-26 13:01:01 CST",
@@ -4316,9 +4316,9 @@
       "xi_checked_done": false
     },
     "周六001": {
-      "ts_cst": "2026-12-26 13:20:35 CST",
-      "has_official_xi": false,
-      "xi_checked_done": false
+      "ts_cst": "2026-12-26 15:50:36 CST",
+      "has_official_xi": true,
+      "xi_checked_done": true
     },
     "周六005": {
       "ts_cst": "2026-12-26 14:40:43 CST",
