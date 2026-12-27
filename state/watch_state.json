@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 14:20:32 CST",
+    "ts_cst": "2026-12-27 14:30:40 CST",
     "matches": {
       "周日001": {
         "home_cn": "墨尔本城",
@@ -87,9 +87,9 @@
               3.5
             ],
             "reference": [
-              2.0,
-              3.6,
-              3.5
+              1.8,
+              3.7,
+              4.3
             ],
             "open": [
               2.05,
@@ -102,7 +102,7 @@
                 3.5,
                 3.3
               ],
-              "peak_h_pct": 48.16,
+              "peak_h_pct": 53.66,
               "peak_a_pct": 26.44,
               "t2h": [
                 2.0,
@@ -121,13 +121,13 @@
             },
             "ah": [
               -0.5,
-              1.909,
-              1.769
+              1.741,
+              1.952
             ],
             "ou": [
               2.5,
-              1.8,
-              1.952
+              1.769,
+              2.0
             ]
           }
         }
@@ -1235,38 +1235,64 @@
       "away_cn": "奥克兰FC",
       "league": "澳超",
       "kickoff_cst": "2026-12-27 15:00",
-      "is_live_ext": true,
+      "book": "DraftKings",
       "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.8,
+        3.7,
+        4.3
+      ],
       "ext_open_1x2": [
         2.05,
         3.5,
         3.3
       ],
+      "odds_timeline": {
+        "open": [
+          2.05,
+          3.5,
+          3.3
+        ],
+        "peak_h_pct": 53.66,
+        "peak_a_pct": 26.44,
+        "t2h": [
+          2.0,
+          3.55,
+          3.6
+        ],
+        "t2h_minutes": 119.2,
+        "t2h_cst": "2026-12-27 13:00:47 CST",
+        "t60m": [
+          2.0,
+          3.55,
+          3.6
+        ],
+        "t60m_minutes": 59.0,
+        "t60m_cst": "2026-12-27 14:01:00 CST"
+      },
       "ext_now_1x2": [
-        2.0,
-        3.6,
-        3.5
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        2.0,
-        3.6,
-        3.5
+        1.8,
+        3.7,
+        4.3
       ],
       "ext_probs_pct": [
-        47.9,
-        25.66,
-        26.44
+        53.66,
+        25.01,
+        21.33
       ],
+      "ah_source": "DraftKings",
       "ah": [
         -0.5,
-        1.909,
-        1.769
+        1.741,
+        1.952
       ],
+      "ou_source": "DraftKings",
       "ou": [
         2.5,
         1.769,
-        1.909
+        2.0
       ],
       "jczq_open_spf": [
         1.76,
@@ -1279,14 +1305,14 @@
         1.77
       ],
       "jczq_spf": [
-        1.76,
-        3.3,
-        3.73
+        1.71,
+        3.35,
+        3.9
       ],
       "jczq_rqspf": [
-        3.52,
-        3.45,
-        1.77
+        3.35,
+        3.4,
+        1.83
       ],
       "rq": -1,
       "en_home": "Melbourne City FC",
@@ -1296,16 +1322,7 @@
       "espn_home_id": "11143",
       "espn_away_id": "22344",
       "home_record": "3-2-2",
-      "away_record": "3-3-2",
-      "odds_timeline": {
-        "open": [
-          2.05,
-          3.5,
-          3.3
-        ],
-        "peak_h_pct": 48.16,
-        "peak_a_pct": 26.44
-      }
+      "away_record": "3-3-2"
     },
     "周日002": {
       "home_cn": "阿德莱德",
@@ -2006,7 +2023,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-27 14:20:32 CST",
+  "last_alert_sent_cst": "2026-12-27 14:30:40 CST",
   "last_alert_meta": {
     "周日006": {
       "ts_cst": "2026-12-27 12:01:03 CST",
@@ -2029,6 +2046,8 @@
       "xi_checked_done": false
     },
     "周日001": {
+      "ts_cst": "2026-12-27 14:30:40 CST",
+      "has_official_xi": true,
       "xi_checked_done": true
     }
   },
@@ -2059,6 +2078,18 @@
       "event_id": "401892114",
       "home_id": "5321",
       "away_id": "5325"
+    },
+    {
+      "sent": "2026-12-27 14:30:40 CST",
+      "code": "周日001",
+      "kickoff": "2026-12-27T15:00:00+08:00",
+      "pick": "HOME",
+      "sp": 1.71,
+      "result": "pending",
+      "slug": "aus.1",
+      "event_id": "401892115",
+      "home_id": "11143",
+      "away_id": "22344"
     }
   ]
 }
