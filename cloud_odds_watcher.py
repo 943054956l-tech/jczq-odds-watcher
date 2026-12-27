@@ -2573,6 +2573,93 @@ def _format_red_card_zh(rc_raw: str) -> str:
     return s
 
 
+def _fetch_cloud_team_player_quant(sess: requests.Session, slug: str, team_id: str) -> Dict[str, Any]:
+    """拉取球队官方现役花名册各项球员级统计（出场/首发/进球助攻/火力占比/射门射正/门将扑救率/黄红牌），用于查因邮件定量挂载与幽灵名单打假。"""
+    out: Dict[str, Any] = {"summary_str": "", "by_name": {}, "roster_names_low": set()}
+    if not slug or not team_id:
+        return out
+    try:
+        r = sess.get(f"https://site.api.espn.com/apis/site/v2/sports/soccer/{slug}/teams/{team_id}/roster", timeout=6)
+        if r.status_code != 200:
+            return out
+        athletes = r.json().get("athletes") or []
+        rows = []
+        tot_fp = 0.0
+        for a in athletes:
+            nm = str(a.get("displayName") or a.get("fullName") or "").strip()
+            if not nm:
+                continue
+            snm = str(a.get("shortName") or nm).strip()
+            pos = str((a.get("position") or {}).get("abbreviation") or "M").upper()
+            smap: Dict[str, float] = {}
+            cats = (((a.get("statistics") or {}).get("splits") or {}).get("categories")) or []
+            for c in cats:
+                for st in (c.get("stats") or []):
+                    if st.get("name") and st.get("value") is not None:
+                        try:
+                            smap[st["name"]] = float(st["value"])
+                        except (TypeError, ValueError):
+                            pass
+            apps = int(round(smap.get("appearances", 0)))
+            subs = int(round(smap.get("subIns", 0)))
+            starts = max(0, apps - subs)
+            goals = int(round(smap.get("totalGoals", 0)))
+            assists = int(round(smap.get("goalAssists", 0)))
+            shots = int(round(smap.get("totalShots", 0)))
+            sot = int(round(smap.get("shotsOnTarget", 0)))
+            saves = int(round(smap.get("saves", 0)))
+            conc = int(round(smap.get("goalsConceded", 0)))
+            yc = int(round(smap.get("yellowCards", 0)))
+            rc = int(round(smap.get("redCards", 0)))
+            fp = goals + 0.7 * assists
+            tot_fp += fp
+            rows.append(dict(nm=nm, snm=snm, pos=pos, apps=apps, starts=starts, goals=goals, assists=assists,
+                             shots=shots, sot=sot, saves=saves, conc=conc, yc=yc, rc=rc, fp=fp))
+            out["roster_names_low"].add(nm.lower())
+            out["roster_names_low"].add(snm.lower())
+
+        denom = max(tot_fp, 1.0)
+        for x in rows:
+            fp_sh = x["fp"] / denom if tot_fp > 0 else 0.0
+            card_s = f" 🟨{x['yc']}黄" if x["yc"] >= 4 else ""
+            if x["rc"] >= 1:
+                card_s += f" 🟥{x['rc']}红"
+            if x["pos"] == "G":
+                sv_p = f"({x['saves']/(x['saves']+x['conc'])*100:.0f}%)" if (x["saves"] + x["conc"]) > 0 else ""
+                tag = f"{x['snm']}[G {x['apps']}出{x['starts']}首 扑救{x['saves']}{sv_p} 失{x['conc']}{card_s}]"
+            else:
+                sh_s = f" {x['shots']}射{x['sot']}正" if x["shots"] > 0 else ""
+                fp_s = f"(占火力{fp_sh*100:.0f}%)" if fp_sh >= 0.15 else ""
+                tag = f"{x['snm']}[{x['pos']} {x['apps']}出{x['starts']}首 {x['goals']}球{x['assists']}助{fp_s}{sh_s}{card_s}]"
+            x["tag"] = tag
+            out["by_name"][x["nm"].lower()] = tag
+            out["by_name"][x["snm"].lower()] = tag
+
+        gks = sorted([x for x in rows if x["pos"] == "G" and x["apps"] > 0], key=lambda x: (x["starts"], x["apps"]), reverse=True)
+        atts = sorted([x for x in rows if x["pos"] != "G" and (x["goals"] + x["assists"] > 0 or x["shots"] >= 5)],
+                      key=lambda x: (x["goals"] * 1.3 + x["assists"] * 0.9 + x["sot"] * 0.12 + x["starts"] * 0.08), reverse=True)[:2]
+        segs = []
+        if gks:
+            segs.append("门将:" + gks[0]["tag"])
+        if atts:
+            segs.append("核心火力:" + " / ".join(a["tag"] for a in atts))
+        out["summary_str"] = " · ".join(segs)
+    except Exception:
+        pass
+    return out
+
+
+def _annotate_player_with_quant(name: str, quant_map: Dict[str, Any]) -> str:
+    low = (name or "").strip().lower()
+    by_n = (quant_map or {}).get("by_name") or {}
+    if low in by_n:
+        return by_n[low]
+    for k, v in by_n.items():
+        if len(low) >= 4 and (low in k or k in low):
+            return v
+    return name
+
+
 def investigate_external_move_reason(
     sess: requests.Session,
     m_cfg: Dict[str, Any],
@@ -2701,7 +2788,16 @@ def investigate_external_move_reason(
         red_parts.append(f"客队[{a_cn}]上轮染红停赛：{', '.join(_format_red_card_zh(x) for x in a4['last_red_cards'])}")
     red_card_line = "🟥 " + " ｜ ".join(red_parts) if red_parts else ""
 
-    # Check today's match ESPN summary (official 11v11 starters + listed injuries)
+    # Check today's match ESPN summary (official 11v11 starters + listed injuries) & official player-level stats
+    h_pquant = _fetch_cloud_team_player_quant(sess, slug, str(h_tid)) if (slug and h_tid) else {"summary_str": "", "by_name": {}}
+    a_pquant = _fetch_cloud_team_player_quant(sess, slug, str(a_tid)) if (slug and a_tid) else {"summary_str": "", "by_name": {}}
+    pq_parts = []
+    if h_pquant.get("summary_str"):
+        pq_parts.append(f"主[{h_cn}] {h_pquant['summary_str']}")
+    if a_pquant.get("summary_str"):
+        pq_parts.append(f"客[{a_cn}] {a_pquant['summary_str']}")
+    player_quant_line = "👤 现役核心球员各项数据：" + " ｜ ".join(pq_parts) if pq_parts else ""
+
     lineup_line = ""
     lineup_short_summary = ""
     espn_inj_line = ""
@@ -2723,9 +2819,10 @@ def investigate_external_move_reason(
                         for p in (r_t.get("roster") or [])
                         if p.get("starter") and (p.get("athlete") or {}).get("displayName")
                     ]
-                    if len(set(t_starters)) == 11 and tid_cur and tid_cur in (h_tid, a_tid):
+                    if len(set(t_starters)) == 11 and tid_cur and tid_cur in (str(h_tid), str(a_tid)):
                         is_home_t = tid_cur == str(h_tid)
                         ref_4 = h4 if is_home_t else a4
+                        ref_pq = h_pquant if is_home_t else a_pquant
                         t_label = f"主队[{h_cn}]" if is_home_t else f"客队[{a_cn}]"
                         prev_xi = set(ref_4.get("last_starters") or [])
                         cur_xi = set(t_starters)
@@ -2733,8 +2830,10 @@ def investigate_external_move_reason(
                             dropped = sorted(prev_xi - cur_xi)
                             added = sorted(cur_xi - prev_xi)
                             rot_counts["home" if is_home_t else "away"] = len(dropped)
+                            drop_q = [_annotate_player_with_quant(x, ref_pq) for x in dropped]
+                            add_q = [_annotate_player_with_quant(x, ref_pq) for x in added]
                             starter_diffs.append(
-                                f"{t_label}较上轮轮换{len(dropped)}人（撤下: {', '.join(dropped) or '无'}；新上: {', '.join(added) or '无'}）"
+                                f"{t_label}较上轮轮换{len(dropped)}人（撤下: {', '.join(drop_q) or '无'}；新上: {', '.join(add_q) or '无'}）"
                             )
                         else:
                             starter_diffs.append(f"{t_label}已公布首发，上轮阵容待核")
@@ -2762,11 +2861,14 @@ def investigate_external_move_reason(
                     ib_en = (ib.get("team") or {}).get("displayName") or ""
                     if ib_tid and ib_tid == str(h_tid):
                         t_zh = f"主队[{h_cn}]"
+                        ib_pq = h_pquant
                     elif ib_tid and ib_tid == str(a_tid):
                         t_zh = f"客队[{a_cn}]"
+                        ib_pq = a_pquant
                     else:
                         _, t_zh = _attribute_text_to_team(ib_en, h_cn, a_cn, eh, ea)
                         t_zh = t_zh or ib_en
+                        ib_pq = {}
                     injs = ib.get("injuries") or []
                     names = []
                     for x in injs[:6]:
@@ -2774,7 +2876,7 @@ def investigate_external_move_reason(
                         st_raw = str(x.get("status") or "").strip()
                         st_zh = ESPN_STATUS_ZH.get(st_raw.lower(), st_raw or "伤停")
                         if anm:
-                            names.append(f"{anm}({st_zh})")
+                            names.append(f"{_annotate_player_with_quant(anm, ib_pq)}({st_zh})")
                     if names:
                         inj_parts.append(f"{t_zh}: {', '.join(names)}")
                 if inj_parts:
@@ -3115,6 +3217,7 @@ def investigate_external_move_reason(
         "forward_sandwich_line": forward_sandwich_line,
         "red_card_line": red_card_line,
         "recent_form_line": recent_form_line,
+        "player_quant_line": player_quant_line,
         "dual_book_line": dual_book_line,
         "lineup_line": lineup_line,
         "espn_inj_line": espn_inj_line,
@@ -3236,11 +3339,22 @@ def detect_external_adjustment(
 
     if not _book_of(cur) or _book_of(cur) != _book_of(prev):
         return None
+    # V3.5 数据源分级铁闸：
+    # ① 500百家平均欧赔兜底源禁止触发盘口异动报警（防止滞后均值跳变误报）；
+    # ② 单零售盘 DraftKings（无 Pinnacle 尖端盘确认）严禁因午间退水后的区间均值回调误发邮件：
+    #    必须同时满足单步跳变 >= 2.0pp 且较初盘同向净突破 >= 1.9pp（或单步 >= 3.8pp 剧变）方可报警！
+    cur_book = _book_of(cur)
+    if cur_book == EU:
+        return None
+    has_pinnacle = bool(cur.get("pin_now_1x2"))
+    src_badge = "[Pinnacle尖端盘]" if has_pinnacle else "[DK单零售盘破初盘]"
+
     p_now = cur["ext_probs_pct"]
     p_prev = prev.get("ext_probs_pct") or p_now
     e_now = cur["ext_now_1x2"]
     e_prev = prev["ext_now_1x2"]
-    p_base = (base.get("ext_probs_pct") or p_prev) if _book_of(base) == _book_of(cur) else p_prev
+    p_base = (base.get("ext_probs_pct") or p_prev) if _book_of(base) == cur_book else p_prev
+    p_open_raw = _pct(cur.get("ext_open_1x2")) or p_base
 
     dh_step = round(p_now[0] - p_prev[0], 2)
     dd_step = round(p_now[1] - p_prev[1], 2)
@@ -3252,23 +3366,40 @@ def detect_external_adjustment(
     da_base = round(p_now[2] - p_base[2], 2)
     max_base_pp = max(abs(dh_base), abs(da_base))
 
-    step_th = float(th.get("ext_prob_step_pp", 1.5))
-    draw_step_th = float(th.get("ext_draw_step_pp", 2.0))
-    cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.0))
-    min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.2))
+    dh_open = round(p_now[0] - p_open_raw[0], 2) if len(p_open_raw) == 3 else dh_base
+    dd_open = round(p_now[1] - p_open_raw[1], 2) if len(p_open_raw) == 3 else dd_base
+    da_open = round(p_now[2] - p_open_raw[2], 2) if len(p_open_raw) == 3 else da_base
 
-    # 1. Direct single-step external probability jump >= 1.5pp, OR cumulative >= 2.0pp with >= 1.2pp fresh step
+    if not has_pinnacle:
+        retail_breakout = (
+            (dh_step >= 1.8 and dh_open >= 1.9)
+            or (dh_step <= -1.8 and dh_open <= -1.9)
+            or (da_step >= 1.8 and da_open >= 1.9)
+            or (da_step <= -1.8 and da_open <= -1.9)
+            or (dd_step >= 2.2 and dd_open >= 2.0)
+            or max_step_pp >= 3.8
+        )
+        if not retail_breakout:
+            return None
+
+    step_th = float(th.get("ext_prob_step_pp", 1.5)) if has_pinnacle else max(2.0, float(th.get("ext_prob_step_pp", 1.5)))
+    draw_step_th = float(th.get("ext_draw_step_pp", 2.0)) if has_pinnacle else 2.4
+    cum_th = float(th.get("ext_prob_cum_from_baseline_pp", 2.0)) if has_pinnacle else 2.3
+    min_step_with_cum = float(th.get("ext_prob_min_step_with_cum_pp", 1.2)) if has_pinnacle else 1.6
+
+    # 1. Direct single-step external probability jump, OR cumulative with fresh step
     if max_step_pp >= step_th or (max_base_pp >= cum_th and max_step_pp >= min_step_with_cum):
-        return f"外盘1X2调盘 {e_prev} -> {e_now} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp)"
+        return f"{src_badge} 1X2调盘 {e_prev} -> {e_now} (主{dh_step:+.1f}pp/客{da_step:+.1f}pp · 较初盘主{dh_open:+.1f}pp/客{da_open:+.1f}pp)"
 
-    # 1b. Pure Draw-odds anomaly compression (draw probability jumps >=2.0pp or cum >=2.5pp with >=1.4pp fresh step)
+    # 1b. Pure Draw-odds anomaly compression
     if dd_step >= draw_step_th or (dd_base >= 2.5 and dd_step >= 1.4):
-        return f"外盘平局赔率单独异常下压 {e_prev[1]:.2f} -> {e_now[1]:.2f} (平局真率本次{dd_step:+.1f}pp/较基线{dd_base:+.1f}pp)"
+        return f"{src_badge} 平局赔率异常下压 {e_prev[1]:.2f} -> {e_now[1]:.2f} (平局真率本次{dd_step:+.1f}pp/较基线{dd_base:+.1f}pp)"
 
     # 2. Decimal price move >= 0.07 on a <2.65 favorite/co-favorite side with >= 1.2pp probability shift
+    min_dec_step = 1.2 if has_pinnacle else 1.8
     for idx, side_lbl in ((0, "主胜"), (2, "客胜")):
-        if min(e_now[idx], e_prev[idx]) <= 2.65 and abs(e_now[idx] - e_prev[idx]) >= 0.07 and max_step_pp >= 1.2:
-            return f"外盘{side_lbl}赔率调整 {e_prev[idx]:.2f} -> {e_now[idx]:.2f} (真率变化 {p_now[idx]-p_prev[idx]:+.1f}pp)"
+        if min(e_now[idx], e_prev[idx]) <= 2.65 and abs(e_now[idx] - e_prev[idx]) >= 0.07 and max_step_pp >= min_dec_step:
+            return f"{src_badge} {side_lbl}赔率调整 {e_prev[idx]:.2f} -> {e_now[idx]:.2f} (真率变化 {p_now[idx]-p_prev[idx]:+.1f}pp)"
 
     # 3 & 4. Only compare AH / O/U lines across the SAME bookmaker tier (Pinnacle quarter-lines vs DK half-lines differ structurally!)
     if cur.get("ah_source") and cur["ah_source"] == prev.get("ah_source") and cur.get("ah") and prev.get("ah"):
@@ -3393,6 +3524,8 @@ def build_adjustment_email(
         if inv.get("red_card_line"):
             lines.append(f"  3) {inv['red_card_line']}")
         lines.append(f"  4) {inv['recent_form_line']}")
+        if inv.get("player_quant_line"):
+            lines.append(f"  4b) {inv['player_quant_line']}")
         lines.append(f"  5) {inv['dual_book_line']}")
         lines.append(f"  6) {inv['lineup_line']}")
         if inv.get("espn_inj_line"):
@@ -3462,6 +3595,7 @@ def build_adjustment_email(
                 {wx_html}
                 {red_html}
                 <div style="margin-top:4px;">{html_lib.escape(inv['recent_form_line'])}</div>
+                {f'<div style="margin-top:4px;color:#1e3a8a;font-weight:600;">{html_lib.escape(inv["player_quant_line"])}</div>' if inv.get("player_quant_line") else ''}
                 <div style="margin-top:4px;">{html_lib.escape(inv['dual_book_line'])}</div>
                 <div style="margin-top:4px;">{html_lib.escape(inv['lineup_line'])}</div>
                 {inj_html}
