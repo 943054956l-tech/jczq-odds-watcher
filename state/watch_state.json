@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 13:10:41 CST",
+    "ts_cst": "2026-12-27 13:30:40 CST",
     "matches": {
       "周日001": {
         "home_cn": "墨尔本城",
@@ -328,9 +328,9 @@
               1.68
             ],
             "reference": [
-              4.73,
-              4.44,
-              1.68
+              4.79,
+              4.17,
+              1.71
             ],
             "open": [
               3.95,
@@ -348,13 +348,13 @@
             },
             "ah": [
               0.75,
-              2.05,
-              1.86
+              1.99,
+              1.92
             ],
             "ou": [
-              3.0,
-              1.94,
-              1.94
+              2.75,
+              1.92,
+              1.97
             ]
           },
           "DraftKings": {
@@ -365,8 +365,8 @@
             ],
             "reference": [
               4.7,
-              4.3,
-              1.645
+              4.1,
+              1.69
             ],
             "open": [
               3.85,
@@ -1385,42 +1385,54 @@
       "away_cn": "切尔西",
       "league": "英超",
       "kickoff_cst": "2026-12-27 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
       "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
+      "pin_now_1x2": [
+        4.79,
+        4.17,
+        1.71
+      ],
+      "dk_now_1x2": [
+        4.7,
+        4.1,
+        1.69
+      ],
       "ext_open_1x2": [
         3.95,
         4.12,
         1.76
       ],
+      "odds_timeline": {
+        "open": [
+          3.95,
+          4.12,
+          1.76
+        ],
+        "peak_h_pct": 20.07,
+        "peak_a_pct": 58.5
+      },
       "ext_now_1x2": [
-        4.73,
-        4.44,
-        1.68
-      ],
-      "pin_now_1x2": [
-        4.73,
-        4.44,
-        1.68
-      ],
-      "dk_now_1x2": [
-        4.7,
-        4.3,
-        1.645
+        4.79,
+        4.17,
+        1.71
       ],
       "ext_probs_pct": [
-        20.07,
-        21.43,
-        58.5
+        19.77,
+        22.82,
+        57.4
       ],
+      "ah_source": "Pinnacle",
       "ah": [
         0.75,
-        2.06,
-        1.85
+        1.99,
+        1.92
       ],
+      "ou_source": "Pinnacle",
       "ou": [
-        3.0,
-        1.9,
-        1.98
+        2.75,
+        1.92,
+        1.97
       ],
       "jczq_open_spf": [
         4.55,
@@ -1433,14 +1445,14 @@
         2.48
       ],
       "jczq_spf": [
-        4.55,
-        4.1,
+        4.7,
+        4.0,
         1.48
       ],
       "jczq_rqspf": [
-        2.2,
-        3.55,
-        2.48
+        2.23,
+        3.36,
+        2.54
       ],
       "rq": 1,
       "en_home": "Coventry City",
@@ -1450,16 +1462,7 @@
       "espn_home_id": "388",
       "espn_away_id": "363",
       "home_record": "5-1-10",
-      "away_record": "7-2-7",
-      "odds_timeline": {
-        "open": [
-          3.95,
-          4.12,
-          1.76
-        ],
-        "peak_h_pct": 19.95,
-        "peak_a_pct": 58.46
-      }
+      "away_record": "7-2-7"
     },
     "周日004": {
       "home_cn": "圣克拉拉",
@@ -1996,7 +1999,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-27 12:50:44 CST",
+  "last_alert_sent_cst": "2026-12-27 13:30:40 CST",
   "last_alert_meta": {
     "周日006": {
       "ts_cst": "2026-12-27 12:01:03 CST",
@@ -2010,6 +2013,11 @@
     },
     "周日004": {
       "ts_cst": "2026-12-27 12:01:03 CST",
+      "has_official_xi": false,
+      "xi_checked_done": false
+    },
+    "周日003": {
+      "ts_cst": "2026-12-27 13:30:40 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     }
