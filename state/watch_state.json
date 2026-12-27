@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 12:50:44 CST",
+    "ts_cst": "2026-12-27 13:00:47 CST",
     "matches": {
       "周日001": {
         "home_cn": "墨尔本城",
@@ -61,7 +61,7 @@
           3.45,
           1.77
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Melbourne City FC",
         "en_away": "Auckland FC",
         "espn_slug": "aus.1",
@@ -109,8 +109,8 @@
                 3.55,
                 3.6
               ],
-              "t2h_minutes": 129.3,
-              "t2h_cst": "2026-12-27 12:50:44 CST"
+              "t2h_minutes": 119.2,
+              "t2h_cst": "2026-12-27 13:00:47 CST"
             },
             "ah": [
               -0.5,
@@ -183,7 +183,7 @@
           3.76,
           1.89
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Adelaide United FC",
         "en_away": "Central Coast Mariners FC",
         "espn_slug": "aus.1",
@@ -302,7 +302,7 @@
           3.55,
           2.48
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Coventry City",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -452,7 +452,7 @@
           3.35,
           1.8
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Santa Clara",
         "en_away": "Estrela",
         "espn_slug": "por.1",
@@ -562,7 +562,7 @@
           3.75,
           1.63
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Manchester United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -707,7 +707,7 @@
           3.6,
           1.96
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Crystal Palace",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -857,7 +857,7 @@
           3.4,
           1.93
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Sydney FC",
         "en_away": "Macarthur FC",
         "espn_slug": "aus.1",
@@ -960,7 +960,7 @@
           3.3,
           2.6
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -1065,7 +1065,7 @@
           3.4,
           1.68
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Gil Vicente",
         "en_away": "Arouca",
         "espn_slug": "por.1",
@@ -1172,7 +1172,7 @@
           4.15,
           2.87
         ],
-        "rq": -2,
+        "rq": null,
         "en_home": "FC Porto",
         "en_away": "C.D. Nacional",
         "espn_slug": "por.1",
@@ -1205,7 +1205,7 @@
                 17.0
               ],
               "peak_h_pct": 90.25,
-              "peak_a_pct": 3.36
+              "peak_a_pct": 3.51
             },
             "ah": [
               -2.5,
