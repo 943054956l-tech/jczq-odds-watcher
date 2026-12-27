@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 14:01:00 CST",
+    "ts_cst": "2026-12-27 14:10:32 CST",
     "matches": {
       "周日001": {
         "home_cn": "墨尔本城",
@@ -2027,6 +2027,9 @@
       "ts_cst": "2026-12-27 13:30:40 CST",
       "has_official_xi": false,
       "xi_checked_done": false
+    },
+    "周日001": {
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
