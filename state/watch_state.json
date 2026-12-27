@@ -1,144 +1,8 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 16:50:42 CST",
+    "ts_cst": "2026-12-27 17:01:04 CST",
     "matches": {
-      "周日001": {
-        "home_cn": "墨尔本城",
-        "away_cn": "奥克兰FC",
-        "league": "澳超",
-        "kickoff_cst": "2026-12-27 15:00",
-        "is_live_ext": true,
-        "ext_source": "DraftKings",
-        "ext_open_1x2": [
-          2.05,
-          3.5,
-          3.3
-        ],
-        "ext_now_1x2": [
-          2.0,
-          3.6,
-          3.5
-        ],
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          2.0,
-          3.6,
-          3.5
-        ],
-        "ext_probs_pct": [
-          47.9,
-          25.66,
-          26.44
-        ],
-        "ah": [
-          -0.5,
-          1.909,
-          1.769
-        ],
-        "ou": [
-          2.5,
-          1.769,
-          1.909
-        ],
-        "jczq_open_spf": [
-          1.76,
-          3.3,
-          3.73
-        ],
-        "jczq_open_rqspf": [
-          3.52,
-          3.45,
-          1.77
-        ],
-        "jczq_spf": [
-          1.76,
-          3.3,
-          3.73
-        ],
-        "jczq_rqspf": [
-          3.52,
-          3.45,
-          1.77
-        ],
-        "rq": -1,
-        "en_home": "Melbourne City FC",
-        "en_away": "Auckland FC",
-        "espn_slug": "aus.1",
-        "espn_event_id": "401892115",
-        "espn_home_id": "11143",
-        "espn_away_id": "22344",
-        "home_record": "3-2-2",
-        "away_record": "3-3-2",
-        "odds_timeline": {
-          "open": [
-            2.05,
-            3.5,
-            3.3
-          ],
-          "peak_h_pct": 48.16,
-          "peak_a_pct": 26.44
-        },
-        "books": {
-          "DraftKings": {
-            "first": [
-              2.0,
-              3.6,
-              3.5
-            ],
-            "reference": [
-              1.714,
-              3.8,
-              4.8
-            ],
-            "open": [
-              2.05,
-              3.5,
-              3.3
-            ],
-            "timeline": {
-              "open": [
-                2.05,
-                3.5,
-                3.3
-              ],
-              "peak_h_pct": 56.57,
-              "peak_a_pct": 26.44,
-              "t2h": [
-                2.0,
-                3.55,
-                3.6
-              ],
-              "t2h_minutes": 119.2,
-              "t2h_cst": "2026-12-27 13:00:47 CST",
-              "t60m": [
-                2.0,
-                3.55,
-                3.6
-              ],
-              "t60m_minutes": 59.0,
-              "t60m_cst": "2026-12-27 14:01:00 CST",
-              "t15m": [
-                1.714,
-                3.8,
-                4.8
-              ],
-              "t15m_minutes": 19.2,
-              "t15m_cst": "2026-12-27 14:40:48 CST"
-            },
-            "ah": [
-              -0.5,
-              1.667,
-              2.1
-            ],
-            "ou": [
-              2.5,
-              1.714,
-              2.05
-            ]
-          }
-        }
-      },
       "周日002": {
         "home_cn": "阿德莱德",
         "away_cn": "中央海岸",
@@ -534,7 +398,14 @@
                 3.6
               ],
               "peak_h_pct": 51.69,
-              "peak_a_pct": 24.38
+              "peak_a_pct": 24.38,
+              "t6h": [
+                1.909,
+                3.45,
+                4.1
+              ],
+              "t6h_minutes": 388.9,
+              "t6h_cst": "2026-12-27 17:01:04 CST"
             },
             "ah": [
               -0.5,
@@ -1272,107 +1143,6 @@
     }
   },
   "last_alerted_matches": {
-    "周日001": {
-      "home_cn": "墨尔本城",
-      "away_cn": "奥克兰FC",
-      "league": "澳超",
-      "kickoff_cst": "2026-12-27 15:00",
-      "book": "DraftKings",
-      "ext_source": "DraftKings",
-      "is_live_ext": true,
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        1.714,
-        3.8,
-        4.8
-      ],
-      "ext_open_1x2": [
-        2.05,
-        3.5,
-        3.3
-      ],
-      "odds_timeline": {
-        "open": [
-          2.05,
-          3.5,
-          3.3
-        ],
-        "peak_h_pct": 56.57,
-        "peak_a_pct": 26.44,
-        "t2h": [
-          2.0,
-          3.55,
-          3.6
-        ],
-        "t2h_minutes": 119.2,
-        "t2h_cst": "2026-12-27 13:00:47 CST",
-        "t60m": [
-          2.0,
-          3.55,
-          3.6
-        ],
-        "t60m_minutes": 59.0,
-        "t60m_cst": "2026-12-27 14:01:00 CST",
-        "t15m": [
-          1.714,
-          3.8,
-          4.8
-        ],
-        "t15m_minutes": 19.2,
-        "t15m_cst": "2026-12-27 14:40:48 CST"
-      },
-      "ext_now_1x2": [
-        1.714,
-        3.8,
-        4.8
-      ],
-      "ext_probs_pct": [
-        56.57,
-        24.38,
-        19.05
-      ],
-      "ah_source": "DraftKings",
-      "ah": [
-        -0.5,
-        1.667,
-        2.1
-      ],
-      "ou_source": "DraftKings",
-      "ou": [
-        2.5,
-        1.714,
-        2.05
-      ],
-      "jczq_open_spf": [
-        1.76,
-        3.3,
-        3.73
-      ],
-      "jczq_open_rqspf": [
-        3.52,
-        3.45,
-        1.77
-      ],
-      "jczq_spf": [
-        1.65,
-        3.35,
-        4.25
-      ],
-      "jczq_rqspf": [
-        3.18,
-        3.35,
-        1.9
-      ],
-      "rq": -1,
-      "en_home": "Melbourne City FC",
-      "en_away": "Auckland FC",
-      "espn_slug": "aus.1",
-      "espn_event_id": "401892115",
-      "espn_home_id": "11143",
-      "espn_away_id": "22344",
-      "home_record": "3-2-2",
-      "away_record": "3-3-2"
-    },
     "周日002": {
       "home_cn": "阿德莱德",
       "away_cn": "中央海岸",
@@ -2114,11 +1884,6 @@
       "ts_cst": "2026-12-27 14:20:32 CST",
       "has_official_xi": false,
       "xi_checked_done": false
-    },
-    "周日001": {
-      "ts_cst": "2026-12-27 14:40:48 CST",
-      "has_official_xi": true,
-      "xi_checked_done": true
     }
   },
   "signal_reviews": [
