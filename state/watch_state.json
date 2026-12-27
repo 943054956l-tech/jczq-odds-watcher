@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-27",
   "baseline": {
-    "ts_cst": "2026-12-27 19:01:07 CST",
+    "ts_cst": "2026-12-27 19:10:47 CST",
     "matches": {
       "周日003": {
         "home_cn": "考文垂",
@@ -65,7 +65,7 @@
           3.55,
           2.48
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Coventry City",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -229,7 +229,7 @@
           3.35,
           1.8
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Santa Clara",
         "en_away": "Estrela",
         "espn_slug": "por.1",
@@ -346,7 +346,7 @@
           3.75,
           1.63
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Manchester United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -372,9 +372,9 @@
               3.52
             ],
             "reference": [
-              2.08,
-              3.76,
-              3.52
+              2.14,
+              3.69,
+              3.49
             ],
             "open": [
               2.09,
@@ -399,13 +399,13 @@
             },
             "ah": [
               -0.5,
-              2.11,
+              2.14,
               1.81
             ],
             "ou": [
-              3.0,
-              2.07,
-              1.83
+              2.75,
+              1.85,
+              2.06
             ]
           },
           "DraftKings": {
@@ -416,8 +416,8 @@
             ],
             "reference": [
               2.05,
-              3.75,
-              3.5
+              3.65,
+              3.45
             ],
             "open": [
               2.05,
@@ -505,7 +505,7 @@
           3.6,
           1.96
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Crystal Palace",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -655,7 +655,7 @@
           3.4,
           1.93
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Sydney FC",
         "en_away": "Macarthur FC",
         "espn_slug": "aus.1",
@@ -758,7 +758,7 @@
           3.3,
           2.6
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -863,7 +863,7 @@
           3.4,
           1.68
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Gil Vicente",
         "en_away": "Arouca",
         "espn_slug": "por.1",
@@ -970,7 +970,7 @@
           4.15,
           2.87
         ],
-        "rq": -2,
+        "rq": null,
         "en_home": "FC Porto",
         "en_away": "C.D. Nacional",
         "espn_slug": "por.1",
@@ -1197,42 +1197,61 @@
       "away_cn": "诺丁汉",
       "league": "英超",
       "kickoff_cst": "2026-12-28 00:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
       "is_live_ext": true,
-      "ext_source": "Pinnacle+DK",
+      "pin_now_1x2": [
+        2.14,
+        3.69,
+        3.49
+      ],
+      "dk_now_1x2": [
+        2.05,
+        3.65,
+        3.45
+      ],
       "ext_open_1x2": [
         2.09,
         3.61,
         3.29
       ],
+      "odds_timeline": {
+        "open": [
+          2.09,
+          3.61,
+          3.29
+        ],
+        "peak_h_pct": 47.05,
+        "peak_a_pct": 28.32,
+        "t6h": [
+          2.11,
+          3.69,
+          3.58
+        ],
+        "t6h_minutes": 359.1,
+        "t6h_cst": "2026-12-27 18:30:56 CST"
+      },
       "ext_now_1x2": [
-        2.08,
-        3.76,
-        3.52
-      ],
-      "pin_now_1x2": [
-        2.08,
-        3.76,
-        3.52
-      ],
-      "dk_now_1x2": [
-        2.05,
-        3.75,
-        3.5
+        2.14,
+        3.69,
+        3.49
       ],
       "ext_probs_pct": [
-        47.05,
-        25.58,
-        27.37
+        45.9,
+        26.28,
+        27.82
       ],
+      "ah_source": "Pinnacle",
       "ah": [
         -0.5,
-        2.08,
-        1.83
+        2.14,
+        1.81
       ],
+      "ou_source": "Pinnacle",
       "ou": [
         2.75,
-        1.81,
-        2.1
+        1.85,
+        2.06
       ],
       "jczq_open_spf": [
         1.95,
@@ -1244,17 +1263,9 @@
         3.75,
         1.63
       ],
-      "jczq_spf": [
-        1.95,
-        3.35,
-        3.05
-      ],
-      "jczq_rqspf": [
-        3.85,
-        3.75,
-        1.63
-      ],
-      "rq": -1,
+      "jczq_spf": null,
+      "jczq_rqspf": null,
+      "rq": null,
       "en_home": "Manchester United",
       "en_away": "Nottingham Forest",
       "espn_slug": "eng.1",
@@ -1262,16 +1273,7 @@
       "espn_home_id": "360",
       "espn_away_id": "393",
       "home_record": "2-5-9",
-      "away_record": "4-6-6",
-      "odds_timeline": {
-        "open": [
-          2.09,
-          3.61,
-          3.29
-        ],
-        "peak_h_pct": 47.48,
-        "peak_a_pct": 27.93
-      }
+      "away_record": "4-6-6"
     },
     "周日006": {
       "home_cn": "水晶宫",
@@ -1647,7 +1649,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-27 18:50:54 CST",
+  "last_alert_sent_cst": "2026-12-27 19:10:47 CST",
   "last_alert_meta": {
     "周日006": {
       "ts_cst": "2026-12-27 12:01:03 CST",
@@ -1661,6 +1663,11 @@
     },
     "周日003": {
       "ts_cst": "2026-12-27 18:50:54 CST",
+      "has_official_xi": false,
+      "xi_checked_done": false
+    },
+    "周日005": {
+      "ts_cst": "2026-12-27 19:10:47 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     }
