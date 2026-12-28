@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-28",
   "baseline": {
-    "ts_cst": "2026-12-28 12:50:34 CST",
+    "ts_cst": "2026-12-28 13:00:49 CST",
     "matches": {
       "周一001": {
         "home_cn": "悉尼FC",
@@ -87,9 +87,9 @@
               3.85
             ],
             "reference": [
-              1.87,
-              3.7,
-              3.85
+              1.8,
+              3.8,
+              4.1
             ],
             "open": [
               1.909,
@@ -102,18 +102,18 @@
                 3.55,
                 3.55
               ],
-              "peak_h_pct": 52.53,
+              "peak_h_pct": 53.52,
               "peak_a_pct": 23.81
             },
             "ah": [
               -0.5,
-              1.8,
-              1.87
+              1.741,
+              1.952
             ],
             "ou": [
               2.5,
-              1.69,
-              2.05
+              1.645,
+              2.15
             ]
           }
         }
@@ -205,7 +205,7 @@
                 3.74,
                 1.64
               ],
-              "peak_h_pct": 17.95,
+              "peak_h_pct": 18.01,
               "peak_a_pct": 58.94
             }
           }
@@ -441,28 +441,19 @@
       "away_cn": "麦克阿瑟FC",
       "league": "澳超",
       "kickoff_cst": "2026-12-28 16:00",
-      "is_live_ext": true,
+      "book": "DraftKings",
       "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.8,
+        3.8,
+        4.1
+      ],
       "ext_open_1x2": [
         1.909,
         3.55,
         3.55
-      ],
-      "ext_now_1x2": [
-        1.87,
-        3.7,
-        3.85
-      ],
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        1.87,
-        3.7,
-        3.85
-      ],
-      "ext_probs_pct": [
-        51.36,
-        24.84,
-        23.81
       ],
       "odds_timeline": {
         "open": [
@@ -470,18 +461,30 @@
           3.55,
           3.55
         ],
-        "peak_h_pct": 51.36,
+        "peak_h_pct": 53.52,
         "peak_a_pct": 23.81
       },
+      "ext_now_1x2": [
+        1.8,
+        3.8,
+        4.1
+      ],
+      "ext_probs_pct": [
+        53.52,
+        24.18,
+        22.3
+      ],
+      "ah_source": "DraftKings",
       "ah": [
         -0.5,
-        1.8,
-        1.87
+        1.741,
+        1.952
       ],
+      "ou_source": "DraftKings",
       "ou": [
         2.5,
-        1.69,
-        2.05
+        1.645,
+        2.15
       ],
       "jczq_open_spf": [
         1.63,
@@ -494,14 +497,14 @@
         1.93
       ],
       "jczq_spf": [
-        1.63,
-        3.55,
-        4.1
+        1.67,
+        3.53,
+        3.88
       ],
       "jczq_rqspf": [
-        3.06,
+        3.11,
         3.4,
-        1.93
+        1.91
       ],
       "rq": -1,
       "en_home": "Sydney FC",
@@ -726,8 +729,14 @@
     }
   },
   "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
-  "last_alert_sent_cst": "2026-12-27 21:40:31 CST",
-  "last_alert_meta": {},
+  "last_alert_sent_cst": "2026-12-28 13:00:49 CST",
+  "last_alert_meta": {
+    "周一001": {
+      "ts_cst": "2026-12-28 13:00:49 CST",
+      "has_official_xi": false,
+      "xi_checked_done": false
+    }
+  },
   "signal_reviews": [
     {
       "sent": "2026-12-26 16:40:50 CST",
