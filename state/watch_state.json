@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-28",
   "baseline": {
-    "ts_cst": "2026-12-28 13:50:39 CST",
+    "ts_cst": "2026-12-28 14:00:56 CST",
     "matches": {
       "周一001": {
         "home_cn": "悉尼FC",
@@ -105,12 +105,12 @@
               "peak_h_pct": 54.77,
               "peak_a_pct": 23.81,
               "t2h": [
-                1.8,
-                3.8,
-                4.1
+                1.769,
+                3.9,
+                4.3
               ],
-              "t2h_minutes": 129.3,
-              "t2h_cst": "2026-12-28 13:50:39 CST"
+              "t2h_minutes": 119.1,
+              "t2h_cst": "2026-12-28 14:00:56 CST"
             },
             "ah": [
               -0.5,
@@ -439,6 +439,124 @@
             ]
           }
         }
+      },
+      "周二001": {
+        "home_cn": "墨胜利",
+        "away_cn": "惠灵顿",
+        "league": "澳超",
+        "kickoff_cst": "2026-12-29 16:45",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          2.3,
+          3.5,
+          2.9
+        ],
+        "ext_open_1x2": [
+          2.15,
+          3.7,
+          2.9
+        ],
+        "odds_timeline": {
+          "open": [
+            2.15,
+            3.7,
+            2.9
+          ],
+          "peak_h_pct": 41.29,
+          "peak_a_pct": 32.28
+        },
+        "ext_now_1x2": [
+          2.3,
+          3.5,
+          2.9
+        ],
+        "ext_probs_pct": [
+          41.29,
+          26.43,
+          32.28
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -0.5,
+          2.2,
+          1.588
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          1.714,
+          2.0
+        ],
+        "jczq_open_spf": [
+          2.01,
+          3.3,
+          2.95
+        ],
+        "jczq_open_rqspf": [
+          4.17,
+          3.8,
+          1.57
+        ],
+        "jczq_spf": [
+          2.01,
+          3.3,
+          2.95
+        ],
+        "jczq_rqspf": [
+          4.17,
+          3.8,
+          1.57
+        ],
+        "rq": -1,
+        "en_home": "Melbourne Victory",
+        "en_away": "Wellington Phoenix",
+        "espn_slug": "aus.1",
+        "espn_event_id": "401892112",
+        "espn_home_id": "5328",
+        "espn_away_id": "8352",
+        "home_record": "1-6-1",
+        "away_record": "5-1-2",
+        "books": {
+          "DraftKings": {
+            "first": [
+              2.3,
+              3.5,
+              2.9
+            ],
+            "reference": [
+              2.3,
+              3.5,
+              2.9
+            ],
+            "open": [
+              2.15,
+              3.7,
+              2.9
+            ],
+            "timeline": {
+              "open": [
+                2.15,
+                3.7,
+                2.9
+              ],
+              "peak_h_pct": 41.29,
+              "peak_a_pct": 32.28
+            },
+            "ah": [
+              -0.5,
+              2.2,
+              1.588
+            ],
+            "ou": [
+              2.5,
+              1.714,
+              2.0
+            ]
+          }
+        }
       }
     }
   },
@@ -733,9 +851,89 @@
       "espn_away_id": "3472",
       "home_record": "14-1-0",
       "away_record": "5-2-8"
+    },
+    "周二001": {
+      "home_cn": "墨胜利",
+      "away_cn": "惠灵顿",
+      "league": "澳超",
+      "kickoff_cst": "2026-12-29 16:45",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        2.3,
+        3.5,
+        2.9
+      ],
+      "ext_open_1x2": [
+        2.15,
+        3.7,
+        2.9
+      ],
+      "odds_timeline": {
+        "open": [
+          2.15,
+          3.7,
+          2.9
+        ],
+        "peak_h_pct": 41.29,
+        "peak_a_pct": 32.28
+      },
+      "ext_now_1x2": [
+        2.3,
+        3.5,
+        2.9
+      ],
+      "ext_probs_pct": [
+        41.29,
+        26.43,
+        32.28
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -0.5,
+        2.2,
+        1.588
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        1.714,
+        2.0
+      ],
+      "jczq_open_spf": [
+        2.01,
+        3.3,
+        2.95
+      ],
+      "jczq_open_rqspf": [
+        4.17,
+        3.8,
+        1.57
+      ],
+      "jczq_spf": [
+        2.01,
+        3.3,
+        2.95
+      ],
+      "jczq_rqspf": [
+        4.17,
+        3.8,
+        1.57
+      ],
+      "rq": -1,
+      "en_home": "Melbourne Victory",
+      "en_away": "Wellington Phoenix",
+      "espn_slug": "aus.1",
+      "espn_event_id": "401892112",
+      "espn_home_id": "5328",
+      "espn_away_id": "8352",
+      "home_record": "1-6-1",
+      "away_record": "5-1-2"
     }
   },
-  "last_silent_seed_cst": "2026-12-26 16:00:49 CST",
+  "last_silent_seed_cst": "2026-12-28 14:00:56 CST",
   "last_alert_sent_cst": "2026-12-28 13:00:49 CST",
   "last_alert_meta": {
     "周一001": {
