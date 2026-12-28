@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-28",
   "baseline": {
-    "ts_cst": "2026-12-28 14:40:35 CST",
+    "ts_cst": "2026-12-28 15:01:03 CST",
     "matches": {
       "周一001": {
         "home_cn": "悉尼FC",
@@ -110,7 +110,14 @@
                 4.3
               ],
               "t2h_minutes": 119.1,
-              "t2h_cst": "2026-12-28 14:00:56 CST"
+              "t2h_cst": "2026-12-28 14:00:56 CST",
+              "t60m": [
+                1.87,
+                3.8,
+                3.85
+              ],
+              "t60m_minutes": 58.9,
+              "t60m_cst": "2026-12-28 15:01:03 CST"
             },
             "ah": [
               -0.5,
@@ -939,7 +946,7 @@
     "周一001": {
       "ts_cst": "2026-12-28 13:00:49 CST",
       "has_official_xi": false,
-      "xi_checked_done": false
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
