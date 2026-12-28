@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-28",
   "baseline": {
-    "ts_cst": "2026-12-28 18:20:33 CST",
+    "ts_cst": "2026-12-28 18:30:45 CST",
     "matches": {
       "周一002": {
         "home_cn": "马里迪莫",
@@ -58,7 +58,7 @@
           3.3,
           2.6
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -91,7 +91,7 @@
                 1.64
               ],
               "peak_h_pct": 18.04,
-              "peak_a_pct": 59.41
+              "peak_a_pct": 59.42
             }
           }
         }
@@ -163,7 +163,7 @@
           3.4,
           1.68
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Gil Vicente",
         "en_away": "Arouca",
         "espn_slug": "por.1",
@@ -270,7 +270,7 @@
           4.15,
           2.87
         ],
-        "rq": null,
+        "rq": -2,
         "en_home": "FC Porto",
         "en_away": "C.D. Nacional",
         "espn_slug": "por.1",
@@ -388,7 +388,7 @@
           3.8,
           1.57
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Melbourne Victory",
         "en_away": "Wellington Phoenix",
         "espn_slug": "aus.1",
