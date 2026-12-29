@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-29",
   "baseline": {
-    "ts_cst": "2026-12-29 15:40:34 CST",
+    "ts_cst": "2026-12-29 15:50:33 CST",
     "matches": {
       "周二001": {
         "home_cn": "墨胜利",
@@ -106,7 +106,7 @@
                 2.9
               ],
               "peak_h_pct": 41.29,
-              "peak_a_pct": 32.45,
+              "peak_a_pct": 32.99,
               "t2h": [
                 2.35,
                 3.45,
@@ -1475,7 +1475,7 @@
                 3.32,
                 3.63
               ],
-              "peak_h_pct": 48.25,
+              "peak_h_pct": 48.31,
               "peak_a_pct": 25.24
             }
           }
@@ -1720,7 +1720,7 @@
                 3.59
               ],
               "peak_h_pct": 52.24,
-              "peak_a_pct": 26.04
+              "peak_a_pct": 26.08
             }
           }
         }
@@ -5281,6 +5281,9 @@
       "ts_cst": "2026-12-29 15:40:34 CST",
       "has_official_xi": false,
       "xi_checked_done": false
+    },
+    "周二001": {
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
