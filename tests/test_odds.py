@@ -195,5 +195,103 @@ class MainTests(unittest.TestCase):
         self.assertEqual(len(json.loads(w.STATE_PATH.read_bytes())["signal_reviews"]), 1)
 
 
+class StrictBuyPointTests(unittest.TestCase):
+    def _eval(self, **overrides):
+        base_kw = dict(
+            m_cfg={"jczq_num": "周二005", "league": "英冠", "home_cn": "伯恩利", "away_cn": "林肯城", "rq": -1},
+            p_now=[41.9, 28.7, 29.4],
+            dh_step=-1.5, dd_step=0.1, da_step=1.4,
+            dh_open=-2.5, dd_open=4.2, da_open=-1.7,
+            spf=[2.03, 3.20, 3.00],
+            open_spf=[2.03, 3.20, 3.00],
+            rqspf=[4.15, 3.76, 1.58],
+            ext_now=[2.33, 3.37, 3.29],
+            h4={"clean_ga_avg": 1.6, "avg_shots_against": 15.0, "low_poss_bubble": False, "last_red_cards": []},
+            a4={"clean_ga_avg": 1.65, "avg_shots_against": 13.0, "low_poss_bubble": False, "last_red_cards": []},
+            home_record="2-11-10",
+            away_record="5-7-11",
+            fair_1x2=[44.0, 26.0, 30.0],
+        )
+        base_kw.update(overrides)
+        return w._evaluate_strict_buy_point(**base_kw)
+
+    def test_tue005_leaky_bottom_underdog_dead_cat_bounce_is_vetoed(self):
+        res = self._eval()
+        self.assertEqual(res["alert_tier"], "DOG_VETO_WARN")
+        self.assertIsNone(res["result_pick"])
+        self.assertIn("否决(-1)让负买点", res["extra_tier_desc"])
+
+    def test_tue006_heavy_favorite_drop_vetoes_both_sides(self):
+        res = self._eval(
+            m_cfg={"jczq_num": "周二006", "league": "英冠", "home_cn": "米堡", "away_cn": "博尔顿", "rq": -1},
+            p_now=[68.4, 17.7, 13.9],
+            dh_step=-1.8, dd_step=0.4, da_step=1.4,
+            dh_open=-2.8, dd_open=1.4, da_open=1.4,
+            spf=[1.24, 5.10, 7.30], open_spf=[1.24, 5.10, 7.30],
+            rqspf=[1.80, 3.71, 3.18], ext_now=[1.44, 5.29, 6.67],
+            home_record="13-6-4", away_record="10-3-10",
+        )
+        self.assertEqual(res["alert_tier"], "FAV_DROP_NO_BET")
+        self.assertIsNone(res["result_pick"])
+        self.assertIn("正反皆不买", res["extra_tier_desc"])
+
+    def test_tue009_injury_ravaged_underdog_below_60pct_is_vetoed(self):
+        res = self._eval(
+            m_cfg={"jczq_num": "周二009", "league": "英冠", "home_cn": "德比郡", "away_cn": "谢菲联", "rq": 1},
+            p_now=[29.7, 28.8, 41.5],
+            dh_step=1.3, dd_step=0.3, da_step=-1.6,
+            dh_open=1.5, dd_open=0.8, da_open=-2.3,
+            spf=[3.06, 3.06, 2.06], open_spf=[3.06, 3.06, 2.06],
+            rqspf=[1.57, 3.70, 4.30], ext_now=[3.30, 3.38, 2.26],
+            h_inj_cnt=6, home_record="5-6-12", away_record="11-5-7",
+        )
+        self.assertEqual(res["alert_tier"], "DOG_VETO_WARN")
+        self.assertIsNone(res["result_pick"])
+
+    def test_tue011_genuine_unshaved_favorite_steam_passes_golden_buy(self):
+        res = self._eval(
+            m_cfg={"jczq_num": "周二011", "league": "英冠", "home_cn": "米尔沃尔", "away_cn": "朴次茅斯", "rq": -1},
+            p_now=[55.3, 25.8, 18.9],
+            dh_step=2.4, dd_step=-0.5, da_step=-1.9,
+            dh_open=5.6, dd_open=-1.3, da_open=-4.3,
+            spf=[1.93, 3.04, 3.42], open_spf=[1.93, 3.04, 3.42],
+            rqspf=[3.98, 3.55, 1.65], ext_now=[1.87, 3.62, 4.52],
+            h4={"clean_ga_avg": 0.9, "avg_shots_against": 11.5, "low_poss_bubble": False, "last_red_cards": []},
+            home_record="9-6-8", away_record="7-6-10",
+        )
+        self.assertEqual(res["alert_tier"], "GOLDEN_BUY")
+        self.assertEqual(res["result_pick"], "HOME")
+
+    def test_shaved_favorite_is_downgraded_to_warning_only(self):
+        res = self._eval(
+            m_cfg={"jczq_num": "周二014", "league": "英超", "home_cn": "埃弗顿", "away_cn": "曼城", "rq": 1},
+            p_now=[15.0, 20.3, 64.7],
+            dh_step=-1.0, dd_step=-0.5, da_step=1.5,
+            dh_open=-2.0, dd_open=-0.5, da_open=2.5,
+            spf=[4.85, 4.02, 1.37], open_spf=[4.50, 3.92, 1.51],
+            rqspf=[2.18, 3.45, 2.56], ext_now=[5.30, 4.39, 1.63],
+            a4={"clean_ga_avg": 1.0, "avg_shots_against": 9.6, "low_poss_bubble": False, "last_red_cards": []},
+            home_record="5-6-6", away_record="11-3-3",
+        )
+        self.assertEqual(res["alert_tier"], "WARNING_ONLY")
+        self.assertIsNone(res["result_pick"])
+
+    def test_email_banner_never_labels_vetoed_batch_as_buy_point(self):
+        m005 = {"jczq_num": "周二005", "league": "英冠", "home_cn": "伯恩利", "away_cn": "林肯城", "rq": -1}
+        m006 = {"jczq_num": "周二006", "league": "英冠", "home_cn": "米堡", "away_cn": "博尔顿", "rq": -1}
+        snaps = {
+            "周二005": {"ext_source": "Pinnacle", "is_live_ext": True, "ext_probs_pct": [42.0, 28.6, 29.4], "jczq_spf": [2.03, 3.2, 3.0], "jczq_rqspf": [4.15, 3.76, 1.58]},
+            "周二006": {"ext_source": "Pinnacle", "is_live_ext": True, "ext_probs_pct": [68.4, 17.7, 13.9], "jczq_spf": [1.24, 5.1, 7.3], "jczq_rqspf": [1.8, 3.71, 3.18]},
+        }
+        invs = [
+            {"code": "周二005", "match_title": "周二005", "alert_tier": "DOG_VETO_WARN", "extra_tier_desc": "弱旅禁买", "move_dir_summary": "", "odds_path_line": "", "nature_verdict": "", "recent_form_line": "", "dual_book_line": "", "lineup_line": "", "news_items": [], "lag_note": ""},
+            {"code": "周二006", "match_title": "周二006", "alert_tier": "FAV_DROP_NO_BET", "extra_tier_desc": "正反皆不买", "move_dir_summary": "", "odds_path_line": "", "nature_verdict": "", "recent_form_line": "", "dual_book_line": "", "lineup_line": "", "news_items": [], "lag_note": ""},
+        ]
+        txt, html = w.build_adjustment_email(STAMP, "体彩官网", [m005, m006], snaps, snaps, invs, {})
+        self.assertIn("均未通过买点审核", txt)
+        self.assertIn("不建议购买", html)
+        self.assertNotIn("帮我拍板这场能不能买", html)
+
+
 if __name__ == "__main__":
     unittest.main()

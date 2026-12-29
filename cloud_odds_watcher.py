@@ -2660,6 +2660,291 @@ def _annotate_player_with_quant(name: str, quant_map: Dict[str, Any]) -> str:
     return name
 
 
+def _evaluate_strict_buy_point(
+    *,
+    m_cfg: Dict[str, Any],
+    p_now: Sequence[float],
+    dh_step: float,
+    dd_step: float,
+    da_step: float,
+    dh_open: float,
+    dd_open: float,
+    da_open: float,
+    spf: Sequence[Any],
+    open_spf: Sequence[Any],
+    rqspf: Sequence[Any],
+    ext_now: Sequence[Any],
+    h4: Dict[str, Any],
+    a4: Dict[str, Any],
+    home_record: str = "",
+    away_record: str = "",
+    fair_1x2: Optional[Sequence[float]] = None,
+    weather_line: str = "",
+    is_whipsaw: bool = False,
+    h_inj_cnt: int = 0,
+    a_inj_cnt: int = 0,
+    pin_now: Optional[Sequence[Any]] = None,
+    dk_now: Optional[Sequence[Any]] = None,
+) -> Dict[str, Any]:
+    """V4.0 Strict 5-Dimension Buy-Point Confirmation Gate (Aligned with V8.0 + P3/P4 Production Model).
+
+    Eliminates 4 classes of false buy alerts:
+      1) Dead-cat bounce noise (step >= +1.2pp while cumulative move vs opener <= 0, e.g. Tue005 Lincoln);
+      2) Leaky-defense / bottom-table / injury-ravaged +1 underdogs (<60% unbeaten prob, PPG<=1.08, GA>=1.55, >=4 injuries);
+      3) Heavy-favorite drop traps where underdog ±1 unbeaten prob is still <50% (e.g. Tue006 Middlesbrough vs Bolton 31.6%);
+      4) Shaved Sporttery odds (cut >= 4.5%) or <52% Home / <56% Away naked wins without draw protection.
+    """
+    h_cn, a_cn = m_cfg.get("home_cn", "主队"), m_cfg.get("away_cn", "客队")
+    rq = m_cfg.get("rq")
+    pw, pd, pl = float(p_now[0]) / 100.0, float(p_now[1]) / 100.0, float(p_now[2]) / 100.0
+    sw, sd, sl = float(spf[0]), float(spf[1]), float(spf[2])
+    ret_h = round(pw * sw * 100.0, 1)
+    ret_d = round(pd * sd * 100.0, 1)
+    ret_a = round(pl * sl * 100.0, 1)
+
+    osw = float(open_spf[0]) if len(open_spf) == 3 else sw
+    osl = float(open_spf[2]) if len(open_spf) == 3 else sl
+    cut_h_pct = ((sw - osw) / max(osw, 1.01)) * 100.0
+    cut_a_pct = ((sl - osl) / max(osl, 1.01)) * 100.0
+
+    rq_ret_val: Optional[float] = None
+    rq_ret_txt = ""
+    if len(rqspf) == 3 and rq in (1, -1):
+        if rq == 1:
+            rq_ret_val = round((pw + pd) * float(rqspf[0]) * 100.0, 1)
+            rq_ret_txt = f" ｜ (+1)让胜@{float(rqspf[0]):.2f}（主不败{(pw+pd)*100:.1f}%，返还{rq_ret_val}%）"
+        else:
+            rq_ret_val = round((pl + pd) * float(rqspf[2]) * 100.0, 1)
+            rq_ret_txt = f" ｜ (-1)让负@{float(rqspf[2]):.2f}（客不败{(pl+pd)*100:.1f}%，返还{rq_ret_val}%）"
+
+    hw = _parse_wdl(home_record)
+    aw = _parse_wdl(away_record)
+    h_ppg = ((3.0 * hw[0] + hw[1]) / sum(hw)) if (hw and sum(hw) >= 6) else None
+    a_ppg = ((3.0 * aw[0] + aw[1]) / sum(aw)) if (aw and sum(aw) >= 6) else None
+    h_slump = bool(h_ppg is not None and h_ppg <= 1.08 and hw is not None and hw[2] >= hw[0] + 4)
+    a_slump = bool(a_ppg is not None and a_ppg <= 1.08 and aw is not None and aw[2] >= aw[0] + 4)
+
+    h_leaky = bool(
+        (h4.get("clean_ga_avg") is not None and float(h4["clean_ga_avg"]) >= 1.55)
+        or (h4.get("avg_shots_against") is not None and float(h4["avg_shots_against"]) >= 15.8)
+    )
+    a_leaky = bool(
+        (a4.get("clean_ga_avg") is not None and float(a4["clean_ga_avg"]) >= 1.55)
+        or (a4.get("avg_shots_against") is not None and float(a4["avg_shots_against"]) >= 15.8)
+    )
+    h_red = bool(h4.get("last_red_cards"))
+    a_red = bool(a4.get("last_red_cards"))
+    h_heavy_inj = h_inj_cnt >= 4
+    a_heavy_inj = a_inj_cnt >= 4
+
+    severe_wx = bool(weather_line and str(weather_line).startswith("🌧️"))
+    draw_squeeze = (dd_step >= 1.5 or dd_open >= 1.8)
+
+    # Dual-book disagreement guard: if both Pinnacle & DraftKings exist, check they don't strongly diverge (>4.5pp)
+    dual_diverge = False
+    if pin_now and dk_now and len(pin_now) == 3 and len(dk_now) == 3:
+        pp = devig_power([float(x) for x in pin_now])
+        dp = devig_power([float(x) for x in dk_now])
+        if max(abs(pp[0] - dp[0]), abs(pp[2] - dp[2])) * 100.0 >= 5.0:
+            dual_diverge = True
+
+    # Step triggers vs Cumulative Opener Steam triggers
+    home_step_in = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
+    away_step_in = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
+    draw_only_in = (dd_step >= 1.6 or (dd_step >= 1.0 and dd_open >= 2.2)) and not (home_step_in or away_step_in)
+
+    home_true_steam = ((dh_step >= 1.2 and dh_open >= 1.5) or (dh_step >= 0.8 and dh_open >= 2.4)) and (not dual_diverge)
+    away_true_steam = ((da_step >= 1.2 and da_open >= 1.5) or (da_step >= 0.8 and da_open >= 2.4)) and (not dual_diverge)
+    home_unb_steam = ((dh_step + dd_step) >= 1.3 and (dh_open + dd_open) >= 1.8 and dh_open >= -0.6) and (not dual_diverge)
+    away_unb_steam = ((da_step + dd_step) >= 1.3 and (da_open + dd_open) >= 1.8 and da_open >= -0.6) and (not dual_diverge)
+
+    alert_tier = "NORMAL"
+    result_pick: Optional[str] = None
+    golden_buy_desc = ""
+    extra_tier_desc = ""
+
+    # 0) Whipsaw reversal -> pure trap warning
+    if is_whipsaw:
+        alert_tier = "WARNING_ONLY"
+        extra_tier_desc = "外盘出现先拉后砸反转走势，资金分歧剧烈，严禁追买"
+    # 1) Heavy Favorite Drop Trap (e.g. Tue006 Middlesbrough pw=68.4% dropping -2.8pp while Bolton +1 is still only 31.6% < 50%)
+    elif pw >= 0.57 and (dh_step <= -1.1 or dh_open <= -2.2) and (pl + pd) < 0.50:
+        alert_tier = "FAV_DROP_NO_BET"
+        extra_tier_desc = (
+            f"强队主[{h_cn}]遭外盘退水退盘(较初盘{dh_open:+.1f}pp，禁追穿盘与@{sw:.2f}低赔)，"
+            f"但客[{a_cn}]不败真率仅{(pl+pd)*100:.1f}%<50%硬红线同样严禁反买，本场正反皆不买！"
+        )
+    elif pl >= 0.57 and (da_step <= -1.1 or da_open <= -2.2) and (pw + pd) < 0.50:
+        alert_tier = "FAV_DROP_NO_BET"
+        extra_tier_desc = (
+            f"强队客[{a_cn}]遭外盘退水退盘(较初盘{da_open:+.1f}pp，禁追穿盘与@{sl:.2f}低赔)，"
+            f"但主[{h_cn}]不败真率仅{(pw+pd)*100:.1f}%<50%硬红线同样严禁反买，本场正反皆不买！"
+        )
+    # 2) Pure Draw Compression -> draw moat reminder, NEVER naked 28% single draw buy!
+    elif draw_only_in:
+        alert_tier = "WARNING_ONLY"
+        extra_tier_desc = f"资金单边压缩平局(平真率{pd*100:.1f}%，较初盘{dd_open:+.1f}pp)，闷平风险极高，禁裸买独赢"
+    # 3) Home-side movement audit
+    elif home_step_in or (rq == 1 and (dh_step + dd_step) >= 1.2):
+        h_inv = len(ext_now) == 3 and sw > float(ext_now[0])
+        harm_hd = 1.0 / (1.0 / sw + 1.0 / sd)
+        ret_hd = round((pw + pd) * harm_hd * 100.0, 1)
+        if h4.get("low_poss_bubble") and not (rq == 1 and h4.get("iron_counter_shield")):
+            alert_tier = "BUBBLE_WARN"
+            extra_tier_desc = (
+                f"主[{h_cn}]近5轮中位数控球{h4.get('avg_poss')}%/射门{h4.get('avg_shots')}:{h4.get('avg_shots_against')}"
+                f"属被围殴场面泡沫，禁当稳胆追买"
+            )
+        elif (
+            home_true_steam
+            and pw >= 0.52
+            and sw >= 1.48
+            and (ret_h >= 92.0 or (h_inv and ret_h >= 90.0))
+            and cut_h_pct > -4.5
+            and (not h_slump)
+            and (not h_red)
+            and (not h_heavy_inj)
+            and (not (h4.get("clean_ga_avg") is not None and float(h4["clean_ga_avg"]) >= 1.85))
+        ):
+            if severe_wx or draw_squeeze:
+                if ret_hd >= 89.5 and (pw + pd) >= 0.75:
+                    alert_tier = "GOLDEN_BUY"
+                    result_pick = "HOME"
+                    golden_buy_desc = f"主不败[胜@{sw:.2f}+平@{sd:.2f}](真率{(pw+pd)*100:.1f}%/双选真返{ret_hd}%·🌧️雨战/防平护城河买点)"
+                else:
+                    alert_tier = "WARNING_ONLY"
+                    extra_tier_desc = f"主[{h_cn}]遇大雨/平局压缩需配防平，但[胜+平]返还{ret_hd}%偏低，不列买点"
+            else:
+                alert_tier = "GOLDEN_BUY"
+                result_pick = "HOME"
+                golden_buy_desc = f"0球主胜@{sw:.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}·已过五维硬审)"
+        elif rq == 1 and rq_ret_val is not None:
+            vetoes: List[str] = []
+            if not home_unb_steam:
+                vetoes.append(f"外盘较初盘未形成净流入(初→现主{dh_open:+.1f}pp，属回调杂波)")
+            if (pw + pd) < 0.60:
+                vetoes.append(f"主不败真率{(pw+pd)*100:.1f}%<60%稳胆线(去偏后属五五开鸡肋盘)")
+            if h_leaky:
+                vetoes.append("主队近5轮防线高危漏勺(均失≥1.55球或被射≥15.8次)，禁买漏勺受让")
+            if h_slump:
+                vetoes.append(f"主队赛季场均仅{h_ppg:.2f}分属保级弱旅，硬底盘不足")
+            if h_red or h_heavy_inj:
+                vetoes.append("主队存在红牌停赛或≥4名伤兵扎堆，阵容残缺")
+            if fair_1x2 and (float(fair_1x2[0]) + float(fair_1x2[1])) < 52.0:
+                vetoes.append("主队赛季纯战绩公允不败率<52%，基本面劣势")
+            if rq_ret_val < 91.5 or float(rqspf[0]) < 1.38:
+                vetoes.append(f"(+1)让胜返还率{rq_ret_val}%未达91.5%滞后红利线")
+            if not vetoes:
+                alert_tier = "GOLDEN_BUY"
+                result_pick = "HOME_OR_DRAW"
+                sh_t = "·🛡️防反铁盾" if h4.get("iron_counter_shield") else ""
+                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(主不败{(pw+pd)*100:.1f}%/返{rq_ret_val}%{sh_t}·已过五维硬审)"
+            else:
+                alert_tier = "DOG_VETO_WARN"
+                extra_tier_desc = f"否决(+1)让胜买点：{'；'.join(vetoes[:2])}"
+        elif cut_h_pct <= -4.5 or ret_h < 88.5:
+            alert_tier = "WARNING_ONLY"
+            extra_tier_desc = f"体彩主胜已砍水({cut_h_pct:+.1f}%，主返{ret_h}%)，无追高性价比"
+        elif pw < 0.52:
+            alert_tier = "LONGSHOT_WATCH"
+            extra_tier_desc = f"主胜真率仅{pw*100:.1f}%<52%主胆底线（不构成单挑稳胆买点，仅作盘路观察）"
+    # 4) Away-side movement audit
+    elif away_step_in or (rq == -1 and (da_step + dd_step) >= 1.2):
+        a_inv = len(ext_now) == 3 and sl > float(ext_now[2])
+        harm_ad = 1.0 / (1.0 / sl + 1.0 / sd)
+        ret_ad = round((pl + pd) * harm_ad * 100.0, 1)
+        if a4.get("low_poss_bubble") and not (rq == -1 and a4.get("iron_counter_shield")):
+            alert_tier = "BUBBLE_WARN"
+            extra_tier_desc = (
+                f"客[{a_cn}]近5轮中位数控球{a4.get('avg_poss')}%/射门{a4.get('avg_shots')}:{a4.get('avg_shots_against')}"
+                f"属被围殴场面泡沫，禁当稳胆追买"
+            )
+        elif (
+            away_true_steam
+            and pl >= 0.56
+            and sl >= 1.48
+            and (ret_a >= 92.0 or (a_inv and ret_a >= 90.0))
+            and cut_a_pct > -4.5
+            and (not a_slump)
+            and (not a_red)
+            and (not a_heavy_inj)
+            and (not (a4.get("clean_ga_avg") is not None and float(a4["clean_ga_avg"]) >= 1.85))
+        ):
+            if severe_wx or draw_squeeze:
+                if ret_ad >= 89.5 and (pl + pd) >= 0.76:
+                    alert_tier = "GOLDEN_BUY"
+                    result_pick = "AWAY"
+                    golden_buy_desc = f"客不败[负@{sl:.2f}+平@{sd:.2f}](真率{(pl+pd)*100:.1f}%/双选真返{ret_ad}%·🌧️雨战/防平护城河买点)"
+                else:
+                    alert_tier = "WARNING_ONLY"
+                    extra_tier_desc = f"客[{a_cn}]遇大雨/平局压缩需配防平，但[负+平]返还{ret_ad}%偏低，不列买点"
+            else:
+                alert_tier = "GOLDEN_BUY"
+                result_pick = "AWAY"
+                golden_buy_desc = f"0球客胜@{sl:.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}·已过五维硬审)"
+        elif rq == -1 and rq_ret_val is not None:
+            vetoes = []
+            if not away_unb_steam:
+                vetoes.append(f"外盘较初盘未形成净流入(初→现客{da_open:+.1f}pp，属回调杂波)")
+            if (pl + pd) < 0.60:
+                vetoes.append(f"客不败真率{(pl+pd)*100:.1f}%<60%稳胆线(去偏后属五五开鸡肋盘)")
+            if a_leaky:
+                vetoes.append("客队近5轮防线高危漏勺(均失≥1.55球或被射≥15.8次)，禁买漏勺受让")
+            if a_slump:
+                vetoes.append(f"客队赛季场均仅{a_ppg:.2f}分属保级弱旅，硬底盘不足")
+            if a_red or a_heavy_inj:
+                vetoes.append("客队存在红牌停赛或≥4名伤兵扎堆，阵容残缺")
+            if fair_1x2 and (float(fair_1x2[2]) + float(fair_1x2[1])) < 52.0:
+                vetoes.append("客队赛季纯战绩公允不败率<52%，基本面劣势")
+            if rq_ret_val < 91.5 or float(rqspf[2]) < 1.38:
+                vetoes.append(f"(-1)让负返还率{rq_ret_val}%未达91.5%滞后红利线")
+            if not vetoes:
+                alert_tier = "GOLDEN_BUY"
+                result_pick = "AWAY_OR_DRAW"
+                sh_t = "·🛡️防反铁盾" if a4.get("iron_counter_shield") else ""
+                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(客不败{(pl+pd)*100:.1f}%/返{rq_ret_val}%{sh_t}·已过五维硬审)"
+            else:
+                alert_tier = "DOG_VETO_WARN"
+                extra_tier_desc = f"否决(-1)让负买点：{'；'.join(vetoes[:2])}"
+        elif cut_a_pct <= -4.5 or ret_a < 88.5:
+            alert_tier = "WARNING_ONLY"
+            extra_tier_desc = f"体彩客胜已砍水({cut_a_pct:+.1f}%，客返{ret_a}%)，无追高性价比"
+        elif pl < 0.56:
+            alert_tier = "LONGSHOT_WATCH"
+            extra_tier_desc = f"客胜真率仅{pl*100:.1f}%<56%客场稳胆底线（不构成单挑买点，仅作盘路观察）"
+
+    # Build strictly consistent ev_summary (NEVER claim a vetoed/longshot option is a '高返还买点'!)
+    if alert_tier == "GOLDEN_BUY":
+        ev_summary = f"✅ 通过五维硬审买点：{golden_buy_desc}"
+    elif alert_tier in ("FAV_DROP_NO_BET", "DOG_VETO_WARN", "BUBBLE_WARN", "WARNING_ONLY", "LONGSHOT_WATCH") and extra_tier_desc:
+        ev_summary = f"🛑 买点硬审未通过：{extra_tier_desc}"
+    else:
+        ev_summary = "竞彩水位处于常规抽水区间，未触发高返稳胆买点"
+
+    spf_traj_txt = f"初{list(open_spf)}→现{list(spf)}" if (len(open_spf) == 3 and list(open_spf) != list(spf)) else f"{list(spf)}(较体彩初盘未变)"
+    if home_step_in and len(open_spf) == 3:
+        cut_h = round(sw - osw, 2)
+        cut_tag = f"🟢较体彩初盘@{osw:.2f}未砍水" if cut_h >= -0.01 else f"🔻较体彩初盘@{osw:.2f}已砍{abs(cut_h):.2f}"
+        inv_tag = "，且倒挂高于外盘！" if (len(ext_now) == 3 and sw > float(ext_now[0])) else ""
+        lag_note = f"体彩0球={spf_traj_txt}（{cut_tag} ｜ 主返{ret_h}%{inv_tag} / 客返{ret_a}%）{rq_ret_txt}"
+    elif away_step_in and len(open_spf) == 3:
+        cut_a = round(sl - osl, 2)
+        cut_tag = f"🟢较体彩初盘@{osl:.2f}未砍水" if cut_a >= -0.01 else f"🔻较体彩初盘@{osl:.2f}已砍{abs(cut_a):.2f}"
+        inv_tag = "，且倒挂高于外盘！" if (len(ext_now) == 3 and sl > float(ext_now[2])) else ""
+        lag_note = f"体彩0球={spf_traj_txt}（{cut_tag} ｜ 主返{ret_h}% / 客返{ret_a}%{inv_tag}）{rq_ret_txt}"
+    else:
+        lag_note = f"体彩0球={spf_traj_txt}（主返{ret_h}% / 客返{ret_a}%）{rq_ret_txt}"
+
+    return {
+        "alert_tier": alert_tier,
+        "result_pick": result_pick,
+        "golden_buy_desc": golden_buy_desc,
+        "extra_tier_desc": extra_tier_desc,
+        "ev_summary": ev_summary,
+        "lag_note": lag_note,
+    }
+
+
 def investigate_external_move_reason(
     sess: requests.Session,
     m_cfg: Dict[str, Any],
@@ -2803,6 +3088,8 @@ def investigate_external_move_reason(
     espn_inj_line = ""
     has_official_xi = False
     xi_comparable = False
+    h_espn_inj_cnt = 0
+    a_espn_inj_cnt = 0
 
     if slug and eid:
         try:
@@ -2870,6 +3157,10 @@ def investigate_external_move_reason(
                         t_zh = t_zh or ib_en
                         ib_pq = {}
                     injs = ib.get("injuries") or []
+                    if t_zh.startswith("主队"):
+                        h_espn_inj_cnt = max(h_espn_inj_cnt, len(injs))
+                    elif t_zh.startswith("客队"):
+                        a_espn_inj_cnt = max(a_espn_inj_cnt, len(injs))
                     names = []
                     for x in injs[:6]:
                         anm = (x.get("athlete") or {}).get("displayName", "")
@@ -3021,126 +3312,55 @@ def investigate_external_move_reason(
         lag_note = "竞彩胜平负当前报价未核实，暂停价差判断"
         alert_tier = "UNVERIFIED"
     if len(spf) == 3 and len(p_now) == 3:
-        pw, pd, pl = p_now[0] / 100.0, p_now[1] / 100.0, p_now[2] / 100.0
-        ret_h = round(pw * float(spf[0]) * 100.0, 1)
-        ret_d = round(pd * float(spf[1]) * 100.0, 1)
-        ret_a = round(pl * float(spf[2]) * 100.0, 1)
-        rq_ret_val = None
-        rq_ret_txt = ""
-        if len(rqspf) == 3:
-            if m_cfg["rq"] == 1:
-                rq_ret_val = round((pw + pd) * float(rqspf[0]) * 100.0, 1)
-                rq_ret_txt = f" ｜ (+1)让胜@{rqspf[0]:.2f}（主不败{pw*100+pd*100:.1f}%，返还{rq_ret_val}%）"
-            elif m_cfg["rq"] == -1:
-                rq_ret_val = round((pl + pd) * float(rqspf[2]) * 100.0, 1)
-                rq_ret_txt = f" ｜ (-1)让负@{rqspf[2]:.2f}（客不败{pl*100+pd*100:.1f}%，返还{rq_ret_val}%）"
-        high_ev_opts: List[str] = []
-        if ret_h >= 90.0:
-            high_ev_opts.append(f"0球主胜@{float(spf[0]):.2f}（返{ret_h}%）")
-        if ret_d >= 91.0:
-            high_ev_opts.append(f"0球平@{float(spf[1]):.2f}（返{ret_d}%）")
-        if ret_a >= 90.0:
-            high_ev_opts.append(f"0球客胜@{float(spf[2]):.2f}（返{ret_a}%）")
-        if rq_ret_val is not None and rq_ret_val >= 90.0:
-            if m_cfg["rq"] == 1:
-                high_ev_opts.append(f"(+1)让胜@{float(rqspf[0]):.2f}（返{rq_ret_val}%）")
-            elif m_cfg["rq"] == -1:
-                high_ev_opts.append(f"(-1)让负@{float(rqspf[2]):.2f}（返{rq_ret_val}%）")
-        best_ret = max(x for x in (ret_h, ret_d, ret_a, rq_ret_val) if x is not None)
-        if high_ev_opts:
-            ev_summary = f"高返还方向：{' / '.join(high_ev_opts)}（≥90%，可发给主AI终审）"
-        elif best_ret >= 87.0:
-            ev_summary = "竞彩返还率中性偏紧（87%~90%），无明显滞后捡漏"
-        else:
-            ev_summary = "竞彩已砍水（<87%），无追高性价比，仅作避雷参考"
+        h_news_inj = sum(1 for _, lbl, txt in rendered_triples if lbl.startswith("主队") and ("伤停" in txt or "停赛" in txt or "缺阵" in txt))
+        a_news_inj = sum(1 for _, lbl, txt in rendered_triples if lbl.startswith("客队") and ("伤停" in txt or "停赛" in txt or "缺阵" in txt))
+        bp_eval = _evaluate_strict_buy_point(
+            m_cfg=m_cfg,
+            p_now=p_now,
+            dh_step=dh_step,
+            dd_step=dd_step,
+            da_step=da_step,
+            dh_open=dh_open,
+            dd_open=dd_open,
+            da_open=da_open,
+            spf=spf,
+            open_spf=open_spf,
+            rqspf=rqspf,
+            ext_now=ext_now,
+            h4=h4,
+            a4=a4,
+            home_record=cur.get("home_record", ""),
+            away_record=cur.get("away_record", ""),
+            fair_1x2=fair_1x2,
+            weather_line=weather_line,
+            is_whipsaw=is_whipsaw,
+            h_inj_cnt=max(h_espn_inj_cnt, h_news_inj * 2),
+            a_inj_cnt=max(a_espn_inj_cnt, a_news_inj * 2),
+            pin_now=pin_now,
+            dk_now=dk_now,
+        )
+        alert_tier = bp_eval["alert_tier"]
+        result_pick = bp_eval["result_pick"]
+        golden_buy_desc = bp_eval["golden_buy_desc"]
+        extra_tier_desc = bp_eval["extra_tier_desc"]
+        ev_summary = bp_eval["ev_summary"]
+        lag_note = bp_eval["lag_note"]
 
-        # Directional grading (V3.4 synced with V7.4 4D model):
-        # 1) Never promote a low-possession shot-against bubble team (e.g. 12-18 Sheffield Utd) to GOLDEN_BUY -> flag BUBBLE_WARN!
-        # 2) Require true probability sovereignty (>=45% for 0球 win, >=52% for ±1 unbeaten) for GOLDEN_BUY; <45% longshots -> LONGSHOT_WATCH!
-        # 3) Append mandatory draw-moat reminder when severe kickoff weather or draw-compression is active!
-        home_backed = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
-        draw_backed = dd_step >= 1.6 or (dd_step >= 1.0 and dd_open >= 2.2)
-        away_backed = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
-        severe_wx = bool(weather_line and str(weather_line).startswith("🌧️"))
-        draw_squeeze = (dd_step >= 1.5 or dd_open >= 1.8)
-        moat_hint = "·⚠️须配防平/受让(禁裸独赢)" if (severe_wx or draw_squeeze) else ""
-
-        if is_whipsaw:
-            alert_tier = "WARNING_ONLY"
-        elif draw_backed and not (home_backed or away_backed):
-            d_inv = len(ext_now) == 3 and float(spf[1]) > float(ext_now[1])
-            if ret_d >= 91.5 or d_inv:
-                alert_tier = "GOLDEN_BUY"
-                result_pick = "DRAW"
-                golden_buy_desc = f"0球平@{float(spf[1]):.2f}(平真率{pd*100:.1f}%/返{ret_d}%{'·倒挂外盘!' if d_inv else ''}·防平补网买点)"
-            elif ret_d < 87.0:
-                alert_tier = "WARNING_ONLY"
-        elif home_backed:
-            h_inv = len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])
-            backed_rets = [ret_h] + ([rq_ret_val] if m_cfg["rq"] == 1 and rq_ret_val is not None else [])
-            h_counter_exempt = bool(m_cfg["rq"] == 1 and h4.get("iron_counter_shield"))
-            if h4.get("low_poss_bubble") and not h_counter_exempt:
-                alert_tier = "BUBBLE_WARN"
-                extra_tier_desc = f"主[{h_cn}]近5轮中位数控球{h4.get('avg_poss')}%/射门{h4.get('avg_shots')}:{h4.get('avg_shots_against')}属被围殴场面泡沫，禁当上盘稳胆追买"
-            elif (not h4.get("low_poss_bubble")) and (ret_h >= 91.5 or (h_inv and ret_h >= 89.0)) and pw >= 0.45:
-                alert_tier = "GOLDEN_BUY"
-                result_pick = "HOME"
-                golden_buy_desc = f"0球主胜@{float(spf[0]):.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}{moat_hint})"
-            elif m_cfg["rq"] == 1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pw + pd) >= 0.52:
-                alert_tier = "GOLDEN_BUY"
-                result_pick = "HOME_OR_DRAW"
-                shield_tag = "·🛡️防反铁盾受让" if h_counter_exempt else ""
-                golden_buy_desc = f"(+1)让胜@{float(rqspf[0]):.2f}(主不败{(pw+pd)*100:.1f}%/返{rq_ret_val}%{shield_tag})"
-            elif (ret_h >= 91.5 or h_inv) and pw < 0.45:
-                alert_tier = "LONGSHOT_WATCH"
-                extra_tier_desc = f"0球主胜@{float(spf[0]):.2f}(真率仅{pw*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(+1)受让或防平)"
-            elif max(backed_rets) < 87.5:
-                alert_tier = "WARNING_ONLY"
-        elif away_backed:
-            a_inv = len(ext_now) == 3 and float(spf[2]) > float(ext_now[2])
-            backed_rets = [ret_a] + ([rq_ret_val] if m_cfg["rq"] == -1 and rq_ret_val is not None else [])
-            a_counter_exempt = bool(m_cfg["rq"] == -1 and a4.get("iron_counter_shield"))
-            if a4.get("low_poss_bubble") and not a_counter_exempt:
-                alert_tier = "BUBBLE_WARN"
-                extra_tier_desc = f"客[{a_cn}]近5轮中位数控球{a4.get('avg_poss')}%/射门{a4.get('avg_shots')}:{a4.get('avg_shots_against')}属被围殴场面泡沫，禁当上盘稳胆追买"
-            elif (not a4.get("low_poss_bubble")) and (ret_a >= 91.5 or (a_inv and ret_a >= 89.0)) and pl >= 0.45:
-                alert_tier = "GOLDEN_BUY"
-                result_pick = "AWAY"
-                golden_buy_desc = f"0球客胜@{float(spf[2]):.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}{moat_hint})"
-            elif m_cfg["rq"] == -1 and rq_ret_val is not None and rq_ret_val >= 91.0 and (pl + pd) >= 0.52:
-                alert_tier = "GOLDEN_BUY"
-                result_pick = "AWAY_OR_DRAW"
-                shield_tag = "·🛡️防反铁盾受让" if a_counter_exempt else ""
-                golden_buy_desc = f"(-1)让负@{float(rqspf[2]):.2f}(客不败{(pl+pd)*100:.1f}%/返{rq_ret_val}%{shield_tag})"
-            elif (ret_a >= 91.5 or a_inv) and pl < 0.45:
-                alert_tier = "LONGSHOT_WATCH"
-                extra_tier_desc = f"0球客胜@{float(spf[2]):.2f}(真率仅{pl*100:.1f}%<45%稳胆线，属冷门异动，如需介入仅可走(-1)让负或防平)"
-            elif max(backed_rets) < 87.5:
-                alert_tier = "WARNING_ONLY"
-
-        if home_backed and len(open_spf) == 3:
-            cut_h = round(float(spf[0]) - float(open_spf[0]), 2)
-            cut_tag = f"🟢较体彩初盘@{float(open_spf[0]):.2f}未砍水" if cut_h >= -0.01 else f"🔻较体彩初盘@{float(open_spf[0]):.2f}已砍{abs(cut_h):.2f}"
-            inv_tag = "，且倒挂高于外盘！" if (len(ext_now) == 3 and float(spf[0]) > float(ext_now[0])) else ""
-            lag_note = f"体彩0球={spf_traj_txt}（{cut_tag} ｜ 主返{ret_h}%{inv_tag} / 客返{ret_a}%）{rq_ret_txt}"
-        elif away_backed and len(open_spf) == 3:
-            cut_a = round(float(spf[2]) - float(open_spf[2]), 2)
-            cut_tag = f"🟢较体彩初盘@{float(open_spf[2]):.2f}未砍水" if cut_a >= -0.01 else f"🔻较体彩初盘@{float(open_spf[2]):.2f}已砍{abs(cut_a):.2f}"
-            inv_tag = "，且倒挂高于外盘！" if (len(ext_now) == 3 and float(spf[2]) > float(ext_now[2])) else ""
-            lag_note = f"体彩0球={spf_traj_txt}（{cut_tag} ｜ 主返{ret_h}% / 客返{ret_a}%{inv_tag}）{rq_ret_txt}"
-        else:
-            lag_note = f"体彩0球={spf_traj_txt}（主返{ret_h}% / 客返{ret_a}%）{rq_ret_txt}"
-
-    # Synthesize crisp, human-grade Simplified Chinese conclusion
+    # Synthesize crisp, human-grade Simplified Chinese conclusion (strictly aligned with hard buy-point gate!)
     gemini_summary = ""
     gemini_key = (os.environ.get("GEMINI_API_KEY") or "").strip()
     if gemini_key:
+        verdict_lock = (
+            f"✅ 本场已通过五维硬审列为候选买点（{golden_buy_desc}），可提示复核。"
+            if alert_tier == "GOLDEN_BUY"
+            else f"🛑 本场已被五维风控明确否决买点资格（{extra_tier_desc or ev_summary}），第3点必须明确写【不构成买点/不建议买】，严禁暗示值得介入或推荐购买！"
+        )
         ai_prompt = (
             "你是竞彩足球盘口异动中文查因助手。请严格根据下方已核实且已分队归属的一手证据，"
             "用 3 行以内直白简体中文（不超过170字，禁止废话和机翻腔，严禁编造球员）总结：\n"
             "1. 这次外盘调整属于哪类（伤停/官宣轮换/赛程留力/回归公允位/无突发消息纯资金调水）；\n"
             "2. 具体受影响球队与球员（必须写清主队或客队）；\n"
-            "3. 竞彩当前较初盘砍没砍水、返还率值不值得留意。\n\n"
+            f"3. 买点终审结论（必须100%服从以下硬风控裁决，严禁违背）：{verdict_lock}\n\n"
             f"比赛：{code} [{m_cfg['league']}] {h_cn} vs {a_cn} ｜ {move_dir_summary}\n"
             f"{nature_verdict}\n{timeline_line}\n{cup_load_line}\n{forward_sandwich_line}\n{weather_line}\n{red_card_line}\n{lineup_line}\n{espn_inj_line}\n"
             f"精选伤停线索：{' || '.join(merged_news) if merged_news else '无近72h新增突发伤停报道'}\n竞彩：{lag_note}（{ev_summary}）"
@@ -3473,6 +3693,22 @@ def build_adjustment_email(
                 f"{html_lib.escape(tier_badge_txt)}</div>"
             )
             card_border = "#16a34a"
+        elif tier == "FAV_DROP_NO_BET":
+            tier_badge_txt = f"🛑 [强队退盘排雷·正反皆不买] {inv.get('extra_tier_desc', '强队退水禁追，下盘胜率不足亦禁反买')}"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#fee2e2;border:1px solid #b91c1c;color:#7f1d1d;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#b91c1c"
+        elif tier == "DOG_VETO_WARN":
+            tier_badge_txt = f"⚠️ [残阵/漏勺排雷·禁买受让] {inv.get('extra_tier_desc', '下盘未过防线/实力/净流入五维硬审，不列买点')}"
+            tier_badge_html = (
+                f"<div style='display:inline-block;background:#ffedd5;border:1px solid #ea580c;color:#7c2d12;"
+                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"{html_lib.escape(tier_badge_txt)}</div>"
+            )
+            card_border = "#ea580c"
         elif tier == "BUBBLE_WARN":
             tier_badge_txt = f"🫧 [场面泡沫·慎追预警] {inv.get('extra_tier_desc', '受捧方近期中位数控球射门严重劣势，禁入稳胆')}"
             tier_badge_html = (
@@ -3482,7 +3718,7 @@ def build_adjustment_email(
             )
             card_border = "#dc2626"
         elif tier == "LONGSHOT_WATCH":
-            tier_badge_txt = f"👀 [冷门异动提醒] {inv.get('extra_tier_desc', '受捧侧真胜率未达45%稳胆底盘，勿当裸主胆')}"
+            tier_badge_txt = f"👀 [非稳胆盘路观察] {inv.get('extra_tier_desc', '受捧侧真胜率未达主胆底线，不列买点')}"
             tier_badge_html = (
                 f"<div style='display:inline-block;background:#f3e8ff;border:1px solid #9333ea;color:#581c87;"
                 f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
@@ -3490,7 +3726,8 @@ def build_adjustment_email(
             )
             card_border = "#9333ea"
         elif tier == "WARNING_ONLY":
-            tier_badge_txt = "⚠️ [纯排雷预警] 请检查返还率和走势反转风险"
+            w_desc = inv.get("extra_tier_desc") or "请检查返还率已砍水或走势反转风险，不建议追买"
+            tier_badge_txt = f"⚠️ [纯排雷预警·不建议买] {w_desc}"
             tier_badge_html = (
                 f"<div style='display:inline-block;background:#fef3c7;border:1px solid #d97706;color:#78350f;"
                 f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
@@ -3498,7 +3735,7 @@ def build_adjustment_email(
             )
             card_border = "#d97706"
         else:
-            tier_badge_txt = "报价不全，仅作信息提醒" if tier == "UNVERIFIED" else "📡 [常规异动观察]"
+            tier_badge_txt = "报价不全，仅作信息提醒" if tier == "UNVERIFIED" else "📡 [常规异动观察·未达买点]"
             tier_badge_html = (
                 f"<div style='display:inline-block;background:#eff6ff;border:1px solid #3b82f6;color:#1e40af;"
                 f"font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
@@ -3653,15 +3890,34 @@ def build_adjustment_email(
             """
         )
 
-    ask_cmd = f"刚收到云端外盘异动查因邮件（异动场次：{', '.join(moved_codes)}），结合查到的原因帮我拍板这场能不能买！"
+    golden_codes = [inv["code"] for inv in investigations if inv.get("alert_tier") == "GOLDEN_BUY"]
+    veto_codes = [inv["code"] for inv in investigations if inv.get("alert_tier") != "GOLDEN_BUY"]
+    if golden_codes:
+        ask_cmd = f"刚收到云端高返买点候选邮件（通过五维初审场次：{', '.join(golden_codes)}），结合查到的原因帮我拍板这场能不能买！"
+        veto_note_html = (
+            f"<div style='margin-top:6px;color:#991b1b;font-weight:600;'>🛑 同批已否决纯排雷场次（不建议买）：{html_lib.escape(', '.join(veto_codes))}</div>"
+            if veto_codes
+            else ""
+        )
+        top_decision_box_html = f"""
+      <div style="background:#f0fdf4;border:1px dashed #16a34a;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#14532d;">
+        <b>🔥 本批检出通过五维初审的候选买点（{html_lib.escape(', '.join(golden_codes))}），复制下面这句发给 AI 终审拍板：</b><br>
+        <code style="display:block;margin-top:4px;background:#dcfce7;padding:6px 8px;border-radius:4px;color:#14532d;">{html_lib.escape(ask_cmd)}</code>
+        {veto_note_html}
+      </div>"""
+        lines.insert(3, f"✅ 通过五维初审候选买点：{', '.join(golden_codes)}" + (f" ｜ 🛑 同批排雷不买：{', '.join(veto_codes)}" if veto_codes else ""))
+    else:
+        top_decision_box_html = f"""
+      <div style="background:#fef2f2;border:1px solid #dc2626;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#7f1d1d;">
+        <b>🛑 云端五维买点硬审结论：本批异动（{html_lib.escape(', '.join(moved_codes) or '无')}）均未通过买点审核，全部属于【避坑排雷提醒】，不建议购买！（无需下注）</b>
+      </div>"""
+        lines.insert(3, f"🛑 五维买点硬审结论：本批异动（{', '.join(moved_codes) or '无'}）均未通过买点审核，属纯排雷提醒，不建议购买！")
+
     html_body = f"""
     <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:740px;margin:0 auto;color:#111827;line-height:1.5;">
       <h2 style="margin-bottom:4px;color:#1d4ed8;">{html_lib.escape(hdr_title)}</h2>
       <p style="margin:2px 0;color:#4b5563;font-size:12.5px;">检测时间 {now_str} ｜ 数据源 {html_lib.escape(jczq_src)} + {html_lib.escape(coverage)}</p>
-      <div style="background:#fff7ed;border:1px dashed #f97316;border-radius:8px;padding:10px 14px;margin:10px 0;font-size:13px;color:#9a3412;">
-        <b>📋 需要终审买点时，复制下面这句发给 AI：</b><br>
-        <code style="display:block;margin-top:4px;background:#ffedd5;padding:6px 8px;border-radius:4px;color:#7c2d12;">{html_lib.escape(ask_cmd)}</code>
-      </div>
+      {top_decision_box_html}
       {''.join(inv_cards_html)}
       <h3 style="font-size:14px;margin:18px 0 6px;">📊 {board} {len(all_matches)} 场外盘与竞彩SP对照表</h3>
       <table style="border-collapse:collapse;width:100%;font-size:12px;">
@@ -3961,25 +4217,26 @@ def main() -> int:
         moved_brief += f" 等{len(adjusted_matches)}场"
 
     has_xi_rot_trig = any("官宣11v11首发首次出炉" in (trigger_map.get(inv["code"], "")) for inv in investigations)
+    golden_invs = [inv for inv in investigations if inv.get("alert_tier") == "GOLDEN_BUY"]
+    veto_cnt = len(investigations) - len(golden_invs)
     if is_test_mode:
         subject = f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
-    elif any(inv.get("alert_tier") == "GOLDEN_BUY" for inv in investigations):
-        golden_tags = " / ".join(
-            f"{inv['code']}{inv.get('golden_buy_desc', '')}"
-            for inv in investigations
-            if inv.get("alert_tier") == "GOLDEN_BUY"
-        )
-        subject = f"🔥 [黄金时间差买点!] {golden_tags} 外盘先动体彩未砍"
+    elif golden_invs:
+        golden_tags = " / ".join(f"{inv['code']}{inv.get('golden_buy_desc', '')}" for inv in golden_invs)
+        extra_v = f" (另含{veto_cnt}场排雷不买)" if veto_cnt > 0 else ""
+        subject = f"🔥 [高返黄金买点!] {golden_tags} 外盘先动体彩未砍{extra_v}"
     elif has_xi_rot_trig:
-        subject = f"📋 [官宣首发大轮换预警!] {moved_brief} (速查体彩滞后水口)"
+        subject = f"📋 [官宣首发大轮换预警·无直接买点] {moved_brief} (核查持仓避险)"
+    elif any(inv.get("alert_tier") in ("FAV_DROP_NO_BET", "DOG_VETO_WARN") for inv in investigations):
+        subject = f"🛑 [盘口异动排雷·本批无买点] {moved_brief} (未过五维硬审·不建议买)"
     elif any(inv.get("alert_tier") == "BUBBLE_WARN" for inv in investigations):
-        subject = f"🫧 [场面泡沫·慎追预警] {moved_brief} (受捧方低控球被围殴·禁当稳胆追)"
+        subject = f"🫧 [场面泡沫排雷·本批无买点] {moved_brief} (低控球被围殴·禁追)"
     elif any(inv.get("alert_tier") == "LONGSHOT_WATCH" for inv in investigations):
-        subject = f"👀 [冷门资金异动提醒] {moved_brief} (未达45%稳胆线·仅看受让/防平)"
+        subject = f"👀 [非稳胆异动观察·无买点] {moved_brief} (胜率未达稳胆底线)"
     elif all(inv.get("alert_tier") == "WARNING_ONLY" for inv in investigations):
-        subject = f"⚠️ [外盘异动排雷] {moved_brief} (体彩已砍水·防反方向踩雷)"
+        subject = f"⚠️ [外盘异动排雷·无买点] {moved_brief} (体彩已砍水或走势反转)"
     else:
-        subject = f"📡 [外盘异动+原因排查] {moved_brief} 外盘调整归因报告"
+        subject = f"📡 [外盘异动观察·无买点] {moved_brief} 外盘调整归因报告"
 
     text_body, html_body = build_adjustment_email(
         now_str=now_str,
