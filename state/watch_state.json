@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-30",
   "baseline": {
-    "ts_cst": "2026-12-30 15:20:34 CST",
+    "ts_cst": "2026-12-30 15:40:40 CST",
     "matches": {
       "周三001": {
         "home_cn": "布里斯班",
@@ -113,7 +113,14 @@
                 3.95
               ],
               "t2h_minutes": 119.4,
-              "t2h_cst": "2026-12-30 14:40:34 CST"
+              "t2h_cst": "2026-12-30 14:40:34 CST",
+              "t60m": [
+                1.833,
+                3.8,
+                3.95
+              ],
+              "t60m_minutes": 59.3,
+              "t60m_cst": "2026-12-30 15:40:40 CST"
             },
             "ah": [
               -0.5,
@@ -2230,6 +2237,9 @@
       "ts_cst": "2026-12-30 14:20:34 CST",
       "has_official_xi": false,
       "xi_checked_done": false
+    },
+    "周三001": {
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
