@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-30",
   "baseline": {
-    "ts_cst": "2026-12-30 16:40:33 CST",
+    "ts_cst": "2026-12-30 16:50:36 CST",
     "matches": {
       "周三001": {
         "home_cn": "布里斯班",
@@ -216,7 +216,7 @@
           3.4,
           2.4
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Manchester United",
         "en_away": "Sunderland",
         "espn_slug": "eng.1",
@@ -364,7 +364,7 @@
           3.55,
           2.8
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Coventry City",
         "en_away": "Brentford",
         "espn_slug": "eng.1",
@@ -512,7 +512,7 @@
           3.6,
           3.42
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Crystal Palace",
         "en_away": "AFC Bournemouth",
         "espn_slug": "eng.1",
@@ -529,9 +529,9 @@
               2.02
             ],
             "reference": [
-              3.85,
-              3.69,
-              2.0
+              3.61,
+              3.71,
+              2.07
             ],
             "open": [
               3.37,
@@ -544,17 +544,17 @@
                 3.62,
                 2.05
               ],
-              "peak_h_pct": 26.7,
+              "peak_h_pct": 26.71,
               "peak_a_pct": 49.68
             },
             "ah": [
               0.5,
-              1.91,
-              2.0
+              1.87,
+              2.04
             ],
             "ou": [
               2.75,
-              2.0,
+              1.99,
               1.89
             ]
           },
@@ -565,8 +565,8 @@
               2.0
             ],
             "reference": [
+              3.6,
               3.65,
-              3.7,
               2.0
             ],
             "open": [
@@ -660,7 +660,7 @@
           3.6,
           1.65
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Newcastle United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -808,7 +808,7 @@
           3.35,
           2.19
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Fulham",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -956,7 +956,7 @@
           4.2,
           4.3
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Aston Villa",
         "en_away": "Liverpool",
         "espn_slug": "eng.1",
@@ -1104,7 +1104,7 @@
           3.5,
           2.42
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Ipswich Town",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -1236,7 +1236,7 @@
           4.0,
           5.4
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -1344,7 +1344,7 @@
           3.42,
           2.85
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Central Coast Mariners FC",
         "en_away": "Melbourne City FC",
         "espn_slug": "aus.1",
@@ -1666,13 +1666,13 @@
       "ext_source": "Pinnacle",
       "is_live_ext": true,
       "pin_now_1x2": [
-        3.85,
-        3.69,
-        2.0
+        3.61,
+        3.71,
+        2.07
       ],
       "dk_now_1x2": [
+        3.6,
         3.65,
-        3.7,
         2.0
       ],
       "ext_open_1x2": [
@@ -1686,29 +1686,29 @@
           3.62,
           2.05
         ],
-        "peak_h_pct": 26.7,
+        "peak_h_pct": 26.71,
         "peak_a_pct": 49.68
       },
       "ext_now_1x2": [
-        3.85,
-        3.69,
-        2.0
+        3.61,
+        3.71,
+        2.07
       ],
       "ext_probs_pct": [
-        24.95,
-        26.07,
-        48.98
+        26.71,
+        25.97,
+        47.32
       ],
       "ah_source": "Pinnacle",
       "ah": [
         0.5,
-        1.91,
-        2.0
+        1.87,
+        2.04
       ],
       "ou_source": "Pinnacle",
       "ou": [
         2.75,
-        2.0,
+        1.99,
         1.89
       ],
       "jczq_open_spf": [
@@ -1722,14 +1722,14 @@
         3.42
       ],
       "jczq_spf": [
-        3.38,
-        3.27,
-        1.86
+        3.35,
+        3.18,
+        1.9
       ],
       "jczq_rqspf": [
-        1.69,
-        3.6,
-        3.7
+        1.66,
+        3.65,
+        3.8
       ],
       "rq": 1,
       "en_home": "Crystal Palace",
@@ -2219,7 +2219,7 @@
     }
   },
   "last_silent_seed_cst": "2026-12-29 12:01:04 CST",
-  "last_alert_sent_cst": "2026-12-30 16:10:36 CST",
+  "last_alert_sent_cst": "2026-12-30 16:50:36 CST",
   "last_alert_meta": {
     "周三008": {
       "ts_cst": "2026-12-30 13:10:34 CST",
@@ -2242,7 +2242,7 @@
       "xi_checked_done": false
     },
     "周三004": {
-      "ts_cst": "2026-12-30 13:30:47 CST",
+      "ts_cst": "2026-12-30 16:50:36 CST",
       "has_official_xi": false,
       "xi_checked_done": false
     },
