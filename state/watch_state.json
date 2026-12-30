@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-30",
   "baseline": {
-    "ts_cst": "2026-12-30 16:10:36 CST",
+    "ts_cst": "2026-12-30 16:20:35 CST",
     "matches": {
       "周三001": {
         "home_cn": "布里斯班",
@@ -73,7 +73,7 @@
           3.6,
           1.83
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Brisbane Roar FC",
         "en_away": "Perth Glory FC",
         "espn_slug": "aus.1",
@@ -120,7 +120,14 @@
                 3.95
               ],
               "t60m_minutes": 59.3,
-              "t60m_cst": "2026-12-30 15:40:40 CST"
+              "t60m_cst": "2026-12-30 15:40:40 CST",
+              "t15m": [
+                2.0,
+                3.65,
+                3.55
+              ],
+              "t15m_minutes": 19.4,
+              "t15m_cst": "2026-12-30 16:20:35 CST"
             },
             "ah": [
               -0.5,
@@ -209,7 +216,7 @@
           3.4,
           2.4
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Manchester United",
         "en_away": "Sunderland",
         "espn_slug": "eng.1",
@@ -357,7 +364,7 @@
           3.55,
           2.8
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Coventry City",
         "en_away": "Brentford",
         "espn_slug": "eng.1",
@@ -505,7 +512,7 @@
           3.6,
           3.42
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Crystal Palace",
         "en_away": "AFC Bournemouth",
         "espn_slug": "eng.1",
@@ -653,7 +660,7 @@
           3.6,
           1.65
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Newcastle United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -801,7 +808,7 @@
           3.35,
           2.19
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Fulham",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -949,7 +956,7 @@
           4.2,
           4.3
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Aston Villa",
         "en_away": "Liverpool",
         "espn_slug": "eng.1",
@@ -1097,7 +1104,7 @@
           3.5,
           2.42
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Ipswich Town",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -1229,7 +1236,7 @@
           4.0,
           5.4
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -1337,7 +1344,7 @@
           3.42,
           2.85
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Central Coast Mariners FC",
         "en_away": "Melbourne City FC",
         "espn_slug": "aus.1",
