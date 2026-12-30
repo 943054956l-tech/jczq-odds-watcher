@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-30",
   "baseline": {
-    "ts_cst": "2026-12-30 16:30:48 CST",
+    "ts_cst": "2026-12-30 16:40:33 CST",
     "matches": {
       "周三001": {
         "home_cn": "布里斯班",
@@ -73,7 +73,7 @@
           3.6,
           1.83
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Brisbane Roar FC",
         "en_away": "Perth Glory FC",
         "espn_slug": "aus.1",
@@ -106,7 +106,7 @@
                 3.65
               ],
               "peak_h_pct": 52.54,
-              "peak_a_pct": 26.3,
+              "peak_a_pct": 27.28,
               "t2h": [
                 1.833,
                 3.8,
@@ -216,7 +216,7 @@
           3.4,
           2.4
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Manchester United",
         "en_away": "Sunderland",
         "espn_slug": "eng.1",
@@ -364,7 +364,7 @@
           3.55,
           2.8
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Coventry City",
         "en_away": "Brentford",
         "espn_slug": "eng.1",
@@ -512,7 +512,7 @@
           3.6,
           3.42
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Crystal Palace",
         "en_away": "AFC Bournemouth",
         "espn_slug": "eng.1",
@@ -660,7 +660,7 @@
           3.6,
           1.65
         ],
-        "rq": -1,
+        "rq": null,
         "en_home": "Newcastle United",
         "en_away": "Nottingham Forest",
         "espn_slug": "eng.1",
@@ -808,7 +808,7 @@
           3.35,
           2.19
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Fulham",
         "en_away": "Arsenal",
         "espn_slug": "eng.1",
@@ -956,7 +956,7 @@
           4.2,
           4.3
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Aston Villa",
         "en_away": "Liverpool",
         "espn_slug": "eng.1",
@@ -1104,7 +1104,7 @@
           3.5,
           2.42
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Ipswich Town",
         "en_away": "Chelsea",
         "espn_slug": "eng.1",
@@ -1236,7 +1236,7 @@
           4.0,
           5.4
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "",
         "en_away": "",
         "espn_slug": "por.1",
@@ -1344,7 +1344,7 @@
           3.42,
           2.85
         ],
-        "rq": 1,
+        "rq": null,
         "en_home": "Central Coast Mariners FC",
         "en_away": "Melbourne City FC",
         "espn_slug": "aus.1",
