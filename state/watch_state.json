@@ -1,147 +1,8 @@
 {
   "watch_date": "2026-12-30",
   "baseline": {
-    "ts_cst": "2026-12-30 18:30:54 CST",
+    "ts_cst": "2026-12-30 18:40:34 CST",
     "matches": {
-      "周三001": {
-        "home_cn": "布里斯班",
-        "away_cn": "珀斯",
-        "league": "澳超",
-        "kickoff_cst": "2026-12-30 16:40",
-        "book": "DraftKings",
-        "ext_source": "DraftKings",
-        "is_live_ext": true,
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          1.87,
-          3.7,
-          3.7
-        ],
-        "ext_open_1x2": [
-          1.87,
-          3.65,
-          3.65
-        ],
-        "odds_timeline": {
-          "open": [
-            1.87,
-            3.65,
-            3.65
-          ],
-          "peak_h_pct": 51.02,
-          "peak_a_pct": 24.49
-        },
-        "ext_now_1x2": [
-          1.87,
-          3.7,
-          3.7
-        ],
-        "ext_probs_pct": [
-          51.02,
-          24.49,
-          24.49
-        ],
-        "ah_source": "DraftKings",
-        "ah": [
-          -0.5,
-          1.8,
-          1.87
-        ],
-        "ou_source": "DraftKings",
-        "ou": [
-          2.5,
-          1.714,
-          2.0
-        ],
-        "jczq_open_spf": [
-          1.7,
-          3.54,
-          3.72
-        ],
-        "jczq_open_rqspf": [
-          3.17,
-          3.6,
-          1.83
-        ],
-        "jczq_spf": [
-          1.7,
-          3.54,
-          3.72
-        ],
-        "jczq_rqspf": [
-          3.17,
-          3.6,
-          1.83
-        ],
-        "rq": null,
-        "en_home": "Brisbane Roar FC",
-        "en_away": "Perth Glory FC",
-        "espn_slug": "aus.1",
-        "espn_event_id": "401892111",
-        "espn_home_id": "5326",
-        "espn_away_id": "5322",
-        "home_record": "4-2-1",
-        "away_record": "2-1-5",
-        "books": {
-          "DraftKings": {
-            "first": [
-              1.87,
-              3.7,
-              3.7
-            ],
-            "reference": [
-              2.0,
-              3.65,
-              3.55
-            ],
-            "open": [
-              1.87,
-              3.65,
-              3.65
-            ],
-            "timeline": {
-              "open": [
-                1.87,
-                3.65,
-                3.65
-              ],
-              "peak_h_pct": 52.54,
-              "peak_a_pct": 27.28,
-              "t2h": [
-                1.833,
-                3.8,
-                3.95
-              ],
-              "t2h_minutes": 119.4,
-              "t2h_cst": "2026-12-30 14:40:34 CST",
-              "t60m": [
-                1.833,
-                3.8,
-                3.95
-              ],
-              "t60m_minutes": 59.3,
-              "t60m_cst": "2026-12-30 15:40:40 CST",
-              "t15m": [
-                2.0,
-                3.65,
-                3.55
-              ],
-              "t15m_minutes": 19.4,
-              "t15m_cst": "2026-12-30 16:20:35 CST"
-            },
-            "ah": [
-              -0.5,
-              1.909,
-              1.8
-            ],
-            "ou": [
-              2.5,
-              1.714,
-              2.05
-            ]
-          }
-        }
-      },
       "周三002": {
         "home_cn": "曼联",
         "away_cn": "桑德兰",
@@ -728,7 +589,7 @@
                 3.55,
                 3.25
               ],
-              "peak_h_pct": 46.95,
+              "peak_h_pct": 48.28,
               "peak_a_pct": 27.67
             }
           }
@@ -1395,100 +1256,6 @@
     }
   },
   "last_alerted_matches": {
-    "周三001": {
-      "home_cn": "布里斯班",
-      "away_cn": "珀斯",
-      "league": "澳超",
-      "kickoff_cst": "2026-12-30 16:40",
-      "book": "DraftKings",
-      "ext_source": "DraftKings",
-      "is_live_ext": true,
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        2.0,
-        3.65,
-        3.55
-      ],
-      "ext_open_1x2": [
-        1.87,
-        3.65,
-        3.65
-      ],
-      "odds_timeline": {
-        "open": [
-          1.87,
-          3.65,
-          3.65
-        ],
-        "peak_h_pct": 52.54,
-        "peak_a_pct": 26.3,
-        "t2h": [
-          1.833,
-          3.8,
-          3.95
-        ],
-        "t2h_minutes": 119.4,
-        "t2h_cst": "2026-12-30 14:40:34 CST",
-        "t60m": [
-          1.833,
-          3.8,
-          3.95
-        ],
-        "t60m_minutes": 59.3,
-        "t60m_cst": "2026-12-30 15:40:40 CST"
-      },
-      "ext_now_1x2": [
-        2.0,
-        3.65,
-        3.55
-      ],
-      "ext_probs_pct": [
-        48.16,
-        25.54,
-        26.3
-      ],
-      "ah_source": "DraftKings",
-      "ah": [
-        -0.5,
-        1.909,
-        1.8
-      ],
-      "ou_source": "DraftKings",
-      "ou": [
-        2.5,
-        1.714,
-        2.05
-      ],
-      "jczq_open_spf": [
-        1.7,
-        3.54,
-        3.72
-      ],
-      "jczq_open_rqspf": [
-        3.17,
-        3.6,
-        1.83
-      ],
-      "jczq_spf": [
-        1.77,
-        3.35,
-        3.62
-      ],
-      "jczq_rqspf": [
-        3.62,
-        3.4,
-        1.76
-      ],
-      "rq": -1,
-      "en_home": "Brisbane Roar FC",
-      "en_away": "Perth Glory FC",
-      "espn_slug": "aus.1",
-      "espn_event_id": "401892111",
-      "espn_home_id": "5326",
-      "espn_away_id": "5322",
-      "home_record": "4-2-1",
-      "away_record": "2-1-5"
-    },
     "周三002": {
       "home_cn": "曼联",
       "away_cn": "桑德兰",
@@ -2250,11 +2017,6 @@
       "ts_cst": "2026-12-30 14:20:34 CST",
       "has_official_xi": false,
       "xi_checked_done": false
-    },
-    "周三001": {
-      "ts_cst": "2026-12-30 16:00:53 CST",
-      "has_official_xi": true,
-      "xi_checked_done": true
     }
   },
   "signal_reviews": [
