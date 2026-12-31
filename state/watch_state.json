@@ -1,7 +1,7 @@
 {
   "watch_date": "2026-12-31",
   "baseline": {
-    "ts_cst": "2026-12-31 12:50:44 CST",
+    "ts_cst": "2026-12-31 13:50:33 CST",
     "matches": {
       "周四001": {
         "home_cn": "中央海岸",
@@ -106,7 +106,14 @@
                 1.8
               ],
               "peak_h_pct": 19.7,
-              "peak_a_pct": 59.72
+              "peak_a_pct": 59.72,
+              "t2h": [
+                4.9,
+                4.2,
+                1.625
+              ],
+              "t2h_minutes": 129.4,
+              "t2h_cst": "2026-12-31 13:50:33 CST"
             },
             "ah": [
               0.5,
@@ -386,6 +393,990 @@
             }
           }
         }
+      },
+      "周五002": {
+        "home_cn": "米尔沃尔",
+        "away_cn": "伍尔弗汉普顿",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 20:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.44,
+          3.66,
+          2.07
+        ],
+        "dk_now_1x2": [
+          3.4,
+          3.65,
+          2.1
+        ],
+        "ext_open_1x2": [
+          3.75,
+          3.67,
+          1.92
+        ],
+        "odds_timeline": {
+          "open": [
+            3.75,
+            3.67,
+            1.92
+          ],
+          "peak_h_pct": 27.49,
+          "peak_a_pct": 46.75
+        },
+        "ext_now_1x2": [
+          3.44,
+          3.66,
+          2.07
+        ],
+        "ext_probs_pct": [
+          27.49,
+          25.77,
+          46.75
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.25,
+          2.08,
+          1.81
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.85,
+          2.01
+        ],
+        "jczq_open_spf": [
+          3.15,
+          3.2,
+          1.97
+        ],
+        "jczq_open_rqspf": [
+          1.63,
+          3.72,
+          3.9
+        ],
+        "jczq_spf": [
+          3.15,
+          3.2,
+          1.97
+        ],
+        "jczq_rqspf": [
+          1.63,
+          3.72,
+          3.9
+        ],
+        "rq": 1,
+        "en_home": "Millwall",
+        "en_away": "Wolverhampton Wanderers",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879660",
+        "espn_home_id": "391",
+        "espn_away_id": "380",
+        "home_record": "8-6-10",
+        "away_record": "12-8-4",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.44,
+              3.66,
+              2.07
+            ],
+            "reference": [
+              3.44,
+              3.66,
+              2.07
+            ],
+            "open": [
+              3.75,
+              3.67,
+              1.92
+            ],
+            "timeline": {
+              "open": [
+                3.75,
+                3.67,
+                1.92
+              ],
+              "peak_h_pct": 27.49,
+              "peak_a_pct": 46.75
+            },
+            "ah": [
+              0.25,
+              2.08,
+              1.81
+            ],
+            "ou": [
+              2.5,
+              1.85,
+              2.01
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.4,
+              3.65,
+              2.1
+            ],
+            "reference": [
+              3.4,
+              3.65,
+              2.1
+            ],
+            "open": [
+              3.6,
+              3.7,
+              2.0
+            ],
+            "timeline": {
+              "open": [
+                3.6,
+                3.7,
+                2.0
+              ],
+              "peak_h_pct": 27.92,
+              "peak_a_pct": 46.14
+            }
+          }
+        }
+      },
+      "周五003": {
+        "home_cn": "伯明翰",
+        "away_cn": "朴次茅斯",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 23:00",
+        "book": "500百家欧赔兜底",
+        "ext_source": "500百家欧赔兜底",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": null,
+        "ext_open_1x2": [
+          1.75,
+          3.58,
+          4.38
+        ],
+        "odds_timeline": {
+          "open": [
+            1.75,
+            3.58,
+            4.38
+          ],
+          "peak_h_pct": 54.59,
+          "peak_a_pct": 20.24
+        },
+        "ext_now_1x2": [
+          1.75,
+          3.58,
+          4.38
+        ],
+        "ext_probs_pct": [
+          54.59,
+          25.17,
+          20.24
+        ],
+        "ah_source": null,
+        "ah": null,
+        "ou_source": null,
+        "ou": null,
+        "jczq_open_spf": [
+          1.62,
+          3.36,
+          4.45
+        ],
+        "jczq_open_rqspf": [
+          3.0,
+          3.32,
+          1.98
+        ],
+        "jczq_spf": [
+          1.62,
+          3.36,
+          4.45
+        ],
+        "jczq_rqspf": [
+          3.0,
+          3.32,
+          1.98
+        ],
+        "rq": -1,
+        "en_home": "",
+        "en_away": "",
+        "espn_slug": "eng.2",
+        "espn_event_id": "",
+        "espn_home_id": "",
+        "espn_away_id": "",
+        "home_record": "",
+        "away_record": "",
+        "books": {
+          "500百家欧赔兜底": {
+            "first": [
+              1.75,
+              3.58,
+              4.38
+            ],
+            "reference": [
+              1.75,
+              3.58,
+              4.38
+            ],
+            "open": [
+              1.75,
+              3.58,
+              4.38
+            ],
+            "timeline": {
+              "open": [
+                1.75,
+                3.58,
+                4.38
+              ],
+              "peak_h_pct": 54.59,
+              "peak_a_pct": 20.24
+            }
+          }
+        }
+      },
+      "周五004": {
+        "home_cn": "沃特福德",
+        "away_cn": "女王巡游",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 23:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.88,
+          3.6,
+          2.37
+        ],
+        "dk_now_1x2": [
+          2.9,
+          3.55,
+          2.35
+        ],
+        "ext_open_1x2": [
+          3.1,
+          3.58,
+          2.19
+        ],
+        "odds_timeline": {
+          "open": [
+            3.1,
+            3.58,
+            2.19
+          ],
+          "peak_h_pct": 33.14,
+          "peak_a_pct": 40.62
+        },
+        "ext_now_1x2": [
+          2.88,
+          3.6,
+          2.37
+        ],
+        "ext_probs_pct": [
+          33.14,
+          26.25,
+          40.62
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.25,
+          1.81,
+          2.07
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          2.03,
+          1.83
+        ],
+        "jczq_open_spf": [
+          2.75,
+          3.2,
+          2.16
+        ],
+        "jczq_open_rqspf": [
+          1.5,
+          4.0,
+          4.5
+        ],
+        "jczq_spf": [
+          2.75,
+          3.2,
+          2.16
+        ],
+        "jczq_rqspf": [
+          1.5,
+          4.0,
+          4.5
+        ],
+        "rq": 1,
+        "en_home": "Watford",
+        "en_away": "Queens Park Rangers",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880562",
+        "espn_home_id": "395",
+        "espn_away_id": "334",
+        "home_record": "5-7-12",
+        "away_record": "8-10-6",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.88,
+              3.6,
+              2.37
+            ],
+            "reference": [
+              2.88,
+              3.6,
+              2.37
+            ],
+            "open": [
+              3.1,
+              3.58,
+              2.19
+            ],
+            "timeline": {
+              "open": [
+                3.1,
+                3.58,
+                2.19
+              ],
+              "peak_h_pct": 33.14,
+              "peak_a_pct": 40.62
+            },
+            "ah": [
+              0.25,
+              1.81,
+              2.07
+            ],
+            "ou": [
+              2.75,
+              2.03,
+              1.83
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.9,
+              3.55,
+              2.35
+            ],
+            "reference": [
+              2.9,
+              3.55,
+              2.35
+            ],
+            "open": [
+              2.85,
+              3.6,
+              2.4
+            ],
+            "timeline": {
+              "open": [
+                2.85,
+                3.6,
+                2.4
+              ],
+              "peak_h_pct": 32.73,
+              "peak_a_pct": 40.8
+            }
+          }
+        }
+      },
+      "周五005": {
+        "home_cn": "西布罗姆",
+        "away_cn": "斯托克城",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 23:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.22,
+          3.42,
+          3.28
+        ],
+        "dk_now_1x2": [
+          2.25,
+          3.4,
+          3.25
+        ],
+        "ext_open_1x2": [
+          1.83,
+          3.52,
+          4.35
+        ],
+        "odds_timeline": {
+          "open": [
+            1.83,
+            3.52,
+            4.35
+          ],
+          "peak_h_pct": 43.45,
+          "peak_a_pct": 28.89
+        },
+        "ext_now_1x2": [
+          2.22,
+          3.42,
+          3.28
+        ],
+        "ext_probs_pct": [
+          43.45,
+          27.66,
+          28.89
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.25,
+          1.93,
+          1.94
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.25,
+          1.87,
+          1.98
+        ],
+        "jczq_open_spf": [
+          1.96,
+          3.0,
+          3.38
+        ],
+        "jczq_open_rqspf": [
+          4.1,
+          3.55,
+          1.63
+        ],
+        "jczq_spf": [
+          1.96,
+          3.0,
+          3.38
+        ],
+        "jczq_rqspf": [
+          4.1,
+          3.55,
+          1.63
+        ],
+        "rq": -1,
+        "en_home": "West Bromwich Albion",
+        "en_away": "Stoke City",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880563",
+        "espn_home_id": "383",
+        "espn_away_id": "336",
+        "home_record": "12-7-5",
+        "away_record": "14-3-7",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.22,
+              3.42,
+              3.28
+            ],
+            "reference": [
+              2.22,
+              3.42,
+              3.28
+            ],
+            "open": [
+              1.83,
+              3.52,
+              4.35
+            ],
+            "timeline": {
+              "open": [
+                1.83,
+                3.52,
+                4.35
+              ],
+              "peak_h_pct": 43.45,
+              "peak_a_pct": 28.89
+            },
+            "ah": [
+              -0.25,
+              1.93,
+              1.94
+            ],
+            "ou": [
+              2.25,
+              1.87,
+              1.98
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.25,
+              3.4,
+              3.25
+            ],
+            "reference": [
+              2.25,
+              3.4,
+              3.25
+            ],
+            "open": [
+              2.0,
+              3.4,
+              3.9
+            ],
+            "timeline": {
+              "open": [
+                2.0,
+                3.4,
+                3.9
+              ],
+              "peak_h_pct": 42.9,
+              "peak_a_pct": 29.22
+            }
+          }
+        }
+      },
+      "周五006": {
+        "home_cn": "雷克斯",
+        "away_cn": "博尔顿",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 23:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.93,
+          3.59,
+          3.93
+        ],
+        "dk_now_1x2": [
+          1.952,
+          3.6,
+          3.85
+        ],
+        "ext_open_1x2": [
+          1.91,
+          3.61,
+          3.85
+        ],
+        "odds_timeline": {
+          "open": [
+            1.91,
+            3.61,
+            3.85
+          ],
+          "peak_h_pct": 50.13,
+          "peak_a_pct": 23.75
+        },
+        "ext_now_1x2": [
+          1.93,
+          3.59,
+          3.93
+        ],
+        "ext_probs_pct": [
+          50.13,
+          26.12,
+          23.75
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.5,
+          1.95,
+          1.92
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.95,
+          1.9
+        ],
+        "jczq_open_spf": [
+          1.73,
+          3.35,
+          3.8
+        ],
+        "jczq_open_rqspf": [
+          3.3,
+          3.45,
+          1.83
+        ],
+        "jczq_spf": [
+          1.73,
+          3.35,
+          3.8
+        ],
+        "jczq_rqspf": [
+          3.3,
+          3.45,
+          1.83
+        ],
+        "rq": -1,
+        "en_home": "Wrexham",
+        "en_away": "Bolton Wanderers",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401880564",
+        "espn_home_id": "352",
+        "espn_away_id": "358",
+        "home_record": "9-8-7",
+        "away_record": "10-3-11",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.93,
+              3.59,
+              3.93
+            ],
+            "reference": [
+              1.93,
+              3.59,
+              3.93
+            ],
+            "open": [
+              1.91,
+              3.61,
+              3.85
+            ],
+            "timeline": {
+              "open": [
+                1.91,
+                3.61,
+                3.85
+              ],
+              "peak_h_pct": 50.13,
+              "peak_a_pct": 23.75
+            },
+            "ah": [
+              -0.5,
+              1.95,
+              1.92
+            ],
+            "ou": [
+              2.5,
+              1.95,
+              1.9
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.952,
+              3.6,
+              3.85
+            ],
+            "reference": [
+              1.952,
+              3.6,
+              3.85
+            ],
+            "open": [
+              1.909,
+              3.75,
+              3.8
+            ],
+            "timeline": {
+              "open": [
+                1.909,
+                3.75,
+                3.8
+              ],
+              "peak_h_pct": 49.58,
+              "peak_a_pct": 24.32
+            }
+          }
+        }
+      },
+      "周五007": {
+        "home_cn": "德比郡",
+        "away_cn": "布莱克本",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-01 23:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.32,
+          3.52,
+          3.01
+        ],
+        "dk_now_1x2": [
+          2.3,
+          3.6,
+          3.0
+        ],
+        "ext_open_1x2": [
+          2.35,
+          3.48,
+          2.9
+        ],
+        "odds_timeline": {
+          "open": [
+            2.35,
+            3.48,
+            2.9
+          ],
+          "peak_h_pct": 41.51,
+          "peak_a_pct": 31.63
+        },
+        "ext_now_1x2": [
+          2.32,
+          3.52,
+          3.01
+        ],
+        "ext_probs_pct": [
+          41.51,
+          26.86,
+          31.63
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.25,
+          2.02,
+          1.85
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.9,
+          1.94
+        ],
+        "jczq_open_spf": [
+          2.1,
+          3.06,
+          2.97
+        ],
+        "jczq_open_rqspf": [
+          4.45,
+          3.72,
+          1.55
+        ],
+        "jczq_spf": [
+          2.1,
+          3.06,
+          2.97
+        ],
+        "jczq_rqspf": [
+          4.45,
+          3.72,
+          1.55
+        ],
+        "rq": -1,
+        "en_home": "Derby County",
+        "en_away": "Blackburn Rovers",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879662",
+        "espn_home_id": "374",
+        "espn_away_id": "365",
+        "home_record": "4-9-11",
+        "away_record": "9-5-10",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.32,
+              3.52,
+              3.01
+            ],
+            "reference": [
+              2.32,
+              3.52,
+              3.01
+            ],
+            "open": [
+              2.35,
+              3.48,
+              2.9
+            ],
+            "timeline": {
+              "open": [
+                2.35,
+                3.48,
+                2.9
+              ],
+              "peak_h_pct": 41.51,
+              "peak_a_pct": 31.63
+            },
+            "ah": [
+              -0.25,
+              2.02,
+              1.85
+            ],
+            "ou": [
+              2.5,
+              1.9,
+              1.94
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.3,
+              3.6,
+              3.0
+            ],
+            "reference": [
+              2.3,
+              3.6,
+              3.0
+            ],
+            "open": [
+              2.3,
+              3.6,
+              3.0
+            ],
+            "timeline": {
+              "open": [
+                2.3,
+                3.6,
+                3.0
+              ],
+              "peak_h_pct": 41.94,
+              "peak_a_pct": 31.78
+            }
+          }
+        }
+      },
+      "周五008": {
+        "home_cn": "伯恩利",
+        "away_cn": "谢菲联",
+        "league": "英冠",
+        "kickoff_cst": "2027-01-02 01:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.18,
+          3.43,
+          2.27
+        ],
+        "dk_now_1x2": [
+          3.15,
+          3.5,
+          2.25
+        ],
+        "ext_open_1x2": [
+          3.14,
+          3.39,
+          2.25
+        ],
+        "odds_timeline": {
+          "open": [
+            3.14,
+            3.39,
+            2.25
+          ],
+          "peak_h_pct": 29.89,
+          "peak_a_pct": 42.49
+        },
+        "ext_now_1x2": [
+          3.18,
+          3.43,
+          2.27
+        ],
+        "ext_probs_pct": [
+          29.89,
+          27.62,
+          42.49
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.25,
+          1.9,
+          1.97
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.88,
+          1.98
+        ],
+        "jczq_open_spf": [
+          2.8,
+          3.15,
+          2.15
+        ],
+        "jczq_open_rqspf": [
+          1.52,
+          3.9,
+          4.45
+        ],
+        "jczq_spf": [
+          2.8,
+          3.15,
+          2.15
+        ],
+        "jczq_rqspf": [
+          1.52,
+          3.9,
+          4.45
+        ],
+        "rq": 1,
+        "en_home": "Burnley",
+        "en_away": "Sheffield United",
+        "espn_slug": "eng.2",
+        "espn_event_id": "401879663",
+        "espn_home_id": "379",
+        "espn_away_id": "398",
+        "home_record": "3-11-10",
+        "away_record": "9-9-6",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.18,
+              3.43,
+              2.27
+            ],
+            "reference": [
+              3.18,
+              3.43,
+              2.27
+            ],
+            "open": [
+              3.14,
+              3.39,
+              2.25
+            ],
+            "timeline": {
+              "open": [
+                3.14,
+                3.39,
+                2.25
+              ],
+              "peak_h_pct": 29.89,
+              "peak_a_pct": 42.49
+            },
+            "ah": [
+              0.25,
+              1.9,
+              1.97
+            ],
+            "ou": [
+              2.5,
+              1.88,
+              1.98
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.15,
+              3.5,
+              2.25
+            ],
+            "reference": [
+              3.15,
+              3.5,
+              2.25
+            ],
+            "open": [
+              3.15,
+              3.5,
+              2.25
+            ],
+            "timeline": {
+              "open": [
+                3.15,
+                3.5,
+                2.25
+              ],
+              "peak_h_pct": 30.15,
+              "peak_a_pct": 42.85
+            }
+          }
+        }
       }
     }
   },
@@ -633,9 +1624,581 @@
       "espn_away_id": "368",
       "home_record": "8-6-4",
       "away_record": "4-7-7"
+    },
+    "周五002": {
+      "home_cn": "米尔沃尔",
+      "away_cn": "伍尔弗汉普顿",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 20:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.44,
+        3.66,
+        2.07
+      ],
+      "dk_now_1x2": [
+        3.4,
+        3.65,
+        2.1
+      ],
+      "ext_open_1x2": [
+        3.75,
+        3.67,
+        1.92
+      ],
+      "odds_timeline": {
+        "open": [
+          3.75,
+          3.67,
+          1.92
+        ],
+        "peak_h_pct": 27.49,
+        "peak_a_pct": 46.75
+      },
+      "ext_now_1x2": [
+        3.44,
+        3.66,
+        2.07
+      ],
+      "ext_probs_pct": [
+        27.49,
+        25.77,
+        46.75
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.25,
+        2.08,
+        1.81
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.85,
+        2.01
+      ],
+      "jczq_open_spf": [
+        3.15,
+        3.2,
+        1.97
+      ],
+      "jczq_open_rqspf": [
+        1.63,
+        3.72,
+        3.9
+      ],
+      "jczq_spf": [
+        3.15,
+        3.2,
+        1.97
+      ],
+      "jczq_rqspf": [
+        1.63,
+        3.72,
+        3.9
+      ],
+      "rq": 1,
+      "en_home": "Millwall",
+      "en_away": "Wolverhampton Wanderers",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879660",
+      "espn_home_id": "391",
+      "espn_away_id": "380",
+      "home_record": "8-6-10",
+      "away_record": "12-8-4"
+    },
+    "周五003": {
+      "home_cn": "伯明翰",
+      "away_cn": "朴次茅斯",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 23:00",
+      "book": "500百家欧赔兜底",
+      "ext_source": "500百家欧赔兜底",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": null,
+      "ext_open_1x2": [
+        1.75,
+        3.58,
+        4.38
+      ],
+      "odds_timeline": {
+        "open": [
+          1.75,
+          3.58,
+          4.38
+        ],
+        "peak_h_pct": 54.59,
+        "peak_a_pct": 20.24
+      },
+      "ext_now_1x2": [
+        1.75,
+        3.58,
+        4.38
+      ],
+      "ext_probs_pct": [
+        54.59,
+        25.17,
+        20.24
+      ],
+      "ah_source": null,
+      "ah": null,
+      "ou_source": null,
+      "ou": null,
+      "jczq_open_spf": [
+        1.62,
+        3.36,
+        4.45
+      ],
+      "jczq_open_rqspf": [
+        3.0,
+        3.32,
+        1.98
+      ],
+      "jczq_spf": [
+        1.62,
+        3.36,
+        4.45
+      ],
+      "jczq_rqspf": [
+        3.0,
+        3.32,
+        1.98
+      ],
+      "rq": -1,
+      "en_home": "",
+      "en_away": "",
+      "espn_slug": "eng.2",
+      "espn_event_id": "",
+      "espn_home_id": "",
+      "espn_away_id": "",
+      "home_record": "",
+      "away_record": ""
+    },
+    "周五004": {
+      "home_cn": "沃特福德",
+      "away_cn": "女王巡游",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 23:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.88,
+        3.6,
+        2.37
+      ],
+      "dk_now_1x2": [
+        2.9,
+        3.55,
+        2.35
+      ],
+      "ext_open_1x2": [
+        3.1,
+        3.58,
+        2.19
+      ],
+      "odds_timeline": {
+        "open": [
+          3.1,
+          3.58,
+          2.19
+        ],
+        "peak_h_pct": 33.14,
+        "peak_a_pct": 40.62
+      },
+      "ext_now_1x2": [
+        2.88,
+        3.6,
+        2.37
+      ],
+      "ext_probs_pct": [
+        33.14,
+        26.25,
+        40.62
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.25,
+        1.81,
+        2.07
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        2.03,
+        1.83
+      ],
+      "jczq_open_spf": [
+        2.75,
+        3.2,
+        2.16
+      ],
+      "jczq_open_rqspf": [
+        1.5,
+        4.0,
+        4.5
+      ],
+      "jczq_spf": [
+        2.75,
+        3.2,
+        2.16
+      ],
+      "jczq_rqspf": [
+        1.5,
+        4.0,
+        4.5
+      ],
+      "rq": 1,
+      "en_home": "Watford",
+      "en_away": "Queens Park Rangers",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880562",
+      "espn_home_id": "395",
+      "espn_away_id": "334",
+      "home_record": "5-7-12",
+      "away_record": "8-10-6"
+    },
+    "周五005": {
+      "home_cn": "西布罗姆",
+      "away_cn": "斯托克城",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 23:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.22,
+        3.42,
+        3.28
+      ],
+      "dk_now_1x2": [
+        2.25,
+        3.4,
+        3.25
+      ],
+      "ext_open_1x2": [
+        1.83,
+        3.52,
+        4.35
+      ],
+      "odds_timeline": {
+        "open": [
+          1.83,
+          3.52,
+          4.35
+        ],
+        "peak_h_pct": 43.45,
+        "peak_a_pct": 28.89
+      },
+      "ext_now_1x2": [
+        2.22,
+        3.42,
+        3.28
+      ],
+      "ext_probs_pct": [
+        43.45,
+        27.66,
+        28.89
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.25,
+        1.93,
+        1.94
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.25,
+        1.87,
+        1.98
+      ],
+      "jczq_open_spf": [
+        1.96,
+        3.0,
+        3.38
+      ],
+      "jczq_open_rqspf": [
+        4.1,
+        3.55,
+        1.63
+      ],
+      "jczq_spf": [
+        1.96,
+        3.0,
+        3.38
+      ],
+      "jczq_rqspf": [
+        4.1,
+        3.55,
+        1.63
+      ],
+      "rq": -1,
+      "en_home": "West Bromwich Albion",
+      "en_away": "Stoke City",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880563",
+      "espn_home_id": "383",
+      "espn_away_id": "336",
+      "home_record": "12-7-5",
+      "away_record": "14-3-7"
+    },
+    "周五006": {
+      "home_cn": "雷克斯",
+      "away_cn": "博尔顿",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 23:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.93,
+        3.59,
+        3.93
+      ],
+      "dk_now_1x2": [
+        1.952,
+        3.6,
+        3.85
+      ],
+      "ext_open_1x2": [
+        1.91,
+        3.61,
+        3.85
+      ],
+      "odds_timeline": {
+        "open": [
+          1.91,
+          3.61,
+          3.85
+        ],
+        "peak_h_pct": 50.13,
+        "peak_a_pct": 23.75
+      },
+      "ext_now_1x2": [
+        1.93,
+        3.59,
+        3.93
+      ],
+      "ext_probs_pct": [
+        50.13,
+        26.12,
+        23.75
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.5,
+        1.95,
+        1.92
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.95,
+        1.9
+      ],
+      "jczq_open_spf": [
+        1.73,
+        3.35,
+        3.8
+      ],
+      "jczq_open_rqspf": [
+        3.3,
+        3.45,
+        1.83
+      ],
+      "jczq_spf": [
+        1.73,
+        3.35,
+        3.8
+      ],
+      "jczq_rqspf": [
+        3.3,
+        3.45,
+        1.83
+      ],
+      "rq": -1,
+      "en_home": "Wrexham",
+      "en_away": "Bolton Wanderers",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401880564",
+      "espn_home_id": "352",
+      "espn_away_id": "358",
+      "home_record": "9-8-7",
+      "away_record": "10-3-11"
+    },
+    "周五007": {
+      "home_cn": "德比郡",
+      "away_cn": "布莱克本",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-01 23:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.32,
+        3.52,
+        3.01
+      ],
+      "dk_now_1x2": [
+        2.3,
+        3.6,
+        3.0
+      ],
+      "ext_open_1x2": [
+        2.35,
+        3.48,
+        2.9
+      ],
+      "odds_timeline": {
+        "open": [
+          2.35,
+          3.48,
+          2.9
+        ],
+        "peak_h_pct": 41.51,
+        "peak_a_pct": 31.63
+      },
+      "ext_now_1x2": [
+        2.32,
+        3.52,
+        3.01
+      ],
+      "ext_probs_pct": [
+        41.51,
+        26.86,
+        31.63
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.25,
+        2.02,
+        1.85
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.9,
+        1.94
+      ],
+      "jczq_open_spf": [
+        2.1,
+        3.06,
+        2.97
+      ],
+      "jczq_open_rqspf": [
+        4.45,
+        3.72,
+        1.55
+      ],
+      "jczq_spf": [
+        2.1,
+        3.06,
+        2.97
+      ],
+      "jczq_rqspf": [
+        4.45,
+        3.72,
+        1.55
+      ],
+      "rq": -1,
+      "en_home": "Derby County",
+      "en_away": "Blackburn Rovers",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879662",
+      "espn_home_id": "374",
+      "espn_away_id": "365",
+      "home_record": "4-9-11",
+      "away_record": "9-5-10"
+    },
+    "周五008": {
+      "home_cn": "伯恩利",
+      "away_cn": "谢菲联",
+      "league": "英冠",
+      "kickoff_cst": "2027-01-02 01:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.18,
+        3.43,
+        2.27
+      ],
+      "dk_now_1x2": [
+        3.15,
+        3.5,
+        2.25
+      ],
+      "ext_open_1x2": [
+        3.14,
+        3.39,
+        2.25
+      ],
+      "odds_timeline": {
+        "open": [
+          3.14,
+          3.39,
+          2.25
+        ],
+        "peak_h_pct": 29.89,
+        "peak_a_pct": 42.49
+      },
+      "ext_now_1x2": [
+        3.18,
+        3.43,
+        2.27
+      ],
+      "ext_probs_pct": [
+        29.89,
+        27.62,
+        42.49
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.25,
+        1.9,
+        1.97
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.88,
+        1.98
+      ],
+      "jczq_open_spf": [
+        2.8,
+        3.15,
+        2.15
+      ],
+      "jczq_open_rqspf": [
+        1.52,
+        3.9,
+        4.45
+      ],
+      "jczq_spf": [
+        2.8,
+        3.15,
+        2.15
+      ],
+      "jczq_rqspf": [
+        1.52,
+        3.9,
+        4.45
+      ],
+      "rq": 1,
+      "en_home": "Burnley",
+      "en_away": "Sheffield United",
+      "espn_slug": "eng.2",
+      "espn_event_id": "401879663",
+      "espn_home_id": "379",
+      "espn_away_id": "398",
+      "home_record": "3-11-10",
+      "away_record": "9-9-6"
     }
   },
-  "last_silent_seed_cst": "2026-12-31 12:00:50 CST",
+  "last_silent_seed_cst": "2026-12-31 13:50:33 CST",
   "last_alert_sent_cst": "2026-12-30 21:00:53 CST",
   "last_alert_meta": {},
   "signal_reviews": [
