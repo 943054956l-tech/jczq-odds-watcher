@@ -1,7 +1,7 @@
 {
   "watch_date": "2027-01-01",
   "baseline": {
-    "ts_cst": "2027-01-01 18:10:29 CST",
+    "ts_cst": "2027-01-01 18:20:29 CST",
     "matches": {
       "周五009": {
         "home_cn": "利兹联",
@@ -77,7 +77,7 @@
           3.25,
           1.88
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Leeds United",
         "en_away": "Everton",
         "espn_slug": "eng.1",
@@ -225,7 +225,7 @@
           3.72,
           3.9
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Millwall",
         "en_away": "Wolverhampton Wanderers",
         "espn_slug": "eng.2",
@@ -265,7 +265,14 @@
                 2.11
               ],
               "t6h_minutes": 359.3,
-              "t6h_cst": "2027-01-01 14:30:40 CST"
+              "t6h_cst": "2027-01-01 14:30:40 CST",
+              "t2h": [
+                3.52,
+                3.52,
+                2.16
+              ],
+              "t2h_minutes": 129.5,
+              "t2h_cst": "2027-01-01 18:20:29 CST"
             },
             "ah": [
               0.25,
@@ -308,7 +315,14 @@
                 2.1
               ],
               "t6h_minutes": 359.3,
-              "t6h_cst": "2027-01-01 14:30:40 CST"
+              "t6h_cst": "2027-01-01 14:30:40 CST",
+              "t2h": [
+                3.4,
+                3.55,
+                2.1
+              ],
+              "t2h_minutes": 129.5,
+              "t2h_cst": "2027-01-01 18:20:29 CST"
             }
           }
         }
@@ -371,7 +385,7 @@
           3.32,
           1.98
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "",
         "en_away": "",
         "espn_slug": "eng.2",
@@ -403,7 +417,7 @@
                 3.58,
                 4.38
               ],
-              "peak_h_pct": 55.51,
+              "peak_h_pct": 55.57,
               "peak_a_pct": 20.31,
               "t6h": [
                 1.74,
@@ -490,7 +504,7 @@
           4.0,
           4.5
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Watford",
         "en_away": "Queens Park Rangers",
         "espn_slug": "eng.2",
@@ -652,7 +666,7 @@
           3.55,
           1.63
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "West Bromwich Albion",
         "en_away": "Stoke City",
         "espn_slug": "eng.2",
@@ -814,7 +828,7 @@
           3.45,
           1.83
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Wrexham",
         "en_away": "Bolton Wanderers",
         "espn_slug": "eng.2",
@@ -976,7 +990,7 @@
           3.72,
           1.55
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Derby County",
         "en_away": "Blackburn Rovers",
         "espn_slug": "eng.2",
@@ -1138,7 +1152,7 @@
           3.9,
           4.45
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Burnley",
         "en_away": "Sheffield United",
         "espn_slug": "eng.2",
@@ -1282,7 +1296,7 @@
           3.35,
           1.97
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Sydney FC",
         "en_away": "Brisbane Roar FC",
         "espn_slug": "aus.1",
@@ -1404,7 +1418,7 @@
           3.8,
           1.39
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Cagliari",
         "en_away": "Genoa",
         "espn_slug": "ita.1",
@@ -1552,7 +1566,7 @@
           3.35,
           2.6
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Rayo Vallecano",
         "en_away": "Atlético Madrid",
         "espn_slug": "esp.1",
@@ -1700,7 +1714,7 @@
           3.8,
           3.57
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Fiorentina",
         "en_away": "Lazio",
         "espn_slug": "ita.1",
@@ -1848,7 +1862,7 @@
           3.55,
           1.61
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Torino",
         "en_away": "Venezia",
         "espn_slug": "ita.1",
@@ -1996,7 +2010,7 @@
           4.0,
           1.42
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Levante",
         "en_away": "Valencia",
         "espn_slug": "esp.1",
@@ -2144,7 +2158,7 @@
           4.1,
           4.55
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Brest",
         "en_away": "Marseille",
         "espn_slug": "fra.1",
@@ -2292,7 +2306,7 @@
           4.0,
           2.66
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "AS Roma",
         "en_away": "Frosinone",
         "espn_slug": "ita.1",
@@ -2440,7 +2454,7 @@
           3.45,
           2.23
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Real Sociedad",
         "en_away": "Osasuna",
         "espn_slug": "esp.1",
@@ -2588,7 +2602,7 @@
           3.5,
           2.77
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Monza",
         "en_away": "AC Milan",
         "espn_slug": "ita.1",
@@ -2728,7 +2742,7 @@
           4.25,
           1.95
         ],
-        "rq": null,
+        "rq": 2,
         "en_home": "Espanyol",
         "en_away": "Barcelona",
         "espn_slug": "esp.1",
@@ -2876,7 +2890,7 @@
           3.7,
           2.81
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Toulouse",
         "en_away": "Angers",
         "espn_slug": "fra.1",
@@ -3024,7 +3038,7 @@
           3.75,
           3.22
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Troyes",
         "en_away": "Stade Rennais",
         "espn_slug": "fra.1",
@@ -3172,7 +3186,7 @@
           3.2,
           2.02
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Lorient",
         "en_away": "AJ Auxerre",
         "espn_slug": "fra.1",
@@ -3320,7 +3334,7 @@
           3.6,
           1.83
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "AS Monaco",
         "en_away": "Nice",
         "espn_slug": "fra.1",
@@ -3464,7 +3478,7 @@
           3.65,
           3.45
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Sporting CP",
         "en_away": "Santa Clara",
         "espn_slug": "por.1",
@@ -3582,7 +3596,7 @@
           3.47,
           1.91
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Melbourne Victory",
         "en_away": "Perth Glory FC",
         "espn_slug": "aus.1",
@@ -3696,7 +3710,7 @@
           4.2,
           2.24
         ],
-        "rq": null,
+        "rq": -2,
         "en_home": "Internazionale",
         "en_away": "Sassuolo",
         "espn_slug": "ita.1",
@@ -3844,7 +3858,7 @@
           3.65,
           1.8
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Villarreal",
         "en_away": "Sevilla",
         "espn_slug": "esp.1",
@@ -3992,7 +4006,7 @@
           3.75,
           3.65
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Udinese",
         "en_away": "Atalanta",
         "espn_slug": "ita.1",
@@ -4140,7 +4154,7 @@
           4.05,
           2.03
         ],
-        "rq": null,
+        "rq": -2,
         "en_home": "Como",
         "en_away": "Lecce",
         "espn_slug": "ita.1",
@@ -4288,7 +4302,7 @@
           3.45,
           3.33
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Le Mans",
         "en_away": "Lyon",
         "espn_slug": "fra.1",
@@ -4432,7 +4446,7 @@
           3.8,
           1.44
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Moreirense",
         "en_away": "Académico de Viseu",
         "espn_slug": "por.1",
@@ -4554,7 +4568,7 @@
           3.85,
           3.4
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Paris FC",
         "en_away": "Le Havre AC",
         "espn_slug": "fra.1",
@@ -4702,7 +4716,7 @@
           3.35,
           1.89
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Lille",
         "en_away": "Strasbourg",
         "espn_slug": "fra.1",
@@ -4850,7 +4864,7 @@
           3.5,
           2.07
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Parma",
         "en_away": "Napoli",
         "espn_slug": "ita.1",
@@ -4998,7 +5012,7 @@
           3.6,
           2.6
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Racing Santander",
         "en_away": "Athletic Club",
         "espn_slug": "esp.1",
@@ -5146,7 +5160,7 @@
           4.05,
           1.47
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Málaga",
         "en_away": "Elche",
         "espn_slug": "esp.1",
@@ -5294,7 +5308,7 @@
           3.45,
           3.73
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Bologna",
         "en_away": "Juventus",
         "espn_slug": "ita.1",
@@ -5438,7 +5452,7 @@
           3.85,
           2.17
         ],
-        "rq": null,
+        "rq": 1,
         "en_home": "Lens",
         "en_away": "Paris Saint-Germain",
         "espn_slug": "fra.1",
@@ -5560,7 +5574,7 @@
           3.35,
           1.83
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Celta Vigo",
         "en_away": "Deportivo",
         "espn_slug": "esp.1",
@@ -5704,7 +5718,7 @@
           3.35,
           2.27
         ],
-        "rq": null,
+        "rq": -1,
         "en_home": "Vitória de Guimaraes",
         "en_away": "Rio Ave",
         "espn_slug": "por.1",
