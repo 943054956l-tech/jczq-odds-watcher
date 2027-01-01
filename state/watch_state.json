@@ -1,7 +1,7 @@
 {
-  "watch_date": "2026-12-31",
+  "watch_date": "2027-01-01",
   "baseline": {
-    "ts_cst": "2026-12-31 21:00:51 CST",
+    "ts_cst": "2027-01-01 12:00:49 CST",
     "matches": {
       "周五001": {
         "home_cn": "西悉尼",
@@ -106,7 +106,7 @@
                 4.6
               ],
               "peak_h_pct": 61.43,
-              "peak_a_pct": 18.83
+              "peak_a_pct": 20.27
             },
             "ah": [
               -0.5,
@@ -227,7 +227,7 @@
                 3.55,
                 4.16
               ],
-              "peak_h_pct": 53.59,
+              "peak_h_pct": 53.63,
               "peak_a_pct": 20.21
             },
             "ah": [
@@ -507,7 +507,7 @@
                 3.58,
                 4.38
               ],
-              "peak_h_pct": 54.59,
+              "peak_h_pct": 55.04,
               "peak_a_pct": 20.31
             }
           }
@@ -604,9 +604,9 @@
               2.37
             ],
             "reference": [
-              2.88,
-              3.6,
-              2.37
+              2.84,
+              3.65,
+              2.48
             ],
             "open": [
               3.1,
@@ -619,18 +619,18 @@
                 3.58,
                 2.19
               ],
-              "peak_h_pct": 33.14,
+              "peak_h_pct": 34.22,
               "peak_a_pct": 40.62
             },
             "ah": [
-              0.25,
-              1.81,
-              2.07
+              0.0,
+              2.1,
+              1.83
             ],
             "ou": [
               2.75,
               2.03,
-              1.83
+              1.86
             ]
           },
           "DraftKings": {
@@ -640,9 +640,9 @@
               2.35
             ],
             "reference": [
-              2.9,
+              2.85,
               3.55,
-              2.35
+              2.4
             ],
             "open": [
               2.85,
@@ -655,7 +655,7 @@
                 3.6,
                 2.4
               ],
-              "peak_h_pct": 32.73,
+              "peak_h_pct": 33.43,
               "peak_a_pct": 40.8
             }
           }
@@ -767,7 +767,7 @@
                 3.52,
                 4.35
               ],
-              "peak_h_pct": 43.66,
+              "peak_h_pct": 43.78,
               "peak_a_pct": 29.18
             },
             "ah": [
@@ -804,7 +804,7 @@
                 3.9
               ],
               "peak_h_pct": 42.9,
-              "peak_a_pct": 29.22
+              "peak_a_pct": 29.54
             }
           }
         }
@@ -1064,7 +1064,7 @@
                 2.9
               ],
               "peak_h_pct": 41.51,
-              "peak_a_pct": 31.63
+              "peak_a_pct": 31.69
             },
             "ah": [
               -0.25,
@@ -1100,7 +1100,7 @@
                 3.0
               ],
               "peak_h_pct": 41.94,
-              "peak_a_pct": 31.78
+              "peak_a_pct": 32.21
             }
           }
         }
@@ -1212,7 +1212,7 @@
                 2.25
               ],
               "peak_h_pct": 29.89,
-              "peak_a_pct": 42.49
+              "peak_a_pct": 43.06
             },
             "ah": [
               0.25,
@@ -1250,6 +1250,4546 @@
               "peak_h_pct": 30.15,
               "peak_a_pct": 42.85
             }
+          }
+        }
+      },
+      "周六001": {
+        "home_cn": "悉尼FC",
+        "away_cn": "布里斯班",
+        "league": "澳超",
+        "kickoff_cst": "2027-01-02 16:40",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.741,
+          3.8,
+          4.4
+        ],
+        "ext_open_1x2": [
+          1.909,
+          3.6,
+          3.65
+        ],
+        "odds_timeline": {
+          "open": [
+            1.909,
+            3.6,
+            3.65
+          ],
+          "peak_h_pct": 55.35,
+          "peak_a_pct": 20.58
+        },
+        "ext_now_1x2": [
+          1.741,
+          3.8,
+          4.4
+        ],
+        "ext_probs_pct": [
+          55.35,
+          24.07,
+          20.58
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -0.5,
+          1.667,
+          2.0
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          1.769,
+          1.952
+        ],
+        "jczq_open_spf": [
+          1.61,
+          3.52,
+          4.27
+        ],
+        "jczq_open_rqspf": [
+          3.0,
+          3.35,
+          1.97
+        ],
+        "jczq_spf": [
+          1.61,
+          3.52,
+          4.27
+        ],
+        "jczq_rqspf": [
+          3.0,
+          3.35,
+          1.97
+        ],
+        "rq": -1,
+        "en_home": "Sydney FC",
+        "en_away": "Brisbane Roar FC",
+        "espn_slug": "aus.1",
+        "espn_event_id": "401892106",
+        "espn_home_id": "5327",
+        "espn_away_id": "5326",
+        "home_record": "4-4-1",
+        "away_record": "4-2-2",
+        "books": {
+          "DraftKings": {
+            "first": [
+              1.741,
+              3.8,
+              4.4
+            ],
+            "reference": [
+              1.741,
+              3.8,
+              4.4
+            ],
+            "open": [
+              1.909,
+              3.6,
+              3.65
+            ],
+            "timeline": {
+              "open": [
+                1.909,
+                3.6,
+                3.65
+              ],
+              "peak_h_pct": 55.35,
+              "peak_a_pct": 20.58
+            },
+            "ah": [
+              -0.5,
+              1.667,
+              2.0
+            ],
+            "ou": [
+              2.5,
+              1.769,
+              1.952
+            ]
+          }
+        }
+      },
+      "周六002": {
+        "home_cn": "卡利亚里",
+        "away_cn": "热那亚",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-02 19:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.77,
+          3.0,
+          2.98
+        ],
+        "dk_now_1x2": [
+          2.6,
+          2.9,
+          2.85
+        ],
+        "ext_open_1x2": [
+          2.8,
+          3.0,
+          2.73
+        ],
+        "odds_timeline": {
+          "open": [
+            2.8,
+            3.0,
+            2.73
+          ],
+          "peak_h_pct": 35.1,
+          "peak_a_pct": 32.56
+        },
+        "ext_now_1x2": [
+          2.77,
+          3.0,
+          2.98
+        ],
+        "ext_probs_pct": [
+          35.1,
+          32.34,
+          32.56
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.0,
+          1.88,
+          2.03
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.0,
+          1.89,
+          2.0
+        ],
+        "jczq_open_spf": [
+          2.43,
+          2.8,
+          2.7
+        ],
+        "jczq_open_rqspf": [
+          6.4,
+          3.8,
+          1.39
+        ],
+        "jczq_spf": [
+          2.43,
+          2.8,
+          2.7
+        ],
+        "jczq_rqspf": [
+          6.4,
+          3.8,
+          1.39
+        ],
+        "rq": -1,
+        "en_home": "Cagliari",
+        "en_away": "Genoa",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875057",
+        "espn_home_id": "2925",
+        "espn_away_id": "3263",
+        "home_record": "5-2-9",
+        "away_record": "5-2-9",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.77,
+              3.0,
+              2.98
+            ],
+            "reference": [
+              2.77,
+              3.0,
+              2.98
+            ],
+            "open": [
+              2.8,
+              3.0,
+              2.73
+            ],
+            "timeline": {
+              "open": [
+                2.8,
+                3.0,
+                2.73
+              ],
+              "peak_h_pct": 35.1,
+              "peak_a_pct": 32.56
+            },
+            "ah": [
+              0.0,
+              1.88,
+              2.03
+            ],
+            "ou": [
+              2.0,
+              1.89,
+              2.0
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.6,
+              2.9,
+              2.85
+            ],
+            "reference": [
+              2.6,
+              2.9,
+              2.85
+            ],
+            "open": [
+              2.65,
+              2.9,
+              2.6
+            ],
+            "timeline": {
+              "open": [
+                2.65,
+                2.9,
+                2.6
+              ],
+              "peak_h_pct": 35.78,
+              "peak_a_pct": 32.41
+            }
+          }
+        }
+      },
+      "周六003": {
+        "home_cn": "巴列卡诺",
+        "away_cn": "马竞",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-02 21:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          4.98,
+          4.12,
+          1.69
+        ],
+        "dk_now_1x2": [
+          4.8,
+          4.0,
+          1.69
+        ],
+        "ext_open_1x2": [
+          4.06,
+          3.78,
+          1.82
+        ],
+        "odds_timeline": {
+          "open": [
+            4.06,
+            3.78,
+            1.82
+          ],
+          "peak_h_pct": 18.93,
+          "peak_a_pct": 58.04
+        },
+        "ext_now_1x2": [
+          4.98,
+          4.12,
+          1.69
+        ],
+        "ext_probs_pct": [
+          18.93,
+          23.04,
+          58.04
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.75,
+          2.01,
+          1.89
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.95,
+          1.93
+        ],
+        "jczq_open_spf": [
+          4.85,
+          3.88,
+          1.48
+        ],
+        "jczq_open_rqspf": [
+          2.2,
+          3.35,
+          2.6
+        ],
+        "jczq_spf": [
+          4.85,
+          3.88,
+          1.48
+        ],
+        "jczq_rqspf": [
+          2.2,
+          3.35,
+          2.6
+        ],
+        "rq": 1,
+        "en_home": "Rayo Vallecano",
+        "en_away": "Atlético Madrid",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882750",
+        "espn_home_id": "101",
+        "espn_away_id": "1068",
+        "home_record": "6-3-8",
+        "away_record": "12-2-4",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              4.98,
+              4.12,
+              1.69
+            ],
+            "reference": [
+              4.98,
+              4.12,
+              1.69
+            ],
+            "open": [
+              4.06,
+              3.78,
+              1.82
+            ],
+            "timeline": {
+              "open": [
+                4.06,
+                3.78,
+                1.82
+              ],
+              "peak_h_pct": 18.93,
+              "peak_a_pct": 58.04
+            },
+            "ah": [
+              0.75,
+              2.01,
+              1.89
+            ],
+            "ou": [
+              2.75,
+              1.95,
+              1.93
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              4.8,
+              4.0,
+              1.69
+            ],
+            "reference": [
+              4.8,
+              4.0,
+              1.69
+            ],
+            "open": [
+              4.1,
+              3.9,
+              1.741
+            ],
+            "timeline": {
+              "open": [
+                4.1,
+                3.9,
+                1.741
+              ],
+              "peak_h_pct": 19.19,
+              "peak_a_pct": 57.57
+            }
+          }
+        }
+      },
+      "周六004": {
+        "home_cn": "佛罗伦萨",
+        "away_cn": "拉齐奥",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-02 22:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.63,
+          4.02,
+          1.97
+        ],
+        "dk_now_1x2": [
+          3.45,
+          3.75,
+          1.909
+        ],
+        "ext_open_1x2": [
+          2.86,
+          3.48,
+          2.38
+        ],
+        "odds_timeline": {
+          "open": [
+            2.86,
+            3.48,
+            2.38
+          ],
+          "peak_h_pct": 26.47,
+          "peak_a_pct": 49.71
+        },
+        "ext_now_1x2": [
+          3.63,
+          4.02,
+          1.97
+        ],
+        "ext_probs_pct": [
+          26.47,
+          23.83,
+          49.71
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.5,
+          1.93,
+          1.97
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.0,
+          1.97,
+          1.92
+        ],
+        "jczq_open_spf": [
+          3.02,
+          3.55,
+          1.9
+        ],
+        "jczq_open_rqspf": [
+          1.68,
+          3.8,
+          3.57
+        ],
+        "jczq_spf": [
+          3.02,
+          3.55,
+          1.9
+        ],
+        "jczq_rqspf": [
+          1.68,
+          3.8,
+          3.57
+        ],
+        "rq": 1,
+        "en_home": "Fiorentina",
+        "en_away": "Lazio",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875014",
+        "espn_home_id": "109",
+        "espn_away_id": "112",
+        "home_record": "3-3-10",
+        "away_record": "13-3-0",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.63,
+              4.02,
+              1.97
+            ],
+            "reference": [
+              3.63,
+              4.02,
+              1.97
+            ],
+            "open": [
+              2.86,
+              3.48,
+              2.38
+            ],
+            "timeline": {
+              "open": [
+                2.86,
+                3.48,
+                2.38
+              ],
+              "peak_h_pct": 26.47,
+              "peak_a_pct": 49.71
+            },
+            "ah": [
+              0.5,
+              1.93,
+              1.97
+            ],
+            "ou": [
+              3.0,
+              1.97,
+              1.92
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.45,
+              3.75,
+              1.909
+            ],
+            "reference": [
+              3.45,
+              3.75,
+              1.909
+            ],
+            "open": [
+              2.55,
+              3.4,
+              2.4
+            ],
+            "timeline": {
+              "open": [
+                2.55,
+                3.4,
+                2.4
+              ],
+              "peak_h_pct": 26.26,
+              "peak_a_pct": 49.75
+            }
+          }
+        }
+      },
+      "周六005": {
+        "home_cn": "都灵",
+        "away_cn": "威尼斯",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-02 22:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.33,
+          3.26,
+          3.4
+        ],
+        "dk_now_1x2": [
+          2.2,
+          3.15,
+          3.2
+        ],
+        "ext_open_1x2": [
+          2.34,
+          3.34,
+          3.03
+        ],
+        "odds_timeline": {
+          "open": [
+            2.34,
+            3.34,
+            3.03
+          ],
+          "peak_h_pct": 41.91,
+          "peak_a_pct": 28.42
+        },
+        "ext_now_1x2": [
+          2.33,
+          3.26,
+          3.4
+        ],
+        "ext_probs_pct": [
+          41.91,
+          29.67,
+          28.42
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.25,
+          1.99,
+          1.92
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          2.07,
+          1.83
+        ],
+        "jczq_open_spf": [
+          1.95,
+          3.15,
+          3.25
+        ],
+        "jczq_open_rqspf": [
+          4.25,
+          3.55,
+          1.61
+        ],
+        "jczq_spf": [
+          1.95,
+          3.15,
+          3.25
+        ],
+        "jczq_rqspf": [
+          4.25,
+          3.55,
+          1.61
+        ],
+        "rq": -1,
+        "en_home": "Torino",
+        "en_away": "Venezia",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875042",
+        "espn_home_id": "239",
+        "espn_away_id": "17530",
+        "home_record": "5-4-7",
+        "away_record": "3-2-11",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.33,
+              3.26,
+              3.4
+            ],
+            "reference": [
+              2.33,
+              3.26,
+              3.4
+            ],
+            "open": [
+              2.34,
+              3.34,
+              3.03
+            ],
+            "timeline": {
+              "open": [
+                2.34,
+                3.34,
+                3.03
+              ],
+              "peak_h_pct": 41.91,
+              "peak_a_pct": 28.42
+            },
+            "ah": [
+              -0.25,
+              1.99,
+              1.92
+            ],
+            "ou": [
+              2.5,
+              2.07,
+              1.83
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.2,
+              3.15,
+              3.2
+            ],
+            "reference": [
+              2.2,
+              3.15,
+              3.2
+            ],
+            "open": [
+              2.25,
+              3.2,
+              2.9
+            ],
+            "timeline": {
+              "open": [
+                2.25,
+                3.2,
+                2.9
+              ],
+              "peak_h_pct": 42.64,
+              "peak_a_pct": 28.44
+            }
+          }
+        }
+      },
+      "周六011": {
+        "home_cn": "莱万特",
+        "away_cn": "巴伦西亚",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-02 23:15",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.69,
+          3.33,
+          2.8
+        ],
+        "dk_now_1x2": [
+          2.65,
+          3.3,
+          2.7
+        ],
+        "ext_open_1x2": [
+          2.38,
+          3.33,
+          2.97
+        ],
+        "odds_timeline": {
+          "open": [
+            2.38,
+            3.33,
+            2.97
+          ],
+          "peak_h_pct": 36.19,
+          "peak_a_pct": 34.74
+        },
+        "ext_now_1x2": [
+          2.69,
+          3.33,
+          2.8
+        ],
+        "ext_probs_pct": [
+          36.19,
+          29.07,
+          34.74
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.0,
+          1.92,
+          1.99
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          2.07,
+          1.83
+        ],
+        "jczq_open_spf": [
+          2.38,
+          3.0,
+          2.6
+        ],
+        "jczq_open_rqspf": [
+          5.4,
+          4.0,
+          1.42
+        ],
+        "jczq_spf": [
+          2.38,
+          3.0,
+          2.6
+        ],
+        "jczq_rqspf": [
+          5.4,
+          4.0,
+          1.42
+        ],
+        "rq": -1,
+        "en_home": "Levante",
+        "en_away": "Valencia",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882753",
+        "espn_home_id": "1538",
+        "espn_away_id": "94",
+        "home_record": "2-7-8",
+        "away_record": "4-5-8",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.69,
+              3.33,
+              2.8
+            ],
+            "reference": [
+              2.69,
+              3.33,
+              2.8
+            ],
+            "open": [
+              2.38,
+              3.33,
+              2.97
+            ],
+            "timeline": {
+              "open": [
+                2.38,
+                3.33,
+                2.97
+              ],
+              "peak_h_pct": 36.19,
+              "peak_a_pct": 34.74
+            },
+            "ah": [
+              0.0,
+              1.92,
+              1.99
+            ],
+            "ou": [
+              2.5,
+              2.07,
+              1.83
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.65,
+              3.3,
+              2.7
+            ],
+            "reference": [
+              2.65,
+              3.3,
+              2.7
+            ],
+            "open": [
+              2.55,
+              3.35,
+              2.65
+            ],
+            "timeline": {
+              "open": [
+                2.55,
+                3.35,
+                2.65
+              ],
+              "peak_h_pct": 36.03,
+              "peak_a_pct": 35.33
+            }
+          }
+        }
+      },
+      "周六012": {
+        "home_cn": "布雷斯特",
+        "away_cn": "马赛",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 00:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.8,
+          3.67,
+          2.5
+        ],
+        "dk_now_1x2": [
+          2.75,
+          3.6,
+          2.45
+        ],
+        "ext_open_1x2": [
+          2.92,
+          3.59,
+          2.29
+        ],
+        "odds_timeline": {
+          "open": [
+            2.92,
+            3.59,
+            2.29
+          ],
+          "peak_h_pct": 34.71,
+          "peak_a_pct": 39.0
+        },
+        "ext_now_1x2": [
+          2.8,
+          3.67,
+          2.5
+        ],
+        "ext_probs_pct": [
+          34.71,
+          26.29,
+          39.0
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.0,
+          2.07,
+          1.85
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.88,
+          2.01
+        ],
+        "jczq_open_spf": [
+          2.61,
+          3.3,
+          2.21
+        ],
+        "jczq_open_rqspf": [
+          1.48,
+          4.1,
+          4.55
+        ],
+        "jczq_spf": [
+          2.61,
+          3.3,
+          2.21
+        ],
+        "jczq_rqspf": [
+          1.48,
+          4.1,
+          4.55
+        ],
+        "rq": 1,
+        "en_home": "Brest",
+        "en_away": "Marseille",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876367",
+        "espn_home_id": "6997",
+        "espn_away_id": "176",
+        "home_record": "6-3-5",
+        "away_record": "9-0-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.8,
+              3.67,
+              2.5
+            ],
+            "reference": [
+              2.8,
+              3.67,
+              2.5
+            ],
+            "open": [
+              2.92,
+              3.59,
+              2.29
+            ],
+            "timeline": {
+              "open": [
+                2.92,
+                3.59,
+                2.29
+              ],
+              "peak_h_pct": 34.71,
+              "peak_a_pct": 39.0
+            },
+            "ah": [
+              0.0,
+              2.07,
+              1.85
+            ],
+            "ou": [
+              2.75,
+              1.88,
+              2.01
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.75,
+              3.6,
+              2.45
+            ],
+            "reference": [
+              2.75,
+              3.6,
+              2.45
+            ],
+            "open": [
+              2.6,
+              3.6,
+              2.5
+            ],
+            "timeline": {
+              "open": [
+                2.6,
+                3.6,
+                2.5
+              ],
+              "peak_h_pct": 34.69,
+              "peak_a_pct": 39.15
+            }
+          }
+        }
+      },
+      "周六013": {
+        "home_cn": "罗马",
+        "away_cn": "弗洛西诺",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-03 01:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.46,
+          5.65,
+          5.79
+        ],
+        "dk_now_1x2": [
+          1.435,
+          5.25,
+          5.25
+        ],
+        "ext_open_1x2": [
+          1.33,
+          5.74,
+          6.98
+        ],
+        "odds_timeline": {
+          "open": [
+            1.33,
+            5.74,
+            6.98
+          ],
+          "peak_h_pct": 67.44,
+          "peak_a_pct": 16.07
+        },
+        "ext_now_1x2": [
+          1.46,
+          5.65,
+          5.79
+        ],
+        "ext_probs_pct": [
+          67.44,
+          16.49,
+          16.07
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -1.5,
+          2.05,
+          1.86
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          4.0,
+          1.85,
+          2.04
+        ],
+        "jczq_open_spf": [
+          1.34,
+          5.05,
+          5.15
+        ],
+        "jczq_open_rqspf": [
+          1.95,
+          4.0,
+          2.66
+        ],
+        "jczq_spf": [
+          1.34,
+          5.05,
+          5.15
+        ],
+        "jczq_rqspf": [
+          1.95,
+          4.0,
+          2.66
+        ],
+        "rq": -1,
+        "en_home": "AS Roma",
+        "en_away": "Frosinone",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875076",
+        "espn_home_id": "104",
+        "espn_away_id": "4057",
+        "home_record": "10-3-3",
+        "away_record": "8-3-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.46,
+              5.65,
+              5.79
+            ],
+            "reference": [
+              1.46,
+              5.65,
+              5.79
+            ],
+            "open": [
+              1.33,
+              5.74,
+              6.98
+            ],
+            "timeline": {
+              "open": [
+                1.33,
+                5.74,
+                6.98
+              ],
+              "peak_h_pct": 67.44,
+              "peak_a_pct": 16.07
+            },
+            "ah": [
+              -1.5,
+              2.05,
+              1.86
+            ],
+            "ou": [
+              4.0,
+              1.85,
+              2.04
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.435,
+              5.25,
+              5.25
+            ],
+            "reference": [
+              1.435,
+              5.25,
+              5.25
+            ],
+            "open": [
+              1.385,
+              5.0,
+              5.5
+            ],
+            "timeline": {
+              "open": [
+                1.385,
+                5.0,
+                5.5
+              ],
+              "peak_h_pct": 67.37,
+              "peak_a_pct": 16.31
+            }
+          }
+        }
+      },
+      "周六015": {
+        "home_cn": "皇家社会",
+        "away_cn": "奥萨苏纳",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-03 01:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.65,
+          4.37,
+          5.08
+        ],
+        "dk_now_1x2": [
+          1.645,
+          4.2,
+          4.9
+        ],
+        "ext_open_1x2": [
+          1.84,
+          3.74,
+          3.98
+        ],
+        "odds_timeline": {
+          "open": [
+            1.84,
+            3.74,
+            3.98
+          ],
+          "peak_h_pct": 59.59,
+          "peak_a_pct": 18.64
+        },
+        "ext_now_1x2": [
+          1.65,
+          4.37,
+          5.08
+        ],
+        "ext_probs_pct": [
+          59.59,
+          21.77,
+          18.64
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.75,
+          1.82,
+          2.11
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.79,
+          2.13
+        ],
+        "jczq_open_spf": [
+          1.48,
+          4.0,
+          4.68
+        ],
+        "jczq_open_rqspf": [
+          2.5,
+          3.45,
+          2.23
+        ],
+        "jczq_spf": [
+          1.48,
+          4.0,
+          4.68
+        ],
+        "jczq_rqspf": [
+          2.5,
+          3.45,
+          2.23
+        ],
+        "rq": -1,
+        "en_home": "Real Sociedad",
+        "en_away": "Osasuna",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882748",
+        "espn_home_id": "89",
+        "espn_away_id": "97",
+        "home_record": "8-1-9",
+        "away_record": "5-4-8",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.65,
+              4.37,
+              5.08
+            ],
+            "reference": [
+              1.65,
+              4.37,
+              5.08
+            ],
+            "open": [
+              1.84,
+              3.74,
+              3.98
+            ],
+            "timeline": {
+              "open": [
+                1.84,
+                3.74,
+                3.98
+              ],
+              "peak_h_pct": 59.59,
+              "peak_a_pct": 18.64
+            },
+            "ah": [
+              -0.75,
+              1.82,
+              2.11
+            ],
+            "ou": [
+              2.75,
+              1.79,
+              2.13
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.645,
+              4.2,
+              4.9
+            ],
+            "reference": [
+              1.645,
+              4.2,
+              4.9
+            ],
+            "open": [
+              1.741,
+              3.9,
+              4.2
+            ],
+            "timeline": {
+              "open": [
+                1.741,
+                3.9,
+                4.2
+              ],
+              "peak_h_pct": 59.2,
+              "peak_a_pct": 18.75
+            }
+          }
+        }
+      },
+      "周六016": {
+        "home_cn": "蒙扎",
+        "away_cn": "AC米兰",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-03 03:45",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          4.45,
+          3.86,
+          1.82
+        ],
+        "dk_now_1x2": [
+          4.2,
+          3.7,
+          1.741
+        ],
+        "ext_open_1x2": [
+          4.94,
+          3.93,
+          1.65
+        ],
+        "odds_timeline": {
+          "open": [
+            4.94,
+            3.93,
+            1.65
+          ],
+          "peak_h_pct": 21.38,
+          "peak_a_pct": 53.86
+        },
+        "ext_now_1x2": [
+          4.45,
+          3.86,
+          1.82
+        ],
+        "ext_probs_pct": [
+          21.38,
+          24.76,
+          53.86
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.75,
+          1.85,
+          2.06
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          2.01,
+          1.88
+        ],
+        "jczq_open_spf": [
+          4.32,
+          3.75,
+          1.56
+        ],
+        "jczq_open_rqspf": [
+          2.03,
+          3.5,
+          2.77
+        ],
+        "jczq_spf": [
+          4.32,
+          3.75,
+          1.56
+        ],
+        "jczq_rqspf": [
+          2.03,
+          3.5,
+          2.77
+        ],
+        "rq": 1,
+        "en_home": "Monza",
+        "en_away": "AC Milan",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401874986",
+        "espn_home_id": "4007",
+        "espn_away_id": "103",
+        "home_record": "6-1-9",
+        "away_record": "10-5-1",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              4.45,
+              3.86,
+              1.82
+            ],
+            "reference": [
+              4.45,
+              3.86,
+              1.82
+            ],
+            "open": [
+              4.94,
+              3.93,
+              1.65
+            ],
+            "timeline": {
+              "open": [
+                4.94,
+                3.93,
+                1.65
+              ],
+              "peak_h_pct": 21.38,
+              "peak_a_pct": 53.86
+            },
+            "ah": [
+              0.75,
+              1.85,
+              2.06
+            ],
+            "ou": [
+              2.75,
+              2.01,
+              1.88
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              4.2,
+              3.7,
+              1.741
+            ],
+            "reference": [
+              4.2,
+              3.7,
+              1.741
+            ],
+            "open": [
+              4.4,
+              3.65,
+              1.645
+            ],
+            "timeline": {
+              "open": [
+                4.4,
+                3.65,
+                1.645
+              ],
+              "peak_h_pct": 21.06,
+              "peak_a_pct": 54.78
+            }
+          }
+        }
+      },
+      "周六017": {
+        "home_cn": "西班牙人",
+        "away_cn": "巴萨",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-03 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          15.93,
+          8.37,
+          1.17
+        ],
+        "dk_now_1x2": [
+          14.0,
+          8.0,
+          1.167
+        ],
+        "ext_open_1x2": [
+          8.02,
+          6.39,
+          1.26
+        ],
+        "odds_timeline": {
+          "open": [
+            8.02,
+            6.39,
+            1.26
+          ],
+          "peak_h_pct": 5.17,
+          "peak_a_pct": 84.53
+        },
+        "ext_now_1x2": [
+          15.93,
+          8.37,
+          1.17
+        ],
+        "ext_probs_pct": [
+          5.17,
+          10.29,
+          84.53
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          2.25,
+          1.93,
+          1.96
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.75,
+          1.89,
+          1.98
+        ],
+        "jczq_open_spf": null,
+        "jczq_open_rqspf": [
+          2.56,
+          4.25,
+          1.95
+        ],
+        "jczq_spf": null,
+        "jczq_rqspf": [
+          2.56,
+          4.25,
+          1.95
+        ],
+        "rq": 2,
+        "en_home": "Espanyol",
+        "en_away": "Barcelona",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882754",
+        "espn_home_id": "88",
+        "espn_away_id": "83",
+        "home_record": "5-6-6",
+        "away_record": "17-0-1",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              15.93,
+              8.37,
+              1.17
+            ],
+            "reference": [
+              15.93,
+              8.37,
+              1.17
+            ],
+            "open": [
+              8.02,
+              6.39,
+              1.26
+            ],
+            "timeline": {
+              "open": [
+                8.02,
+                6.39,
+                1.26
+              ],
+              "peak_h_pct": 5.17,
+              "peak_a_pct": 84.53
+            },
+            "ah": [
+              2.25,
+              1.93,
+              1.96
+            ],
+            "ou": [
+              3.75,
+              1.89,
+              1.98
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              14.0,
+              8.0,
+              1.167
+            ],
+            "reference": [
+              14.0,
+              8.0,
+              1.167
+            ],
+            "open": [
+              7.5,
+              6.0,
+              1.294
+            ],
+            "timeline": {
+              "open": [
+                7.5,
+                6.0,
+                1.294
+              ],
+              "peak_h_pct": 5.48,
+              "peak_a_pct": 84.37
+            }
+          }
+        }
+      },
+      "周六018": {
+        "home_cn": "图卢兹",
+        "away_cn": "昂热",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.5,
+          4.7,
+          6.46
+        ],
+        "dk_now_1x2": [
+          1.5,
+          4.6,
+          6.0
+        ],
+        "ext_open_1x2": [
+          1.54,
+          4.35,
+          5.34
+        ],
+        "odds_timeline": {
+          "open": [
+            1.54,
+            4.35,
+            5.34
+          ],
+          "peak_h_pct": 65.61,
+          "peak_a_pct": 14.38
+        },
+        "ext_now_1x2": [
+          1.5,
+          4.7,
+          6.46
+        ],
+        "ext_probs_pct": [
+          65.61,
+          20.01,
+          14.38
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -1.0,
+          1.8,
+          2.14
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.0,
+          2.09,
+          1.82
+        ],
+        "jczq_open_spf": [
+          1.29,
+          4.6,
+          6.8
+        ],
+        "jczq_open_rqspf": [
+          1.95,
+          3.7,
+          2.81
+        ],
+        "jczq_spf": [
+          1.29,
+          4.6,
+          6.8
+        ],
+        "jczq_rqspf": [
+          1.95,
+          3.7,
+          2.81
+        ],
+        "rq": -1,
+        "en_home": "Toulouse",
+        "en_away": "Angers",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876361",
+        "espn_home_id": "179",
+        "espn_away_id": "7868",
+        "home_record": "4-6-4",
+        "away_record": "3-2-9",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.5,
+              4.7,
+              6.46
+            ],
+            "reference": [
+              1.5,
+              4.7,
+              6.46
+            ],
+            "open": [
+              1.54,
+              4.35,
+              5.34
+            ],
+            "timeline": {
+              "open": [
+                1.54,
+                4.35,
+                5.34
+              ],
+              "peak_h_pct": 65.61,
+              "peak_a_pct": 14.38
+            },
+            "ah": [
+              -1.0,
+              1.8,
+              2.14
+            ],
+            "ou": [
+              3.0,
+              2.09,
+              1.82
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.5,
+              4.6,
+              6.0
+            ],
+            "reference": [
+              1.5,
+              4.6,
+              6.0
+            ],
+            "open": [
+              1.5,
+              4.5,
+              5.75
+            ],
+            "timeline": {
+              "open": [
+                1.5,
+                4.5,
+                5.75
+              ],
+              "peak_h_pct": 65.11,
+              "peak_a_pct": 15.01
+            }
+          }
+        }
+      },
+      "周六019": {
+        "home_cn": "特鲁瓦",
+        "away_cn": "雷恩",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.6,
+          3.9,
+          2.01
+        ],
+        "dk_now_1x2": [
+          3.45,
+          3.9,
+          2.0
+        ],
+        "ext_open_1x2": [
+          3.32,
+          3.66,
+          2.06
+        ],
+        "odds_timeline": {
+          "open": [
+            3.32,
+            3.66,
+            2.06
+          ],
+          "peak_h_pct": 26.71,
+          "peak_a_pct": 48.7
+        },
+        "ext_now_1x2": [
+          3.6,
+          3.9,
+          2.01
+        ],
+        "ext_probs_pct": [
+          26.71,
+          24.59,
+          48.7
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.5,
+          1.89,
+          2.01
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.0,
+          2.0,
+          1.89
+        ],
+        "jczq_open_spf": [
+          3.33,
+          3.65,
+          1.77
+        ],
+        "jczq_open_rqspf": [
+          1.78,
+          3.75,
+          3.22
+        ],
+        "jczq_spf": [
+          3.33,
+          3.65,
+          1.77
+        ],
+        "jczq_rqspf": [
+          1.78,
+          3.75,
+          3.22
+        ],
+        "rq": 1,
+        "en_home": "Troyes",
+        "en_away": "Stade Rennais",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876360",
+        "espn_home_id": "170",
+        "espn_away_id": "169",
+        "home_record": "4-2-8",
+        "away_record": "7-2-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.6,
+              3.9,
+              2.01
+            ],
+            "reference": [
+              3.6,
+              3.9,
+              2.01
+            ],
+            "open": [
+              3.32,
+              3.66,
+              2.06
+            ],
+            "timeline": {
+              "open": [
+                3.32,
+                3.66,
+                2.06
+              ],
+              "peak_h_pct": 26.71,
+              "peak_a_pct": 48.7
+            },
+            "ah": [
+              0.5,
+              1.89,
+              2.01
+            ],
+            "ou": [
+              3.0,
+              2.0,
+              1.89
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.45,
+              3.9,
+              2.0
+            ],
+            "reference": [
+              3.45,
+              3.9,
+              2.0
+            ],
+            "open": [
+              3.35,
+              3.65,
+              2.0
+            ],
+            "timeline": {
+              "open": [
+                3.35,
+                3.65,
+                2.0
+              ],
+              "peak_h_pct": 27.42,
+              "peak_a_pct": 48.47
+            }
+          }
+        }
+      },
+      "周六020": {
+        "home_cn": "洛里昂",
+        "away_cn": "欧塞尔",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.72,
+          3.79,
+          5.33
+        ],
+        "dk_now_1x2": [
+          1.714,
+          3.75,
+          5.0
+        ],
+        "ext_open_1x2": [
+          1.83,
+          3.55,
+          4.29
+        ],
+        "odds_timeline": {
+          "open": [
+            1.83,
+            3.55,
+            4.29
+          ],
+          "peak_h_pct": 57.07,
+          "peak_a_pct": 17.72
+        },
+        "ext_now_1x2": [
+          1.72,
+          3.79,
+          5.33
+        ],
+        "ext_probs_pct": [
+          57.07,
+          25.21,
+          17.72
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.75,
+          1.94,
+          1.96
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          2.13,
+          1.79
+        ],
+        "jczq_open_spf": [
+          1.59,
+          3.3,
+          4.82
+        ],
+        "jczq_open_rqspf": [
+          3.02,
+          3.2,
+          2.02
+        ],
+        "jczq_spf": [
+          1.59,
+          3.3,
+          4.82
+        ],
+        "jczq_rqspf": [
+          3.02,
+          3.2,
+          2.02
+        ],
+        "rq": -1,
+        "en_home": "Lorient",
+        "en_away": "AJ Auxerre",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876364",
+        "espn_home_id": "273",
+        "espn_away_id": "172",
+        "home_record": "6-4-4",
+        "away_record": "3-4-7",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.72,
+              3.79,
+              5.33
+            ],
+            "reference": [
+              1.72,
+              3.79,
+              5.33
+            ],
+            "open": [
+              1.83,
+              3.55,
+              4.29
+            ],
+            "timeline": {
+              "open": [
+                1.83,
+                3.55,
+                4.29
+              ],
+              "peak_h_pct": 57.07,
+              "peak_a_pct": 17.72
+            },
+            "ah": [
+              -0.75,
+              1.94,
+              1.96
+            ],
+            "ou": [
+              2.5,
+              2.13,
+              1.79
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.714,
+              3.75,
+              5.0
+            ],
+            "reference": [
+              1.714,
+              3.75,
+              5.0
+            ],
+            "open": [
+              1.741,
+              3.65,
+              4.5
+            ],
+            "timeline": {
+              "open": [
+                1.741,
+                3.65,
+                4.5
+              ],
+              "peak_h_pct": 56.72,
+              "peak_a_pct": 18.39
+            }
+          }
+        }
+      },
+      "周六021": {
+        "home_cn": "摩纳哥",
+        "away_cn": "尼斯",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.97,
+          3.79,
+          3.83
+        ],
+        "dk_now_1x2": [
+          1.952,
+          3.8,
+          3.65
+        ],
+        "ext_open_1x2": [
+          1.93,
+          3.67,
+          3.71
+        ],
+        "odds_timeline": {
+          "open": [
+            1.93,
+            3.67,
+            3.71
+          ],
+          "peak_h_pct": 49.68,
+          "peak_a_pct": 25.02
+        },
+        "ext_now_1x2": [
+          1.97,
+          3.79,
+          3.83
+        ],
+        "ext_probs_pct": [
+          49.68,
+          25.29,
+          25.02
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.5,
+          1.98,
+          1.93
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.85,
+          2.05
+        ],
+        "jczq_open_spf": [
+          1.72,
+          3.55,
+          3.62
+        ],
+        "jczq_open_rqspf": [
+          3.17,
+          3.6,
+          1.83
+        ],
+        "jczq_spf": [
+          1.72,
+          3.55,
+          3.62
+        ],
+        "jczq_rqspf": [
+          3.17,
+          3.6,
+          1.83
+        ],
+        "rq": -1,
+        "en_home": "AS Monaco",
+        "en_away": "Nice",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876363",
+        "espn_home_id": "174",
+        "espn_away_id": "2502",
+        "home_record": "6-5-3",
+        "away_record": "6-2-6",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.97,
+              3.79,
+              3.83
+            ],
+            "reference": [
+              1.97,
+              3.79,
+              3.83
+            ],
+            "open": [
+              1.93,
+              3.67,
+              3.71
+            ],
+            "timeline": {
+              "open": [
+                1.93,
+                3.67,
+                3.71
+              ],
+              "peak_h_pct": 49.68,
+              "peak_a_pct": 25.02
+            },
+            "ah": [
+              -0.5,
+              1.98,
+              1.93
+            ],
+            "ou": [
+              2.75,
+              1.85,
+              2.05
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.952,
+              3.8,
+              3.65
+            ],
+            "reference": [
+              1.952,
+              3.8,
+              3.65
+            ],
+            "open": [
+              1.952,
+              3.65,
+              3.6
+            ],
+            "timeline": {
+              "open": [
+                1.952,
+                3.65,
+                3.6
+              ],
+              "peak_h_pct": 49.6,
+              "peak_a_pct": 25.73
+            }
+          }
+        }
+      },
+      "周六022": {
+        "home_cn": "里斯本",
+        "away_cn": "圣克拉拉",
+        "league": "葡超",
+        "kickoff_cst": "2027-01-03 04:30",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.323,
+          5.25,
+          8.5
+        ],
+        "ext_open_1x2": [
+          1.351,
+          4.9,
+          7.5
+        ],
+        "odds_timeline": {
+          "open": [
+            1.351,
+            4.9,
+            7.5
+          ],
+          "peak_h_pct": 73.76,
+          "peak_a_pct": 9.76
+        },
+        "ext_now_1x2": [
+          1.323,
+          5.25,
+          8.5
+        ],
+        "ext_probs_pct": [
+          73.76,
+          16.48,
+          9.76
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -1.5,
+          1.87,
+          1.769
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          1.625,
+          2.15
+        ],
+        "jczq_open_spf": [
+          1.19,
+          5.2,
+          9.5
+        ],
+        "jczq_open_rqspf": [
+          1.74,
+          3.65,
+          3.45
+        ],
+        "jczq_spf": [
+          1.19,
+          5.2,
+          9.5
+        ],
+        "jczq_rqspf": [
+          1.74,
+          3.65,
+          3.45
+        ],
+        "rq": -1,
+        "en_home": "Sporting CP",
+        "en_away": "Santa Clara",
+        "espn_slug": "por.1",
+        "espn_event_id": "401885340",
+        "espn_home_id": "2250",
+        "espn_away_id": "12215",
+        "home_record": "10-3-3",
+        "away_record": "8-5-3",
+        "books": {
+          "DraftKings": {
+            "first": [
+              1.323,
+              5.25,
+              8.5
+            ],
+            "reference": [
+              1.323,
+              5.25,
+              8.5
+            ],
+            "open": [
+              1.351,
+              4.9,
+              7.5
+            ],
+            "timeline": {
+              "open": [
+                1.351,
+                4.9,
+                7.5
+              ],
+              "peak_h_pct": 73.76,
+              "peak_a_pct": 9.76
+            },
+            "ah": [
+              -1.5,
+              1.87,
+              1.769
+            ],
+            "ou": [
+              2.5,
+              1.625,
+              2.15
+            ]
+          }
+        }
+      },
+      "周日001": {
+        "home_cn": "墨胜利",
+        "away_cn": "珀斯",
+        "league": "澳超",
+        "kickoff_cst": "2027-01-03 14:00",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.714,
+          3.9,
+          4.3
+        ],
+        "ext_open_1x2": [
+          1.625,
+          4.0,
+          4.6
+        ],
+        "odds_timeline": {
+          "open": [
+            1.625,
+            4.0,
+            4.6
+          ],
+          "peak_h_pct": 56.02,
+          "peak_a_pct": 20.84
+        },
+        "ext_now_1x2": [
+          1.714,
+          3.9,
+          4.3
+        ],
+        "ext_probs_pct": [
+          56.02,
+          23.14,
+          20.84
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -0.5,
+          1.667,
+          2.0
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          1.667,
+          2.1
+        ],
+        "jczq_open_spf": [
+          1.64,
+          3.55,
+          4.03
+        ],
+        "jczq_open_rqspf": [
+          3.05,
+          3.47,
+          1.91
+        ],
+        "jczq_spf": [
+          1.64,
+          3.55,
+          4.03
+        ],
+        "jczq_rqspf": [
+          3.05,
+          3.47,
+          1.91
+        ],
+        "rq": -1,
+        "en_home": "Melbourne Victory",
+        "en_away": "Perth Glory FC",
+        "espn_slug": "aus.1",
+        "espn_event_id": "401892105",
+        "espn_home_id": "5328",
+        "espn_away_id": "5322",
+        "home_record": "1-6-2",
+        "away_record": "3-1-5",
+        "books": {
+          "DraftKings": {
+            "first": [
+              1.714,
+              3.9,
+              4.3
+            ],
+            "reference": [
+              1.714,
+              3.9,
+              4.3
+            ],
+            "open": [
+              1.625,
+              4.0,
+              4.6
+            ],
+            "timeline": {
+              "open": [
+                1.625,
+                4.0,
+                4.6
+              ],
+              "peak_h_pct": 56.02,
+              "peak_a_pct": 20.84
+            },
+            "ah": [
+              -0.5,
+              1.667,
+              2.0
+            ],
+            "ou": [
+              2.5,
+              1.667,
+              2.1
+            ]
+          }
+        }
+      },
+      "周日002": {
+        "home_cn": "国际米兰",
+        "away_cn": "萨索洛",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-03 19:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.23,
+          7.65,
+          10.65
+        ],
+        "dk_now_1x2": [
+          1.21,
+          6.5,
+          9.5
+        ],
+        "ext_open_1x2": [
+          1.2,
+          7.25,
+          10.25
+        ],
+        "odds_timeline": {
+          "open": [
+            1.2,
+            7.25,
+            10.25
+          ],
+          "peak_h_pct": 80.29,
+          "peak_a_pct": 8.14
+        },
+        "ext_now_1x2": [
+          1.23,
+          7.65,
+          10.65
+        ],
+        "ext_probs_pct": [
+          80.29,
+          11.56,
+          8.14
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -2.0,
+          2.0,
+          1.88
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.5,
+          1.83,
+          2.05
+        ],
+        "jczq_open_spf": null,
+        "jczq_open_rqspf": [
+          2.2,
+          4.2,
+          2.24
+        ],
+        "jczq_spf": null,
+        "jczq_rqspf": [
+          2.2,
+          4.2,
+          2.24
+        ],
+        "rq": -2,
+        "en_home": "Internazionale",
+        "en_away": "Sassuolo",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401874793",
+        "espn_home_id": "110",
+        "espn_away_id": "3997",
+        "home_record": "11-4-1",
+        "away_record": "4-3-9",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.23,
+              7.65,
+              10.65
+            ],
+            "reference": [
+              1.23,
+              7.65,
+              10.65
+            ],
+            "open": [
+              1.2,
+              7.25,
+              10.25
+            ],
+            "timeline": {
+              "open": [
+                1.2,
+                7.25,
+                10.25
+              ],
+              "peak_h_pct": 80.29,
+              "peak_a_pct": 8.14
+            },
+            "ah": [
+              -2.0,
+              2.0,
+              1.88
+            ],
+            "ou": [
+              3.5,
+              1.83,
+              2.05
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.21,
+              6.5,
+              9.5
+            ],
+            "reference": [
+              1.21,
+              6.5,
+              9.5
+            ],
+            "open": [
+              1.182,
+              6.5,
+              9.5
+            ],
+            "timeline": {
+              "open": [
+                1.182,
+                6.5,
+                9.5
+              ],
+              "peak_h_pct": 80.47,
+              "peak_a_pct": 7.68
+            }
+          }
+        }
+      },
+      "周日003": {
+        "home_cn": "比利亚雷",
+        "away_cn": "塞维利亚",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-03 21:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.91,
+          3.98,
+          3.89
+        ],
+        "dk_now_1x2": [
+          1.909,
+          3.85,
+          3.7
+        ],
+        "ext_open_1x2": [
+          1.92,
+          3.67,
+          3.77
+        ],
+        "odds_timeline": {
+          "open": [
+            1.92,
+            3.67,
+            3.77
+          ],
+          "peak_h_pct": 51.3,
+          "peak_a_pct": 24.63
+        },
+        "ext_now_1x2": [
+          1.91,
+          3.98,
+          3.89
+        ],
+        "ext_probs_pct": [
+          51.3,
+          24.06,
+          24.63
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.5,
+          1.91,
+          1.99
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.0,
+          1.97,
+          1.91
+        ],
+        "jczq_open_spf": [
+          1.75,
+          3.55,
+          3.5
+        ],
+        "jczq_open_rqspf": [
+          3.25,
+          3.65,
+          1.8
+        ],
+        "jczq_spf": [
+          1.75,
+          3.55,
+          3.5
+        ],
+        "jczq_rqspf": [
+          3.25,
+          3.65,
+          1.8
+        ],
+        "rq": -1,
+        "en_home": "Villarreal",
+        "en_away": "Sevilla",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882747",
+        "espn_home_id": "102",
+        "espn_away_id": "243",
+        "home_record": "8-3-6",
+        "away_record": "8-5-4",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.91,
+              3.98,
+              3.89
+            ],
+            "reference": [
+              1.91,
+              3.98,
+              3.89
+            ],
+            "open": [
+              1.92,
+              3.67,
+              3.77
+            ],
+            "timeline": {
+              "open": [
+                1.92,
+                3.67,
+                3.77
+              ],
+              "peak_h_pct": 51.3,
+              "peak_a_pct": 24.63
+            },
+            "ah": [
+              -0.5,
+              1.91,
+              1.99
+            ],
+            "ou": [
+              3.0,
+              1.97,
+              1.91
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.909,
+              3.85,
+              3.7
+            ],
+            "reference": [
+              1.909,
+              3.85,
+              3.7
+            ],
+            "open": [
+              1.833,
+              3.75,
+              3.8
+            ],
+            "timeline": {
+              "open": [
+                1.833,
+                3.75,
+                3.8
+              ],
+              "peak_h_pct": 50.61,
+              "peak_a_pct": 25.21
+            }
+          }
+        }
+      },
+      "周日005": {
+        "home_cn": "乌迪内斯",
+        "away_cn": "亚特兰大",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-03 22:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.52,
+          3.73,
+          2.09
+        ],
+        "dk_now_1x2": [
+          3.25,
+          3.55,
+          2.05
+        ],
+        "ext_open_1x2": [
+          3.22,
+          3.63,
+          2.12
+        ],
+        "odds_timeline": {
+          "open": [
+            3.22,
+            3.63,
+            2.12
+          ],
+          "peak_h_pct": 27.38,
+          "peak_a_pct": 46.82
+        },
+        "ext_now_1x2": [
+          3.52,
+          3.73,
+          2.09
+        ],
+        "ext_probs_pct": [
+          27.38,
+          25.8,
+          46.82
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.25,
+          2.1,
+          1.82
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.85,
+          2.04
+        ],
+        "jczq_open_spf": [
+          3.1,
+          3.55,
+          1.87
+        ],
+        "jczq_open_rqspf": [
+          1.67,
+          3.75,
+          3.65
+        ],
+        "jczq_spf": [
+          3.1,
+          3.55,
+          1.87
+        ],
+        "jczq_rqspf": [
+          1.67,
+          3.75,
+          3.65
+        ],
+        "rq": 1,
+        "en_home": "Udinese",
+        "en_away": "Atalanta",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401874770",
+        "espn_home_id": "118",
+        "espn_away_id": "105",
+        "home_record": "3-3-10",
+        "away_record": "6-5-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.52,
+              3.73,
+              2.09
+            ],
+            "reference": [
+              3.52,
+              3.73,
+              2.09
+            ],
+            "open": [
+              3.22,
+              3.63,
+              2.12
+            ],
+            "timeline": {
+              "open": [
+                3.22,
+                3.63,
+                2.12
+              ],
+              "peak_h_pct": 27.38,
+              "peak_a_pct": 46.82
+            },
+            "ah": [
+              0.25,
+              2.1,
+              1.82
+            ],
+            "ou": [
+              2.75,
+              1.85,
+              2.04
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.25,
+              3.55,
+              2.05
+            ],
+            "reference": [
+              3.25,
+              3.55,
+              2.05
+            ],
+            "open": [
+              3.05,
+              3.5,
+              2.05
+            ],
+            "timeline": {
+              "open": [
+                3.05,
+                3.5,
+                2.05
+              ],
+              "peak_h_pct": 28.16,
+              "peak_a_pct": 46.22
+            }
+          }
+        }
+      },
+      "周日006": {
+        "home_cn": "科莫",
+        "away_cn": "莱切",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-03 22:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.26,
+          6.62,
+          10.59
+        ],
+        "dk_now_1x2": [
+          1.235,
+          6.0,
+          9.5
+        ],
+        "ext_open_1x2": [
+          1.27,
+          5.94,
+          8.79
+        ],
+        "odds_timeline": {
+          "open": [
+            1.27,
+            5.94,
+            8.79
+          ],
+          "peak_h_pct": 78.29,
+          "peak_a_pct": 8.21
+        },
+        "ext_now_1x2": [
+          1.26,
+          6.62,
+          10.59
+        ],
+        "ext_probs_pct": [
+          78.29,
+          13.5,
+          8.21
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -1.75,
+          1.95,
+          1.93
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.25,
+          2.0,
+          1.88
+        ],
+        "jczq_open_spf": [
+          1.13,
+          6.4,
+          10.2
+        ],
+        "jczq_open_rqspf": [
+          2.5,
+          4.05,
+          2.03
+        ],
+        "jczq_spf": [
+          1.13,
+          6.4,
+          10.2
+        ],
+        "jczq_rqspf": [
+          2.5,
+          4.05,
+          2.03
+        ],
+        "rq": -2,
+        "en_home": "Como",
+        "en_away": "Lecce",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401874830",
+        "espn_home_id": "2572",
+        "espn_away_id": "113",
+        "home_record": "10-3-3",
+        "away_record": "4-1-11",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.26,
+              6.62,
+              10.59
+            ],
+            "reference": [
+              1.26,
+              6.62,
+              10.59
+            ],
+            "open": [
+              1.27,
+              5.94,
+              8.79
+            ],
+            "timeline": {
+              "open": [
+                1.27,
+                5.94,
+                8.79
+              ],
+              "peak_h_pct": 78.29,
+              "peak_a_pct": 8.21
+            },
+            "ah": [
+              -1.75,
+              1.95,
+              1.93
+            ],
+            "ou": [
+              3.25,
+              2.0,
+              1.88
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.235,
+              6.0,
+              9.5
+            ],
+            "reference": [
+              1.235,
+              6.0,
+              9.5
+            ],
+            "open": [
+              1.25,
+              5.5,
+              8.0
+            ],
+            "timeline": {
+              "open": [
+                1.25,
+                5.5,
+                8.0
+              ],
+              "peak_h_pct": 78.83,
+              "peak_a_pct": 7.9
+            }
+          }
+        }
+      },
+      "周日007": {
+        "home_cn": "勒芒",
+        "away_cn": "里昂",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-03 22:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          3.82,
+          3.65,
+          2.02
+        ],
+        "dk_now_1x2": [
+          3.8,
+          3.55,
+          2.0
+        ],
+        "ext_open_1x2": [
+          3.91,
+          3.62,
+          1.89
+        ],
+        "odds_timeline": {
+          "open": [
+            3.91,
+            3.62,
+            1.89
+          ],
+          "peak_h_pct": 25.16,
+          "peak_a_pct": 48.48
+        },
+        "ext_now_1x2": [
+          3.82,
+          3.65,
+          2.02
+        ],
+        "ext_probs_pct": [
+          25.16,
+          26.36,
+          48.48
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.5,
+          1.88,
+          2.02
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.96,
+          1.93
+        ],
+        "jczq_open_spf": [
+          3.85,
+          3.35,
+          1.72
+        ],
+        "jczq_open_rqspf": [
+          1.82,
+          3.45,
+          3.33
+        ],
+        "jczq_spf": [
+          3.85,
+          3.35,
+          1.72
+        ],
+        "jczq_rqspf": [
+          1.82,
+          3.45,
+          3.33
+        ],
+        "rq": 1,
+        "en_home": "Le Mans",
+        "en_away": "Lyon",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876366",
+        "espn_home_id": "2697",
+        "espn_away_id": "167",
+        "home_record": "3-6-5",
+        "away_record": "7-2-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              3.82,
+              3.65,
+              2.02
+            ],
+            "reference": [
+              3.82,
+              3.65,
+              2.02
+            ],
+            "open": [
+              3.91,
+              3.62,
+              1.89
+            ],
+            "timeline": {
+              "open": [
+                3.91,
+                3.62,
+                1.89
+              ],
+              "peak_h_pct": 25.16,
+              "peak_a_pct": 48.48
+            },
+            "ah": [
+              0.5,
+              1.88,
+              2.02
+            ],
+            "ou": [
+              2.5,
+              1.96,
+              1.93
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.8,
+              3.55,
+              2.0
+            ],
+            "reference": [
+              3.8,
+              3.55,
+              2.0
+            ],
+            "open": [
+              3.8,
+              3.6,
+              1.909
+            ],
+            "timeline": {
+              "open": [
+                3.8,
+                3.6,
+                1.909
+              ],
+              "peak_h_pct": 24.83,
+              "peak_a_pct": 48.51
+            }
+          }
+        }
+      },
+      "周日008": {
+        "home_cn": "摩雷伦斯",
+        "away_cn": "维塞乌",
+        "league": "葡超",
+        "kickoff_cst": "2027-01-03 23:30",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          2.55,
+          3.25,
+          2.75
+        ],
+        "ext_open_1x2": [
+          2.4,
+          3.15,
+          2.85
+        ],
+        "odds_timeline": {
+          "open": [
+            2.4,
+            3.15,
+            2.85
+          ],
+          "peak_h_pct": 37.09,
+          "peak_a_pct": 34.23
+        },
+        "ext_now_1x2": [
+          2.55,
+          3.25,
+          2.75
+        ],
+        "ext_probs_pct": [
+          37.09,
+          28.68,
+          34.23
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -0.5,
+          2.4,
+          1.488
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          2.0,
+          1.714
+        ],
+        "jczq_open_spf": [
+          2.3,
+          3.0,
+          2.7
+        ],
+        "jczq_open_rqspf": [
+          5.5,
+          3.8,
+          1.44
+        ],
+        "jczq_spf": [
+          2.3,
+          3.0,
+          2.7
+        ],
+        "jczq_rqspf": [
+          5.5,
+          3.8,
+          1.44
+        ],
+        "rq": -1,
+        "en_home": "Moreirense",
+        "en_away": "Académico de Viseu",
+        "espn_slug": "por.1",
+        "espn_event_id": "401885353",
+        "espn_home_id": "3696",
+        "espn_away_id": "21607",
+        "home_record": "4-4-7",
+        "away_record": "6-3-6",
+        "books": {
+          "DraftKings": {
+            "first": [
+              2.55,
+              3.25,
+              2.75
+            ],
+            "reference": [
+              2.55,
+              3.25,
+              2.75
+            ],
+            "open": [
+              2.4,
+              3.15,
+              2.85
+            ],
+            "timeline": {
+              "open": [
+                2.4,
+                3.15,
+                2.85
+              ],
+              "peak_h_pct": 37.09,
+              "peak_a_pct": 34.23
+            },
+            "ah": [
+              -0.5,
+              2.4,
+              1.488
+            ],
+            "ou": [
+              2.5,
+              2.0,
+              1.714
+            ]
+          }
+        }
+      },
+      "周日009": {
+        "home_cn": "巴黎FC",
+        "away_cn": "勒阿弗尔",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-04 00:15",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.34,
+          5.57,
+          8.96
+        ],
+        "dk_now_1x2": [
+          1.345,
+          5.5,
+          8.5
+        ],
+        "ext_open_1x2": [
+          1.36,
+          5.06,
+          7.54
+        ],
+        "odds_timeline": {
+          "open": [
+            1.36,
+            5.06,
+            7.54
+          ],
+          "peak_h_pct": 73.54,
+          "peak_a_pct": 10.0
+        },
+        "ext_now_1x2": [
+          1.34,
+          5.57,
+          8.96
+        ],
+        "ext_probs_pct": [
+          73.54,
+          16.47,
+          10.0
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -1.5,
+          1.99,
+          1.92
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.0,
+          1.88,
+          2.01
+        ],
+        "jczq_open_spf": [
+          1.2,
+          5.3,
+          8.5
+        ],
+        "jczq_open_rqspf": [
+          1.71,
+          3.85,
+          3.4
+        ],
+        "jczq_spf": [
+          1.2,
+          5.3,
+          8.5
+        ],
+        "jczq_rqspf": [
+          1.71,
+          3.85,
+          3.4
+        ],
+        "rq": -1,
+        "en_home": "Paris FC",
+        "en_away": "Le Havre AC",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876362",
+        "espn_home_id": "6851",
+        "espn_away_id": "3236",
+        "home_record": "7-3-4",
+        "away_record": "2-2-10",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.34,
+              5.57,
+              8.96
+            ],
+            "reference": [
+              1.34,
+              5.57,
+              8.96
+            ],
+            "open": [
+              1.36,
+              5.06,
+              7.54
+            ],
+            "timeline": {
+              "open": [
+                1.36,
+                5.06,
+                7.54
+              ],
+              "peak_h_pct": 73.54,
+              "peak_a_pct": 10.0
+            },
+            "ah": [
+              -1.5,
+              1.99,
+              1.92
+            ],
+            "ou": [
+              3.0,
+              1.88,
+              2.01
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.345,
+              5.5,
+              8.5
+            ],
+            "reference": [
+              1.345,
+              5.5,
+              8.5
+            ],
+            "open": [
+              1.333,
+              5.0,
+              8.0
+            ],
+            "timeline": {
+              "open": [
+                1.333,
+                5.0,
+                8.0
+              ],
+              "peak_h_pct": 73.1,
+              "peak_a_pct": 10.41
+            }
+          }
+        }
+      },
+      "周日010": {
+        "home_cn": "里尔",
+        "away_cn": "斯特拉斯",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-04 00:15",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.94,
+          3.66,
+          4.08
+        ],
+        "dk_now_1x2": [
+          1.952,
+          3.6,
+          3.85
+        ],
+        "ext_open_1x2": [
+          1.81,
+          3.73,
+          4.17
+        ],
+        "odds_timeline": {
+          "open": [
+            1.81,
+            3.73,
+            4.17
+          ],
+          "peak_h_pct": 50.43,
+          "peak_a_pct": 23.4
+        },
+        "ext_now_1x2": [
+          1.94,
+          3.66,
+          4.08
+        ],
+        "ext_probs_pct": [
+          50.43,
+          26.17,
+          23.4
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.5,
+          1.95,
+          1.95
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          1.93,
+          1.95
+        ],
+        "jczq_open_spf": [
+          1.67,
+          3.4,
+          4.05
+        ],
+        "jczq_open_rqspf": [
+          3.21,
+          3.35,
+          1.89
+        ],
+        "jczq_spf": [
+          1.67,
+          3.4,
+          4.05
+        ],
+        "jczq_rqspf": [
+          3.21,
+          3.35,
+          1.89
+        ],
+        "rq": -1,
+        "en_home": "Lille",
+        "en_away": "Strasbourg",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876365",
+        "espn_home_id": "166",
+        "espn_away_id": "180",
+        "home_record": "6-4-4",
+        "away_record": "4-1-9",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.94,
+              3.66,
+              4.08
+            ],
+            "reference": [
+              1.94,
+              3.66,
+              4.08
+            ],
+            "open": [
+              1.81,
+              3.73,
+              4.17
+            ],
+            "timeline": {
+              "open": [
+                1.81,
+                3.73,
+                4.17
+              ],
+              "peak_h_pct": 50.43,
+              "peak_a_pct": 23.4
+            },
+            "ah": [
+              -0.5,
+              1.95,
+              1.95
+            ],
+            "ou": [
+              2.5,
+              1.93,
+              1.95
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.952,
+              3.6,
+              3.85
+            ],
+            "reference": [
+              1.952,
+              3.6,
+              3.85
+            ],
+            "open": [
+              1.8,
+              3.65,
+              4.1
+            ],
+            "timeline": {
+              "open": [
+                1.8,
+                3.65,
+                4.1
+              ],
+              "peak_h_pct": 49.58,
+              "peak_a_pct": 24.32
+            }
+          }
+        }
+      },
+      "周日012": {
+        "home_cn": "帕尔马",
+        "away_cn": "那不勒斯",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-04 01:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          7.47,
+          4.95,
+          1.43
+        ],
+        "dk_now_1x2": [
+          7.0,
+          4.7,
+          1.385
+        ],
+        "ext_open_1x2": [
+          6.75,
+          4.67,
+          1.42
+        ],
+        "odds_timeline": {
+          "open": [
+            6.75,
+            4.67,
+            1.42
+          ],
+          "peak_h_pct": 12.28,
+          "peak_a_pct": 68.86
+        },
+        "ext_now_1x2": [
+          7.47,
+          4.95,
+          1.43
+        ],
+        "ext_probs_pct": [
+          12.28,
+          18.86,
+          68.86
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          1.25,
+          1.95,
+          1.95
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.86,
+          2.04
+        ],
+        "jczq_open_spf": [
+          6.6,
+          4.25,
+          1.33
+        ],
+        "jczq_open_rqspf": [
+          2.7,
+          3.5,
+          2.07
+        ],
+        "jczq_spf": [
+          6.6,
+          4.25,
+          1.33
+        ],
+        "jczq_rqspf": [
+          2.7,
+          3.5,
+          2.07
+        ],
+        "rq": 1,
+        "en_home": "Parma",
+        "en_away": "Napoli",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875020",
+        "espn_home_id": "115",
+        "espn_away_id": "114",
+        "home_record": "3-2-11",
+        "away_record": "5-6-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              7.47,
+              4.95,
+              1.43
+            ],
+            "reference": [
+              7.47,
+              4.95,
+              1.43
+            ],
+            "open": [
+              6.75,
+              4.67,
+              1.42
+            ],
+            "timeline": {
+              "open": [
+                6.75,
+                4.67,
+                1.42
+              ],
+              "peak_h_pct": 12.28,
+              "peak_a_pct": 68.86
+            },
+            "ah": [
+              1.25,
+              1.95,
+              1.95
+            ],
+            "ou": [
+              2.75,
+              1.86,
+              2.04
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              7.0,
+              4.7,
+              1.385
+            ],
+            "reference": [
+              7.0,
+              4.7,
+              1.385
+            ],
+            "open": [
+              6.5,
+              4.5,
+              1.37
+            ],
+            "timeline": {
+              "open": [
+                6.5,
+                4.5,
+                1.37
+              ],
+              "peak_h_pct": 11.8,
+              "peak_a_pct": 69.93
+            }
+          }
+        }
+      },
+      "周日013": {
+        "home_cn": "桑坦德",
+        "away_cn": "毕尔巴鄂",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-04 01:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          4.27,
+          4.57,
+          1.72
+        ],
+        "dk_now_1x2": [
+          4.3,
+          4.3,
+          1.714
+        ],
+        "ext_open_1x2": [
+          4.43,
+          4.18,
+          1.67
+        ],
+        "odds_timeline": {
+          "open": [
+            4.43,
+            4.18,
+            1.67
+          ],
+          "peak_h_pct": 22.24,
+          "peak_a_pct": 57.03
+        },
+        "ext_now_1x2": [
+          4.27,
+          4.57,
+          1.72
+        ],
+        "ext_probs_pct": [
+          22.24,
+          20.73,
+          57.03
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.75,
+          1.99,
+          1.91
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          3.25,
+          1.93,
+          1.96
+        ],
+        "jczq_open_spf": [
+          4.2,
+          4.05,
+          1.53
+        ],
+        "jczq_open_rqspf": [
+          2.1,
+          3.6,
+          2.6
+        ],
+        "jczq_spf": [
+          4.2,
+          4.05,
+          1.53
+        ],
+        "jczq_rqspf": [
+          2.1,
+          3.6,
+          2.6
+        ],
+        "rq": 1,
+        "en_home": "Racing Santander",
+        "en_away": "Athletic Club",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882751",
+        "espn_home_id": "87",
+        "espn_away_id": "93",
+        "home_record": "6-3-8",
+        "away_record": "7-6-4",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              4.27,
+              4.57,
+              1.72
+            ],
+            "reference": [
+              4.27,
+              4.57,
+              1.72
+            ],
+            "open": [
+              4.43,
+              4.18,
+              1.67
+            ],
+            "timeline": {
+              "open": [
+                4.43,
+                4.18,
+                1.67
+              ],
+              "peak_h_pct": 22.24,
+              "peak_a_pct": 57.03
+            },
+            "ah": [
+              0.75,
+              1.99,
+              1.91
+            ],
+            "ou": [
+              3.25,
+              1.93,
+              1.96
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              4.3,
+              4.3,
+              1.714
+            ],
+            "reference": [
+              4.3,
+              4.3,
+              1.714
+            ],
+            "open": [
+              4.1,
+              3.95,
+              1.741
+            ],
+            "timeline": {
+              "open": [
+                4.1,
+                3.95,
+                1.741
+              ],
+              "peak_h_pct": 21.61,
+              "peak_a_pct": 56.78
+            }
+          }
+        }
+      },
+      "周日014": {
+        "home_cn": "马拉加",
+        "away_cn": "埃尔切",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-04 01:30",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          2.53,
+          3.65,
+          2.77
+        ],
+        "dk_now_1x2": [
+          2.55,
+          3.6,
+          2.65
+        ],
+        "ext_open_1x2": [
+          2.68,
+          3.65,
+          2.65
+        ],
+        "odds_timeline": {
+          "open": [
+            2.68,
+            3.65,
+            2.65
+          ],
+          "peak_h_pct": 38.51,
+          "peak_a_pct": 35.08
+        },
+        "ext_now_1x2": [
+          2.53,
+          3.65,
+          2.77
+        ],
+        "ext_probs_pct": [
+          38.51,
+          26.42,
+          35.08
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.0,
+          1.86,
+          2.05
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.75,
+          1.93,
+          1.95
+        ],
+        "jczq_open_spf": [
+          2.25,
+          3.25,
+          2.58
+        ],
+        "jczq_open_rqspf": [
+          4.75,
+          4.05,
+          1.47
+        ],
+        "jczq_spf": [
+          2.25,
+          3.25,
+          2.58
+        ],
+        "jczq_rqspf": [
+          4.75,
+          4.05,
+          1.47
+        ],
+        "rq": -1,
+        "en_home": "Málaga",
+        "en_away": "Elche",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882752",
+        "espn_home_id": "99",
+        "espn_away_id": "3751",
+        "home_record": "0-5-12",
+        "away_record": "2-6-9",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              2.53,
+              3.65,
+              2.77
+            ],
+            "reference": [
+              2.53,
+              3.65,
+              2.77
+            ],
+            "open": [
+              2.68,
+              3.65,
+              2.65
+            ],
+            "timeline": {
+              "open": [
+                2.68,
+                3.65,
+                2.65
+              ],
+              "peak_h_pct": 38.51,
+              "peak_a_pct": 35.08
+            },
+            "ah": [
+              0.0,
+              1.86,
+              2.05
+            ],
+            "ou": [
+              2.75,
+              1.93,
+              1.95
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              2.55,
+              3.6,
+              2.65
+            ],
+            "reference": [
+              2.55,
+              3.6,
+              2.65
+            ],
+            "open": [
+              2.55,
+              3.5,
+              2.55
+            ],
+            "timeline": {
+              "open": [
+                2.55,
+                3.5,
+                2.55
+              ],
+              "peak_h_pct": 37.62,
+              "peak_a_pct": 36.14
+            }
+          }
+        }
+      },
+      "周日015": {
+        "home_cn": "博洛尼亚",
+        "away_cn": "尤文图斯",
+        "league": "意甲",
+        "kickoff_cst": "2027-01-04 03:45",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          4.08,
+          3.45,
+          2.01
+        ],
+        "dk_now_1x2": [
+          3.85,
+          3.3,
+          1.952
+        ],
+        "ext_open_1x2": [
+          3.62,
+          3.38,
+          2.21
+        ],
+        "odds_timeline": {
+          "open": [
+            3.62,
+            3.38,
+            2.21
+          ],
+          "peak_h_pct": 23.45,
+          "peak_a_pct": 48.67
+        },
+        "ext_now_1x2": [
+          4.08,
+          3.45,
+          2.01
+        ],
+        "ext_probs_pct": [
+          23.45,
+          27.88,
+          48.67
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          0.5,
+          1.89,
+          2.02
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.25,
+          1.89,
+          2.0
+        ],
+        "jczq_open_spf": [
+          3.5,
+          3.2,
+          1.85
+        ],
+        "jczq_open_rqspf": [
+          1.72,
+          3.45,
+          3.73
+        ],
+        "jczq_spf": [
+          3.5,
+          3.2,
+          1.85
+        ],
+        "jczq_rqspf": [
+          1.72,
+          3.45,
+          3.73
+        ],
+        "rq": 1,
+        "en_home": "Bologna",
+        "en_away": "Juventus",
+        "espn_slug": "ita.1",
+        "espn_event_id": "401875000",
+        "espn_home_id": "107",
+        "espn_away_id": "111",
+        "home_record": "7-4-5",
+        "away_record": "8-3-5",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              4.08,
+              3.45,
+              2.01
+            ],
+            "reference": [
+              4.08,
+              3.45,
+              2.01
+            ],
+            "open": [
+              3.62,
+              3.38,
+              2.21
+            ],
+            "timeline": {
+              "open": [
+                3.62,
+                3.38,
+                2.21
+              ],
+              "peak_h_pct": 23.45,
+              "peak_a_pct": 48.67
+            },
+            "ah": [
+              0.5,
+              1.89,
+              2.02
+            ],
+            "ou": [
+              2.25,
+              1.89,
+              2.0
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              3.85,
+              3.3,
+              1.952
+            ],
+            "reference": [
+              3.85,
+              3.3,
+              1.952
+            ],
+            "open": [
+              3.3,
+              3.15,
+              2.1
+            ],
+            "timeline": {
+              "open": [
+                3.3,
+                3.15,
+                2.1
+              ],
+              "peak_h_pct": 23.51,
+              "peak_a_pct": 48.75
+            }
+          }
+        }
+      },
+      "周日016": {
+        "home_cn": "朗斯",
+        "away_cn": "巴黎圣曼",
+        "league": "法甲",
+        "kickoff_cst": "2027-01-04 03:45",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          4.9,
+          4.6,
+          1.606
+        ],
+        "ext_open_1x2": [
+          4.5,
+          4.4,
+          1.606
+        ],
+        "odds_timeline": {
+          "open": [
+            4.5,
+            4.4,
+            1.606
+          ],
+          "peak_h_pct": 18.92,
+          "peak_a_pct": 60.87
+        },
+        "ext_now_1x2": [
+          4.9,
+          4.6,
+          1.606
+        ],
+        "ext_probs_pct": [
+          18.92,
+          20.21,
+          60.87
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          0.5,
+          2.3,
+          1.54
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          3.5,
+          2.1,
+          1.741
+        ],
+        "jczq_open_spf": [
+          5.05,
+          4.4,
+          1.4
+        ],
+        "jczq_open_rqspf": [
+          2.39,
+          3.85,
+          2.17
+        ],
+        "jczq_spf": [
+          5.05,
+          4.4,
+          1.4
+        ],
+        "jczq_rqspf": [
+          2.39,
+          3.85,
+          2.17
+        ],
+        "rq": 1,
+        "en_home": "Lens",
+        "en_away": "Paris Saint-Germain",
+        "espn_slug": "fra.1",
+        "espn_event_id": "401876359",
+        "espn_home_id": "175",
+        "espn_away_id": "160",
+        "home_record": "6-2-6",
+        "away_record": "11-2-1",
+        "books": {
+          "DraftKings": {
+            "first": [
+              4.9,
+              4.6,
+              1.606
+            ],
+            "reference": [
+              4.9,
+              4.6,
+              1.606
+            ],
+            "open": [
+              4.5,
+              4.4,
+              1.606
+            ],
+            "timeline": {
+              "open": [
+                4.5,
+                4.4,
+                1.606
+              ],
+              "peak_h_pct": 18.92,
+              "peak_a_pct": 60.87
+            },
+            "ah": [
+              0.5,
+              2.3,
+              1.54
+            ],
+            "ou": [
+              3.5,
+              2.1,
+              1.741
+            ]
+          }
+        }
+      },
+      "周日017": {
+        "home_cn": "塞尔塔",
+        "away_cn": "拉科",
+        "league": "西甲",
+        "kickoff_cst": "2027-01-04 04:00",
+        "book": "Pinnacle",
+        "ext_source": "Pinnacle",
+        "is_live_ext": true,
+        "pin_now_1x2": [
+          1.96,
+          3.59,
+          4.12
+        ],
+        "dk_now_1x2": [
+          1.952,
+          3.5,
+          4.0
+        ],
+        "ext_open_1x2": [
+          1.77,
+          3.62,
+          4.53
+        ],
+        "odds_timeline": {
+          "open": [
+            1.77,
+            3.62,
+            4.53
+          ],
+          "peak_h_pct": 49.98,
+          "peak_a_pct": 23.24
+        },
+        "ext_now_1x2": [
+          1.96,
+          3.59,
+          4.12
+        ],
+        "ext_probs_pct": [
+          49.98,
+          26.78,
+          23.24
+        ],
+        "ah_source": "Pinnacle",
+        "ah": [
+          -0.5,
+          1.96,
+          1.94
+        ],
+        "ou_source": "Pinnacle",
+        "ou": [
+          2.5,
+          2.11,
+          1.8
+        ],
+        "jczq_open_spf": [
+          1.72,
+          3.28,
+          3.95
+        ],
+        "jczq_open_rqspf": [
+          3.4,
+          3.35,
+          1.83
+        ],
+        "jczq_spf": [
+          1.72,
+          3.28,
+          3.95
+        ],
+        "jczq_rqspf": [
+          3.4,
+          3.35,
+          1.83
+        ],
+        "rq": -1,
+        "en_home": "Celta Vigo",
+        "en_away": "Deportivo",
+        "espn_slug": "esp.1",
+        "espn_event_id": "401882755",
+        "espn_home_id": "85",
+        "espn_away_id": "90",
+        "home_record": "2-8-7",
+        "away_record": "4-7-6",
+        "books": {
+          "Pinnacle": {
+            "first": [
+              1.96,
+              3.59,
+              4.12
+            ],
+            "reference": [
+              1.96,
+              3.59,
+              4.12
+            ],
+            "open": [
+              1.77,
+              3.62,
+              4.53
+            ],
+            "timeline": {
+              "open": [
+                1.77,
+                3.62,
+                4.53
+              ],
+              "peak_h_pct": 49.98,
+              "peak_a_pct": 23.24
+            },
+            "ah": [
+              -0.5,
+              1.96,
+              1.94
+            ],
+            "ou": [
+              2.5,
+              2.11,
+              1.8
+            ]
+          },
+          "DraftKings": {
+            "first": [
+              1.952,
+              3.5,
+              4.0
+            ],
+            "reference": [
+              1.952,
+              3.5,
+              4.0
+            ],
+            "open": [
+              1.769,
+              3.6,
+              4.4
+            ],
+            "timeline": {
+              "open": [
+                1.769,
+                3.6,
+                4.4
+              ],
+              "peak_h_pct": 49.64,
+              "peak_a_pct": 23.42
+            }
+          }
+        }
+      },
+      "周日018": {
+        "home_cn": "吉马良斯",
+        "away_cn": "里奥阿维",
+        "league": "葡超",
+        "kickoff_cst": "2027-01-04 04:30",
+        "book": "DraftKings",
+        "ext_source": "DraftKings",
+        "is_live_ext": true,
+        "pin_now_1x2": null,
+        "dk_now_1x2": [
+          1.54,
+          4.2,
+          5.5
+        ],
+        "ext_open_1x2": [
+          1.54,
+          4.1,
+          5.25
+        ],
+        "odds_timeline": {
+          "open": [
+            1.54,
+            4.1,
+            5.25
+          ],
+          "peak_h_pct": 62.79,
+          "peak_a_pct": 15.92
+        },
+        "ext_now_1x2": [
+          1.54,
+          4.2,
+          5.5
+        ],
+        "ext_probs_pct": [
+          62.79,
+          21.29,
+          15.92
+        ],
+        "ah_source": "DraftKings",
+        "ah": [
+          -0.5,
+          1.5,
+          2.35
+        ],
+        "ou_source": "DraftKings",
+        "ou": [
+          2.5,
+          1.667,
+          2.1
+        ],
+        "jczq_open_spf": [
+          1.45,
+          3.9,
+          5.2
+        ],
+        "jczq_open_rqspf": [
+          2.5,
+          3.35,
+          2.27
+        ],
+        "jczq_spf": [
+          1.45,
+          3.9,
+          5.2
+        ],
+        "jczq_rqspf": [
+          2.5,
+          3.35,
+          2.27
+        ],
+        "rq": -1,
+        "en_home": "Vitória de Guimaraes",
+        "en_away": "Rio Ave",
+        "espn_slug": "por.1",
+        "espn_event_id": "401885349",
+        "espn_home_id": "5309",
+        "espn_away_id": "3822",
+        "home_record": "3-6-6",
+        "away_record": "3-3-9",
+        "books": {
+          "DraftKings": {
+            "first": [
+              1.54,
+              4.2,
+              5.5
+            ],
+            "reference": [
+              1.54,
+              4.2,
+              5.5
+            ],
+            "open": [
+              1.54,
+              4.1,
+              5.25
+            ],
+            "timeline": {
+              "open": [
+                1.54,
+                4.1,
+                5.25
+              ],
+              "peak_h_pct": 62.79,
+              "peak_a_pct": 15.92
+            },
+            "ah": [
+              -0.5,
+              1.5,
+              2.35
+            ],
+            "ou": [
+              2.5,
+              1.667,
+              2.1
+            ]
           }
         }
       }
@@ -1581,14 +6121,14 @@
       "ext_source": "Pinnacle",
       "is_live_ext": true,
       "pin_now_1x2": [
-        2.88,
-        3.6,
-        2.37
+        2.84,
+        3.65,
+        2.48
       ],
       "dk_now_1x2": [
-        2.9,
+        2.85,
         3.55,
-        2.35
+        2.4
       ],
       "ext_open_1x2": [
         3.1,
@@ -1601,30 +6141,30 @@
           3.58,
           2.19
         ],
-        "peak_h_pct": 33.14,
+        "peak_h_pct": 34.22,
         "peak_a_pct": 40.62
       },
       "ext_now_1x2": [
-        2.88,
-        3.6,
-        2.37
+        2.84,
+        3.65,
+        2.48
       ],
       "ext_probs_pct": [
-        33.14,
-        26.25,
-        40.62
+        34.22,
+        26.44,
+        39.33
       ],
       "ah_source": "Pinnacle",
       "ah": [
-        0.25,
-        1.81,
-        2.07
+        0.0,
+        2.1,
+        1.83
       ],
       "ou_source": "Pinnacle",
       "ou": [
         2.75,
         2.03,
-        1.83
+        1.86
       ],
       "jczq_open_spf": [
         2.75,
@@ -1637,14 +6177,14 @@
         4.5
       ],
       "jczq_spf": [
-        2.75,
-        3.2,
+        2.79,
+        3.15,
         2.16
       ],
       "jczq_rqspf": [
-        1.5,
-        4.0,
-        4.5
+        1.52,
+        3.93,
+        4.4
       ],
       "rq": 1,
       "en_home": "Watford",
@@ -1991,11 +6531,2665 @@
       "espn_away_id": "398",
       "home_record": "3-11-10",
       "away_record": "9-9-6"
+    },
+    "周六001": {
+      "home_cn": "悉尼FC",
+      "away_cn": "布里斯班",
+      "league": "澳超",
+      "kickoff_cst": "2027-01-02 16:40",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.741,
+        3.8,
+        4.4
+      ],
+      "ext_open_1x2": [
+        1.909,
+        3.6,
+        3.65
+      ],
+      "odds_timeline": {
+        "open": [
+          1.909,
+          3.6,
+          3.65
+        ],
+        "peak_h_pct": 55.35,
+        "peak_a_pct": 20.58
+      },
+      "ext_now_1x2": [
+        1.741,
+        3.8,
+        4.4
+      ],
+      "ext_probs_pct": [
+        55.35,
+        24.07,
+        20.58
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -0.5,
+        1.667,
+        2.0
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        1.769,
+        1.952
+      ],
+      "jczq_open_spf": [
+        1.61,
+        3.52,
+        4.27
+      ],
+      "jczq_open_rqspf": [
+        3.0,
+        3.35,
+        1.97
+      ],
+      "jczq_spf": [
+        1.61,
+        3.52,
+        4.27
+      ],
+      "jczq_rqspf": [
+        3.0,
+        3.35,
+        1.97
+      ],
+      "rq": -1,
+      "en_home": "Sydney FC",
+      "en_away": "Brisbane Roar FC",
+      "espn_slug": "aus.1",
+      "espn_event_id": "401892106",
+      "espn_home_id": "5327",
+      "espn_away_id": "5326",
+      "home_record": "4-4-1",
+      "away_record": "4-2-2"
+    },
+    "周六002": {
+      "home_cn": "卡利亚里",
+      "away_cn": "热那亚",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-02 19:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.77,
+        3.0,
+        2.98
+      ],
+      "dk_now_1x2": [
+        2.6,
+        2.9,
+        2.85
+      ],
+      "ext_open_1x2": [
+        2.8,
+        3.0,
+        2.73
+      ],
+      "odds_timeline": {
+        "open": [
+          2.8,
+          3.0,
+          2.73
+        ],
+        "peak_h_pct": 35.1,
+        "peak_a_pct": 32.56
+      },
+      "ext_now_1x2": [
+        2.77,
+        3.0,
+        2.98
+      ],
+      "ext_probs_pct": [
+        35.1,
+        32.34,
+        32.56
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.0,
+        1.88,
+        2.03
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.0,
+        1.89,
+        2.0
+      ],
+      "jczq_open_spf": [
+        2.43,
+        2.8,
+        2.7
+      ],
+      "jczq_open_rqspf": [
+        6.4,
+        3.8,
+        1.39
+      ],
+      "jczq_spf": [
+        2.43,
+        2.8,
+        2.7
+      ],
+      "jczq_rqspf": [
+        6.4,
+        3.8,
+        1.39
+      ],
+      "rq": -1,
+      "en_home": "Cagliari",
+      "en_away": "Genoa",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875057",
+      "espn_home_id": "2925",
+      "espn_away_id": "3263",
+      "home_record": "5-2-9",
+      "away_record": "5-2-9"
+    },
+    "周六003": {
+      "home_cn": "巴列卡诺",
+      "away_cn": "马竞",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-02 21:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        4.98,
+        4.12,
+        1.69
+      ],
+      "dk_now_1x2": [
+        4.8,
+        4.0,
+        1.69
+      ],
+      "ext_open_1x2": [
+        4.06,
+        3.78,
+        1.82
+      ],
+      "odds_timeline": {
+        "open": [
+          4.06,
+          3.78,
+          1.82
+        ],
+        "peak_h_pct": 18.93,
+        "peak_a_pct": 58.04
+      },
+      "ext_now_1x2": [
+        4.98,
+        4.12,
+        1.69
+      ],
+      "ext_probs_pct": [
+        18.93,
+        23.04,
+        58.04
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.75,
+        2.01,
+        1.89
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.95,
+        1.93
+      ],
+      "jczq_open_spf": [
+        4.85,
+        3.88,
+        1.48
+      ],
+      "jczq_open_rqspf": [
+        2.2,
+        3.35,
+        2.6
+      ],
+      "jczq_spf": [
+        4.85,
+        3.88,
+        1.48
+      ],
+      "jczq_rqspf": [
+        2.2,
+        3.35,
+        2.6
+      ],
+      "rq": 1,
+      "en_home": "Rayo Vallecano",
+      "en_away": "Atlético Madrid",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882750",
+      "espn_home_id": "101",
+      "espn_away_id": "1068",
+      "home_record": "6-3-8",
+      "away_record": "12-2-4"
+    },
+    "周六004": {
+      "home_cn": "佛罗伦萨",
+      "away_cn": "拉齐奥",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-02 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.63,
+        4.02,
+        1.97
+      ],
+      "dk_now_1x2": [
+        3.45,
+        3.75,
+        1.909
+      ],
+      "ext_open_1x2": [
+        2.86,
+        3.48,
+        2.38
+      ],
+      "odds_timeline": {
+        "open": [
+          2.86,
+          3.48,
+          2.38
+        ],
+        "peak_h_pct": 26.47,
+        "peak_a_pct": 49.71
+      },
+      "ext_now_1x2": [
+        3.63,
+        4.02,
+        1.97
+      ],
+      "ext_probs_pct": [
+        26.47,
+        23.83,
+        49.71
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.5,
+        1.93,
+        1.97
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.0,
+        1.97,
+        1.92
+      ],
+      "jczq_open_spf": [
+        3.02,
+        3.55,
+        1.9
+      ],
+      "jczq_open_rqspf": [
+        1.68,
+        3.8,
+        3.57
+      ],
+      "jczq_spf": [
+        3.02,
+        3.55,
+        1.9
+      ],
+      "jczq_rqspf": [
+        1.68,
+        3.8,
+        3.57
+      ],
+      "rq": 1,
+      "en_home": "Fiorentina",
+      "en_away": "Lazio",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875014",
+      "espn_home_id": "109",
+      "espn_away_id": "112",
+      "home_record": "3-3-10",
+      "away_record": "13-3-0"
+    },
+    "周六005": {
+      "home_cn": "都灵",
+      "away_cn": "威尼斯",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-02 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.33,
+        3.26,
+        3.4
+      ],
+      "dk_now_1x2": [
+        2.2,
+        3.15,
+        3.2
+      ],
+      "ext_open_1x2": [
+        2.34,
+        3.34,
+        3.03
+      ],
+      "odds_timeline": {
+        "open": [
+          2.34,
+          3.34,
+          3.03
+        ],
+        "peak_h_pct": 41.91,
+        "peak_a_pct": 28.42
+      },
+      "ext_now_1x2": [
+        2.33,
+        3.26,
+        3.4
+      ],
+      "ext_probs_pct": [
+        41.91,
+        29.67,
+        28.42
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.25,
+        1.99,
+        1.92
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        2.07,
+        1.83
+      ],
+      "jczq_open_spf": [
+        1.95,
+        3.15,
+        3.25
+      ],
+      "jczq_open_rqspf": [
+        4.25,
+        3.55,
+        1.61
+      ],
+      "jczq_spf": [
+        1.95,
+        3.15,
+        3.25
+      ],
+      "jczq_rqspf": [
+        4.25,
+        3.55,
+        1.61
+      ],
+      "rq": -1,
+      "en_home": "Torino",
+      "en_away": "Venezia",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875042",
+      "espn_home_id": "239",
+      "espn_away_id": "17530",
+      "home_record": "5-4-7",
+      "away_record": "3-2-11"
+    },
+    "周六011": {
+      "home_cn": "莱万特",
+      "away_cn": "巴伦西亚",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-02 23:15",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.69,
+        3.33,
+        2.8
+      ],
+      "dk_now_1x2": [
+        2.65,
+        3.3,
+        2.7
+      ],
+      "ext_open_1x2": [
+        2.38,
+        3.33,
+        2.97
+      ],
+      "odds_timeline": {
+        "open": [
+          2.38,
+          3.33,
+          2.97
+        ],
+        "peak_h_pct": 36.19,
+        "peak_a_pct": 34.74
+      },
+      "ext_now_1x2": [
+        2.69,
+        3.33,
+        2.8
+      ],
+      "ext_probs_pct": [
+        36.19,
+        29.07,
+        34.74
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.0,
+        1.92,
+        1.99
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        2.07,
+        1.83
+      ],
+      "jczq_open_spf": [
+        2.38,
+        3.0,
+        2.6
+      ],
+      "jczq_open_rqspf": [
+        5.4,
+        4.0,
+        1.42
+      ],
+      "jczq_spf": [
+        2.38,
+        3.0,
+        2.6
+      ],
+      "jczq_rqspf": [
+        5.4,
+        4.0,
+        1.42
+      ],
+      "rq": -1,
+      "en_home": "Levante",
+      "en_away": "Valencia",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882753",
+      "espn_home_id": "1538",
+      "espn_away_id": "94",
+      "home_record": "2-7-8",
+      "away_record": "4-5-8"
+    },
+    "周六012": {
+      "home_cn": "布雷斯特",
+      "away_cn": "马赛",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 00:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.8,
+        3.67,
+        2.5
+      ],
+      "dk_now_1x2": [
+        2.75,
+        3.6,
+        2.45
+      ],
+      "ext_open_1x2": [
+        2.92,
+        3.59,
+        2.29
+      ],
+      "odds_timeline": {
+        "open": [
+          2.92,
+          3.59,
+          2.29
+        ],
+        "peak_h_pct": 34.71,
+        "peak_a_pct": 39.0
+      },
+      "ext_now_1x2": [
+        2.8,
+        3.67,
+        2.5
+      ],
+      "ext_probs_pct": [
+        34.71,
+        26.29,
+        39.0
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.0,
+        2.07,
+        1.85
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.88,
+        2.01
+      ],
+      "jczq_open_spf": [
+        2.61,
+        3.3,
+        2.21
+      ],
+      "jczq_open_rqspf": [
+        1.48,
+        4.1,
+        4.55
+      ],
+      "jczq_spf": [
+        2.61,
+        3.3,
+        2.21
+      ],
+      "jczq_rqspf": [
+        1.48,
+        4.1,
+        4.55
+      ],
+      "rq": 1,
+      "en_home": "Brest",
+      "en_away": "Marseille",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876367",
+      "espn_home_id": "6997",
+      "espn_away_id": "176",
+      "home_record": "6-3-5",
+      "away_record": "9-0-5"
+    },
+    "周六013": {
+      "home_cn": "罗马",
+      "away_cn": "弗洛西诺",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-03 01:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.46,
+        5.65,
+        5.79
+      ],
+      "dk_now_1x2": [
+        1.435,
+        5.25,
+        5.25
+      ],
+      "ext_open_1x2": [
+        1.33,
+        5.74,
+        6.98
+      ],
+      "odds_timeline": {
+        "open": [
+          1.33,
+          5.74,
+          6.98
+        ],
+        "peak_h_pct": 67.44,
+        "peak_a_pct": 16.07
+      },
+      "ext_now_1x2": [
+        1.46,
+        5.65,
+        5.79
+      ],
+      "ext_probs_pct": [
+        67.44,
+        16.49,
+        16.07
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -1.5,
+        2.05,
+        1.86
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        4.0,
+        1.85,
+        2.04
+      ],
+      "jczq_open_spf": [
+        1.34,
+        5.05,
+        5.15
+      ],
+      "jczq_open_rqspf": [
+        1.95,
+        4.0,
+        2.66
+      ],
+      "jczq_spf": [
+        1.34,
+        5.05,
+        5.15
+      ],
+      "jczq_rqspf": [
+        1.95,
+        4.0,
+        2.66
+      ],
+      "rq": -1,
+      "en_home": "AS Roma",
+      "en_away": "Frosinone",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875076",
+      "espn_home_id": "104",
+      "espn_away_id": "4057",
+      "home_record": "10-3-3",
+      "away_record": "8-3-5"
+    },
+    "周六015": {
+      "home_cn": "皇家社会",
+      "away_cn": "奥萨苏纳",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-03 01:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.65,
+        4.37,
+        5.08
+      ],
+      "dk_now_1x2": [
+        1.645,
+        4.2,
+        4.9
+      ],
+      "ext_open_1x2": [
+        1.84,
+        3.74,
+        3.98
+      ],
+      "odds_timeline": {
+        "open": [
+          1.84,
+          3.74,
+          3.98
+        ],
+        "peak_h_pct": 59.59,
+        "peak_a_pct": 18.64
+      },
+      "ext_now_1x2": [
+        1.65,
+        4.37,
+        5.08
+      ],
+      "ext_probs_pct": [
+        59.59,
+        21.77,
+        18.64
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.75,
+        1.82,
+        2.11
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.79,
+        2.13
+      ],
+      "jczq_open_spf": [
+        1.48,
+        4.0,
+        4.68
+      ],
+      "jczq_open_rqspf": [
+        2.5,
+        3.45,
+        2.23
+      ],
+      "jczq_spf": [
+        1.48,
+        4.0,
+        4.68
+      ],
+      "jczq_rqspf": [
+        2.5,
+        3.45,
+        2.23
+      ],
+      "rq": -1,
+      "en_home": "Real Sociedad",
+      "en_away": "Osasuna",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882748",
+      "espn_home_id": "89",
+      "espn_away_id": "97",
+      "home_record": "8-1-9",
+      "away_record": "5-4-8"
+    },
+    "周六016": {
+      "home_cn": "蒙扎",
+      "away_cn": "AC米兰",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-03 03:45",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        4.45,
+        3.86,
+        1.82
+      ],
+      "dk_now_1x2": [
+        4.2,
+        3.7,
+        1.741
+      ],
+      "ext_open_1x2": [
+        4.94,
+        3.93,
+        1.65
+      ],
+      "odds_timeline": {
+        "open": [
+          4.94,
+          3.93,
+          1.65
+        ],
+        "peak_h_pct": 21.38,
+        "peak_a_pct": 53.86
+      },
+      "ext_now_1x2": [
+        4.45,
+        3.86,
+        1.82
+      ],
+      "ext_probs_pct": [
+        21.38,
+        24.76,
+        53.86
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.75,
+        1.85,
+        2.06
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        2.01,
+        1.88
+      ],
+      "jczq_open_spf": [
+        4.32,
+        3.75,
+        1.56
+      ],
+      "jczq_open_rqspf": [
+        2.03,
+        3.5,
+        2.77
+      ],
+      "jczq_spf": [
+        4.32,
+        3.75,
+        1.56
+      ],
+      "jczq_rqspf": [
+        2.03,
+        3.5,
+        2.77
+      ],
+      "rq": 1,
+      "en_home": "Monza",
+      "en_away": "AC Milan",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401874986",
+      "espn_home_id": "4007",
+      "espn_away_id": "103",
+      "home_record": "6-1-9",
+      "away_record": "10-5-1"
+    },
+    "周六017": {
+      "home_cn": "西班牙人",
+      "away_cn": "巴萨",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-03 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        15.93,
+        8.37,
+        1.17
+      ],
+      "dk_now_1x2": [
+        14.0,
+        8.0,
+        1.167
+      ],
+      "ext_open_1x2": [
+        8.02,
+        6.39,
+        1.26
+      ],
+      "odds_timeline": {
+        "open": [
+          8.02,
+          6.39,
+          1.26
+        ],
+        "peak_h_pct": 5.17,
+        "peak_a_pct": 84.53
+      },
+      "ext_now_1x2": [
+        15.93,
+        8.37,
+        1.17
+      ],
+      "ext_probs_pct": [
+        5.17,
+        10.29,
+        84.53
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        2.25,
+        1.93,
+        1.96
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.75,
+        1.89,
+        1.98
+      ],
+      "jczq_open_spf": null,
+      "jczq_open_rqspf": [
+        2.56,
+        4.25,
+        1.95
+      ],
+      "jczq_spf": null,
+      "jczq_rqspf": [
+        2.56,
+        4.25,
+        1.95
+      ],
+      "rq": 2,
+      "en_home": "Espanyol",
+      "en_away": "Barcelona",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882754",
+      "espn_home_id": "88",
+      "espn_away_id": "83",
+      "home_record": "5-6-6",
+      "away_record": "17-0-1"
+    },
+    "周六018": {
+      "home_cn": "图卢兹",
+      "away_cn": "昂热",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.5,
+        4.7,
+        6.46
+      ],
+      "dk_now_1x2": [
+        1.5,
+        4.6,
+        6.0
+      ],
+      "ext_open_1x2": [
+        1.54,
+        4.35,
+        5.34
+      ],
+      "odds_timeline": {
+        "open": [
+          1.54,
+          4.35,
+          5.34
+        ],
+        "peak_h_pct": 65.61,
+        "peak_a_pct": 14.38
+      },
+      "ext_now_1x2": [
+        1.5,
+        4.7,
+        6.46
+      ],
+      "ext_probs_pct": [
+        65.61,
+        20.01,
+        14.38
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -1.0,
+        1.8,
+        2.14
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.0,
+        2.09,
+        1.82
+      ],
+      "jczq_open_spf": [
+        1.29,
+        4.6,
+        6.8
+      ],
+      "jczq_open_rqspf": [
+        1.95,
+        3.7,
+        2.81
+      ],
+      "jczq_spf": [
+        1.29,
+        4.6,
+        6.8
+      ],
+      "jczq_rqspf": [
+        1.95,
+        3.7,
+        2.81
+      ],
+      "rq": -1,
+      "en_home": "Toulouse",
+      "en_away": "Angers",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876361",
+      "espn_home_id": "179",
+      "espn_away_id": "7868",
+      "home_record": "4-6-4",
+      "away_record": "3-2-9"
+    },
+    "周六019": {
+      "home_cn": "特鲁瓦",
+      "away_cn": "雷恩",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.6,
+        3.9,
+        2.01
+      ],
+      "dk_now_1x2": [
+        3.45,
+        3.9,
+        2.0
+      ],
+      "ext_open_1x2": [
+        3.32,
+        3.66,
+        2.06
+      ],
+      "odds_timeline": {
+        "open": [
+          3.32,
+          3.66,
+          2.06
+        ],
+        "peak_h_pct": 26.71,
+        "peak_a_pct": 48.7
+      },
+      "ext_now_1x2": [
+        3.6,
+        3.9,
+        2.01
+      ],
+      "ext_probs_pct": [
+        26.71,
+        24.59,
+        48.7
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.5,
+        1.89,
+        2.01
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.0,
+        2.0,
+        1.89
+      ],
+      "jczq_open_spf": [
+        3.33,
+        3.65,
+        1.77
+      ],
+      "jczq_open_rqspf": [
+        1.78,
+        3.75,
+        3.22
+      ],
+      "jczq_spf": [
+        3.33,
+        3.65,
+        1.77
+      ],
+      "jczq_rqspf": [
+        1.78,
+        3.75,
+        3.22
+      ],
+      "rq": 1,
+      "en_home": "Troyes",
+      "en_away": "Stade Rennais",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876360",
+      "espn_home_id": "170",
+      "espn_away_id": "169",
+      "home_record": "4-2-8",
+      "away_record": "7-2-5"
+    },
+    "周六020": {
+      "home_cn": "洛里昂",
+      "away_cn": "欧塞尔",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.72,
+        3.79,
+        5.33
+      ],
+      "dk_now_1x2": [
+        1.714,
+        3.75,
+        5.0
+      ],
+      "ext_open_1x2": [
+        1.83,
+        3.55,
+        4.29
+      ],
+      "odds_timeline": {
+        "open": [
+          1.83,
+          3.55,
+          4.29
+        ],
+        "peak_h_pct": 57.07,
+        "peak_a_pct": 17.72
+      },
+      "ext_now_1x2": [
+        1.72,
+        3.79,
+        5.33
+      ],
+      "ext_probs_pct": [
+        57.07,
+        25.21,
+        17.72
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.75,
+        1.94,
+        1.96
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        2.13,
+        1.79
+      ],
+      "jczq_open_spf": [
+        1.59,
+        3.3,
+        4.82
+      ],
+      "jczq_open_rqspf": [
+        3.02,
+        3.2,
+        2.02
+      ],
+      "jczq_spf": [
+        1.59,
+        3.3,
+        4.82
+      ],
+      "jczq_rqspf": [
+        3.02,
+        3.2,
+        2.02
+      ],
+      "rq": -1,
+      "en_home": "Lorient",
+      "en_away": "AJ Auxerre",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876364",
+      "espn_home_id": "273",
+      "espn_away_id": "172",
+      "home_record": "6-4-4",
+      "away_record": "3-4-7"
+    },
+    "周六021": {
+      "home_cn": "摩纳哥",
+      "away_cn": "尼斯",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.97,
+        3.79,
+        3.83
+      ],
+      "dk_now_1x2": [
+        1.952,
+        3.8,
+        3.65
+      ],
+      "ext_open_1x2": [
+        1.93,
+        3.67,
+        3.71
+      ],
+      "odds_timeline": {
+        "open": [
+          1.93,
+          3.67,
+          3.71
+        ],
+        "peak_h_pct": 49.68,
+        "peak_a_pct": 25.02
+      },
+      "ext_now_1x2": [
+        1.97,
+        3.79,
+        3.83
+      ],
+      "ext_probs_pct": [
+        49.68,
+        25.29,
+        25.02
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.5,
+        1.98,
+        1.93
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.85,
+        2.05
+      ],
+      "jczq_open_spf": [
+        1.72,
+        3.55,
+        3.62
+      ],
+      "jczq_open_rqspf": [
+        3.17,
+        3.6,
+        1.83
+      ],
+      "jczq_spf": [
+        1.72,
+        3.55,
+        3.62
+      ],
+      "jczq_rqspf": [
+        3.17,
+        3.6,
+        1.83
+      ],
+      "rq": -1,
+      "en_home": "AS Monaco",
+      "en_away": "Nice",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876363",
+      "espn_home_id": "174",
+      "espn_away_id": "2502",
+      "home_record": "6-5-3",
+      "away_record": "6-2-6"
+    },
+    "周六022": {
+      "home_cn": "里斯本",
+      "away_cn": "圣克拉拉",
+      "league": "葡超",
+      "kickoff_cst": "2027-01-03 04:30",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.323,
+        5.25,
+        8.5
+      ],
+      "ext_open_1x2": [
+        1.351,
+        4.9,
+        7.5
+      ],
+      "odds_timeline": {
+        "open": [
+          1.351,
+          4.9,
+          7.5
+        ],
+        "peak_h_pct": 73.76,
+        "peak_a_pct": 9.76
+      },
+      "ext_now_1x2": [
+        1.323,
+        5.25,
+        8.5
+      ],
+      "ext_probs_pct": [
+        73.76,
+        16.48,
+        9.76
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -1.5,
+        1.87,
+        1.769
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        1.625,
+        2.15
+      ],
+      "jczq_open_spf": [
+        1.19,
+        5.2,
+        9.5
+      ],
+      "jczq_open_rqspf": [
+        1.74,
+        3.65,
+        3.45
+      ],
+      "jczq_spf": [
+        1.19,
+        5.2,
+        9.5
+      ],
+      "jczq_rqspf": [
+        1.74,
+        3.65,
+        3.45
+      ],
+      "rq": -1,
+      "en_home": "Sporting CP",
+      "en_away": "Santa Clara",
+      "espn_slug": "por.1",
+      "espn_event_id": "401885340",
+      "espn_home_id": "2250",
+      "espn_away_id": "12215",
+      "home_record": "10-3-3",
+      "away_record": "8-5-3"
+    },
+    "周日001": {
+      "home_cn": "墨胜利",
+      "away_cn": "珀斯",
+      "league": "澳超",
+      "kickoff_cst": "2027-01-03 14:00",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.714,
+        3.9,
+        4.3
+      ],
+      "ext_open_1x2": [
+        1.625,
+        4.0,
+        4.6
+      ],
+      "odds_timeline": {
+        "open": [
+          1.625,
+          4.0,
+          4.6
+        ],
+        "peak_h_pct": 56.02,
+        "peak_a_pct": 20.84
+      },
+      "ext_now_1x2": [
+        1.714,
+        3.9,
+        4.3
+      ],
+      "ext_probs_pct": [
+        56.02,
+        23.14,
+        20.84
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -0.5,
+        1.667,
+        2.0
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        1.667,
+        2.1
+      ],
+      "jczq_open_spf": [
+        1.64,
+        3.55,
+        4.03
+      ],
+      "jczq_open_rqspf": [
+        3.05,
+        3.47,
+        1.91
+      ],
+      "jczq_spf": [
+        1.64,
+        3.55,
+        4.03
+      ],
+      "jczq_rqspf": [
+        3.05,
+        3.47,
+        1.91
+      ],
+      "rq": -1,
+      "en_home": "Melbourne Victory",
+      "en_away": "Perth Glory FC",
+      "espn_slug": "aus.1",
+      "espn_event_id": "401892105",
+      "espn_home_id": "5328",
+      "espn_away_id": "5322",
+      "home_record": "1-6-2",
+      "away_record": "3-1-5"
+    },
+    "周日002": {
+      "home_cn": "国际米兰",
+      "away_cn": "萨索洛",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-03 19:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.23,
+        7.65,
+        10.65
+      ],
+      "dk_now_1x2": [
+        1.21,
+        6.5,
+        9.5
+      ],
+      "ext_open_1x2": [
+        1.2,
+        7.25,
+        10.25
+      ],
+      "odds_timeline": {
+        "open": [
+          1.2,
+          7.25,
+          10.25
+        ],
+        "peak_h_pct": 80.29,
+        "peak_a_pct": 8.14
+      },
+      "ext_now_1x2": [
+        1.23,
+        7.65,
+        10.65
+      ],
+      "ext_probs_pct": [
+        80.29,
+        11.56,
+        8.14
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -2.0,
+        2.0,
+        1.88
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.5,
+        1.83,
+        2.05
+      ],
+      "jczq_open_spf": null,
+      "jczq_open_rqspf": [
+        2.2,
+        4.2,
+        2.24
+      ],
+      "jczq_spf": null,
+      "jczq_rqspf": [
+        2.2,
+        4.2,
+        2.24
+      ],
+      "rq": -2,
+      "en_home": "Internazionale",
+      "en_away": "Sassuolo",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401874793",
+      "espn_home_id": "110",
+      "espn_away_id": "3997",
+      "home_record": "11-4-1",
+      "away_record": "4-3-9"
+    },
+    "周日003": {
+      "home_cn": "比利亚雷",
+      "away_cn": "塞维利亚",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-03 21:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.91,
+        3.98,
+        3.89
+      ],
+      "dk_now_1x2": [
+        1.909,
+        3.85,
+        3.7
+      ],
+      "ext_open_1x2": [
+        1.92,
+        3.67,
+        3.77
+      ],
+      "odds_timeline": {
+        "open": [
+          1.92,
+          3.67,
+          3.77
+        ],
+        "peak_h_pct": 51.3,
+        "peak_a_pct": 24.63
+      },
+      "ext_now_1x2": [
+        1.91,
+        3.98,
+        3.89
+      ],
+      "ext_probs_pct": [
+        51.3,
+        24.06,
+        24.63
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.5,
+        1.91,
+        1.99
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.0,
+        1.97,
+        1.91
+      ],
+      "jczq_open_spf": [
+        1.75,
+        3.55,
+        3.5
+      ],
+      "jczq_open_rqspf": [
+        3.25,
+        3.65,
+        1.8
+      ],
+      "jczq_spf": [
+        1.75,
+        3.55,
+        3.5
+      ],
+      "jczq_rqspf": [
+        3.25,
+        3.65,
+        1.8
+      ],
+      "rq": -1,
+      "en_home": "Villarreal",
+      "en_away": "Sevilla",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882747",
+      "espn_home_id": "102",
+      "espn_away_id": "243",
+      "home_record": "8-3-6",
+      "away_record": "8-5-4"
+    },
+    "周日005": {
+      "home_cn": "乌迪内斯",
+      "away_cn": "亚特兰大",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-03 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.52,
+        3.73,
+        2.09
+      ],
+      "dk_now_1x2": [
+        3.25,
+        3.55,
+        2.05
+      ],
+      "ext_open_1x2": [
+        3.22,
+        3.63,
+        2.12
+      ],
+      "odds_timeline": {
+        "open": [
+          3.22,
+          3.63,
+          2.12
+        ],
+        "peak_h_pct": 27.38,
+        "peak_a_pct": 46.82
+      },
+      "ext_now_1x2": [
+        3.52,
+        3.73,
+        2.09
+      ],
+      "ext_probs_pct": [
+        27.38,
+        25.8,
+        46.82
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.25,
+        2.1,
+        1.82
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.85,
+        2.04
+      ],
+      "jczq_open_spf": [
+        3.1,
+        3.55,
+        1.87
+      ],
+      "jczq_open_rqspf": [
+        1.67,
+        3.75,
+        3.65
+      ],
+      "jczq_spf": [
+        3.1,
+        3.55,
+        1.87
+      ],
+      "jczq_rqspf": [
+        1.67,
+        3.75,
+        3.65
+      ],
+      "rq": 1,
+      "en_home": "Udinese",
+      "en_away": "Atalanta",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401874770",
+      "espn_home_id": "118",
+      "espn_away_id": "105",
+      "home_record": "3-3-10",
+      "away_record": "6-5-5"
+    },
+    "周日006": {
+      "home_cn": "科莫",
+      "away_cn": "莱切",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-03 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.26,
+        6.62,
+        10.59
+      ],
+      "dk_now_1x2": [
+        1.235,
+        6.0,
+        9.5
+      ],
+      "ext_open_1x2": [
+        1.27,
+        5.94,
+        8.79
+      ],
+      "odds_timeline": {
+        "open": [
+          1.27,
+          5.94,
+          8.79
+        ],
+        "peak_h_pct": 78.29,
+        "peak_a_pct": 8.21
+      },
+      "ext_now_1x2": [
+        1.26,
+        6.62,
+        10.59
+      ],
+      "ext_probs_pct": [
+        78.29,
+        13.5,
+        8.21
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -1.75,
+        1.95,
+        1.93
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.25,
+        2.0,
+        1.88
+      ],
+      "jczq_open_spf": [
+        1.13,
+        6.4,
+        10.2
+      ],
+      "jczq_open_rqspf": [
+        2.5,
+        4.05,
+        2.03
+      ],
+      "jczq_spf": [
+        1.13,
+        6.4,
+        10.2
+      ],
+      "jczq_rqspf": [
+        2.5,
+        4.05,
+        2.03
+      ],
+      "rq": -2,
+      "en_home": "Como",
+      "en_away": "Lecce",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401874830",
+      "espn_home_id": "2572",
+      "espn_away_id": "113",
+      "home_record": "10-3-3",
+      "away_record": "4-1-11"
+    },
+    "周日007": {
+      "home_cn": "勒芒",
+      "away_cn": "里昂",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-03 22:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        3.82,
+        3.65,
+        2.02
+      ],
+      "dk_now_1x2": [
+        3.8,
+        3.55,
+        2.0
+      ],
+      "ext_open_1x2": [
+        3.91,
+        3.62,
+        1.89
+      ],
+      "odds_timeline": {
+        "open": [
+          3.91,
+          3.62,
+          1.89
+        ],
+        "peak_h_pct": 25.16,
+        "peak_a_pct": 48.48
+      },
+      "ext_now_1x2": [
+        3.82,
+        3.65,
+        2.02
+      ],
+      "ext_probs_pct": [
+        25.16,
+        26.36,
+        48.48
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.5,
+        1.88,
+        2.02
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.96,
+        1.93
+      ],
+      "jczq_open_spf": [
+        3.85,
+        3.35,
+        1.72
+      ],
+      "jczq_open_rqspf": [
+        1.82,
+        3.45,
+        3.33
+      ],
+      "jczq_spf": [
+        3.85,
+        3.35,
+        1.72
+      ],
+      "jczq_rqspf": [
+        1.82,
+        3.45,
+        3.33
+      ],
+      "rq": 1,
+      "en_home": "Le Mans",
+      "en_away": "Lyon",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876366",
+      "espn_home_id": "2697",
+      "espn_away_id": "167",
+      "home_record": "3-6-5",
+      "away_record": "7-2-5"
+    },
+    "周日008": {
+      "home_cn": "摩雷伦斯",
+      "away_cn": "维塞乌",
+      "league": "葡超",
+      "kickoff_cst": "2027-01-03 23:30",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        2.55,
+        3.25,
+        2.75
+      ],
+      "ext_open_1x2": [
+        2.4,
+        3.15,
+        2.85
+      ],
+      "odds_timeline": {
+        "open": [
+          2.4,
+          3.15,
+          2.85
+        ],
+        "peak_h_pct": 37.09,
+        "peak_a_pct": 34.23
+      },
+      "ext_now_1x2": [
+        2.55,
+        3.25,
+        2.75
+      ],
+      "ext_probs_pct": [
+        37.09,
+        28.68,
+        34.23
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -0.5,
+        2.4,
+        1.488
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        2.0,
+        1.714
+      ],
+      "jczq_open_spf": [
+        2.3,
+        3.0,
+        2.7
+      ],
+      "jczq_open_rqspf": [
+        5.5,
+        3.8,
+        1.44
+      ],
+      "jczq_spf": [
+        2.3,
+        3.0,
+        2.7
+      ],
+      "jczq_rqspf": [
+        5.5,
+        3.8,
+        1.44
+      ],
+      "rq": -1,
+      "en_home": "Moreirense",
+      "en_away": "Académico de Viseu",
+      "espn_slug": "por.1",
+      "espn_event_id": "401885353",
+      "espn_home_id": "3696",
+      "espn_away_id": "21607",
+      "home_record": "4-4-7",
+      "away_record": "6-3-6"
+    },
+    "周日009": {
+      "home_cn": "巴黎FC",
+      "away_cn": "勒阿弗尔",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-04 00:15",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.34,
+        5.57,
+        8.96
+      ],
+      "dk_now_1x2": [
+        1.345,
+        5.5,
+        8.5
+      ],
+      "ext_open_1x2": [
+        1.36,
+        5.06,
+        7.54
+      ],
+      "odds_timeline": {
+        "open": [
+          1.36,
+          5.06,
+          7.54
+        ],
+        "peak_h_pct": 73.54,
+        "peak_a_pct": 10.0
+      },
+      "ext_now_1x2": [
+        1.34,
+        5.57,
+        8.96
+      ],
+      "ext_probs_pct": [
+        73.54,
+        16.47,
+        10.0
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -1.5,
+        1.99,
+        1.92
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.0,
+        1.88,
+        2.01
+      ],
+      "jczq_open_spf": [
+        1.2,
+        5.3,
+        8.5
+      ],
+      "jczq_open_rqspf": [
+        1.71,
+        3.85,
+        3.4
+      ],
+      "jczq_spf": [
+        1.2,
+        5.3,
+        8.5
+      ],
+      "jczq_rqspf": [
+        1.71,
+        3.85,
+        3.4
+      ],
+      "rq": -1,
+      "en_home": "Paris FC",
+      "en_away": "Le Havre AC",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876362",
+      "espn_home_id": "6851",
+      "espn_away_id": "3236",
+      "home_record": "7-3-4",
+      "away_record": "2-2-10"
+    },
+    "周日010": {
+      "home_cn": "里尔",
+      "away_cn": "斯特拉斯",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-04 00:15",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.94,
+        3.66,
+        4.08
+      ],
+      "dk_now_1x2": [
+        1.952,
+        3.6,
+        3.85
+      ],
+      "ext_open_1x2": [
+        1.81,
+        3.73,
+        4.17
+      ],
+      "odds_timeline": {
+        "open": [
+          1.81,
+          3.73,
+          4.17
+        ],
+        "peak_h_pct": 50.43,
+        "peak_a_pct": 23.4
+      },
+      "ext_now_1x2": [
+        1.94,
+        3.66,
+        4.08
+      ],
+      "ext_probs_pct": [
+        50.43,
+        26.17,
+        23.4
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.5,
+        1.95,
+        1.95
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        1.93,
+        1.95
+      ],
+      "jczq_open_spf": [
+        1.67,
+        3.4,
+        4.05
+      ],
+      "jczq_open_rqspf": [
+        3.21,
+        3.35,
+        1.89
+      ],
+      "jczq_spf": [
+        1.67,
+        3.4,
+        4.05
+      ],
+      "jczq_rqspf": [
+        3.21,
+        3.35,
+        1.89
+      ],
+      "rq": -1,
+      "en_home": "Lille",
+      "en_away": "Strasbourg",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876365",
+      "espn_home_id": "166",
+      "espn_away_id": "180",
+      "home_record": "6-4-4",
+      "away_record": "4-1-9"
+    },
+    "周日012": {
+      "home_cn": "帕尔马",
+      "away_cn": "那不勒斯",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-04 01:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        7.47,
+        4.95,
+        1.43
+      ],
+      "dk_now_1x2": [
+        7.0,
+        4.7,
+        1.385
+      ],
+      "ext_open_1x2": [
+        6.75,
+        4.67,
+        1.42
+      ],
+      "odds_timeline": {
+        "open": [
+          6.75,
+          4.67,
+          1.42
+        ],
+        "peak_h_pct": 12.28,
+        "peak_a_pct": 68.86
+      },
+      "ext_now_1x2": [
+        7.47,
+        4.95,
+        1.43
+      ],
+      "ext_probs_pct": [
+        12.28,
+        18.86,
+        68.86
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        1.25,
+        1.95,
+        1.95
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.86,
+        2.04
+      ],
+      "jczq_open_spf": [
+        6.6,
+        4.25,
+        1.33
+      ],
+      "jczq_open_rqspf": [
+        2.7,
+        3.5,
+        2.07
+      ],
+      "jczq_spf": [
+        6.6,
+        4.25,
+        1.33
+      ],
+      "jczq_rqspf": [
+        2.7,
+        3.5,
+        2.07
+      ],
+      "rq": 1,
+      "en_home": "Parma",
+      "en_away": "Napoli",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875020",
+      "espn_home_id": "115",
+      "espn_away_id": "114",
+      "home_record": "3-2-11",
+      "away_record": "5-6-5"
+    },
+    "周日013": {
+      "home_cn": "桑坦德",
+      "away_cn": "毕尔巴鄂",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-04 01:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        4.27,
+        4.57,
+        1.72
+      ],
+      "dk_now_1x2": [
+        4.3,
+        4.3,
+        1.714
+      ],
+      "ext_open_1x2": [
+        4.43,
+        4.18,
+        1.67
+      ],
+      "odds_timeline": {
+        "open": [
+          4.43,
+          4.18,
+          1.67
+        ],
+        "peak_h_pct": 22.24,
+        "peak_a_pct": 57.03
+      },
+      "ext_now_1x2": [
+        4.27,
+        4.57,
+        1.72
+      ],
+      "ext_probs_pct": [
+        22.24,
+        20.73,
+        57.03
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.75,
+        1.99,
+        1.91
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        3.25,
+        1.93,
+        1.96
+      ],
+      "jczq_open_spf": [
+        4.2,
+        4.05,
+        1.53
+      ],
+      "jczq_open_rqspf": [
+        2.1,
+        3.6,
+        2.6
+      ],
+      "jczq_spf": [
+        4.2,
+        4.05,
+        1.53
+      ],
+      "jczq_rqspf": [
+        2.1,
+        3.6,
+        2.6
+      ],
+      "rq": 1,
+      "en_home": "Racing Santander",
+      "en_away": "Athletic Club",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882751",
+      "espn_home_id": "87",
+      "espn_away_id": "93",
+      "home_record": "6-3-8",
+      "away_record": "7-6-4"
+    },
+    "周日014": {
+      "home_cn": "马拉加",
+      "away_cn": "埃尔切",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-04 01:30",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        2.53,
+        3.65,
+        2.77
+      ],
+      "dk_now_1x2": [
+        2.55,
+        3.6,
+        2.65
+      ],
+      "ext_open_1x2": [
+        2.68,
+        3.65,
+        2.65
+      ],
+      "odds_timeline": {
+        "open": [
+          2.68,
+          3.65,
+          2.65
+        ],
+        "peak_h_pct": 38.51,
+        "peak_a_pct": 35.08
+      },
+      "ext_now_1x2": [
+        2.53,
+        3.65,
+        2.77
+      ],
+      "ext_probs_pct": [
+        38.51,
+        26.42,
+        35.08
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.0,
+        1.86,
+        2.05
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.75,
+        1.93,
+        1.95
+      ],
+      "jczq_open_spf": [
+        2.25,
+        3.25,
+        2.58
+      ],
+      "jczq_open_rqspf": [
+        4.75,
+        4.05,
+        1.47
+      ],
+      "jczq_spf": [
+        2.25,
+        3.25,
+        2.58
+      ],
+      "jczq_rqspf": [
+        4.75,
+        4.05,
+        1.47
+      ],
+      "rq": -1,
+      "en_home": "Málaga",
+      "en_away": "Elche",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882752",
+      "espn_home_id": "99",
+      "espn_away_id": "3751",
+      "home_record": "0-5-12",
+      "away_record": "2-6-9"
+    },
+    "周日015": {
+      "home_cn": "博洛尼亚",
+      "away_cn": "尤文图斯",
+      "league": "意甲",
+      "kickoff_cst": "2027-01-04 03:45",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        4.08,
+        3.45,
+        2.01
+      ],
+      "dk_now_1x2": [
+        3.85,
+        3.3,
+        1.952
+      ],
+      "ext_open_1x2": [
+        3.62,
+        3.38,
+        2.21
+      ],
+      "odds_timeline": {
+        "open": [
+          3.62,
+          3.38,
+          2.21
+        ],
+        "peak_h_pct": 23.45,
+        "peak_a_pct": 48.67
+      },
+      "ext_now_1x2": [
+        4.08,
+        3.45,
+        2.01
+      ],
+      "ext_probs_pct": [
+        23.45,
+        27.88,
+        48.67
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        0.5,
+        1.89,
+        2.02
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.25,
+        1.89,
+        2.0
+      ],
+      "jczq_open_spf": [
+        3.5,
+        3.2,
+        1.85
+      ],
+      "jczq_open_rqspf": [
+        1.72,
+        3.45,
+        3.73
+      ],
+      "jczq_spf": [
+        3.5,
+        3.2,
+        1.85
+      ],
+      "jczq_rqspf": [
+        1.72,
+        3.45,
+        3.73
+      ],
+      "rq": 1,
+      "en_home": "Bologna",
+      "en_away": "Juventus",
+      "espn_slug": "ita.1",
+      "espn_event_id": "401875000",
+      "espn_home_id": "107",
+      "espn_away_id": "111",
+      "home_record": "7-4-5",
+      "away_record": "8-3-5"
+    },
+    "周日016": {
+      "home_cn": "朗斯",
+      "away_cn": "巴黎圣曼",
+      "league": "法甲",
+      "kickoff_cst": "2027-01-04 03:45",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        4.9,
+        4.6,
+        1.606
+      ],
+      "ext_open_1x2": [
+        4.5,
+        4.4,
+        1.606
+      ],
+      "odds_timeline": {
+        "open": [
+          4.5,
+          4.4,
+          1.606
+        ],
+        "peak_h_pct": 18.92,
+        "peak_a_pct": 60.87
+      },
+      "ext_now_1x2": [
+        4.9,
+        4.6,
+        1.606
+      ],
+      "ext_probs_pct": [
+        18.92,
+        20.21,
+        60.87
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        0.5,
+        2.3,
+        1.54
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        3.5,
+        2.1,
+        1.741
+      ],
+      "jczq_open_spf": [
+        5.05,
+        4.4,
+        1.4
+      ],
+      "jczq_open_rqspf": [
+        2.39,
+        3.85,
+        2.17
+      ],
+      "jczq_spf": [
+        5.05,
+        4.4,
+        1.4
+      ],
+      "jczq_rqspf": [
+        2.39,
+        3.85,
+        2.17
+      ],
+      "rq": 1,
+      "en_home": "Lens",
+      "en_away": "Paris Saint-Germain",
+      "espn_slug": "fra.1",
+      "espn_event_id": "401876359",
+      "espn_home_id": "175",
+      "espn_away_id": "160",
+      "home_record": "6-2-6",
+      "away_record": "11-2-1"
+    },
+    "周日017": {
+      "home_cn": "塞尔塔",
+      "away_cn": "拉科",
+      "league": "西甲",
+      "kickoff_cst": "2027-01-04 04:00",
+      "book": "Pinnacle",
+      "ext_source": "Pinnacle",
+      "is_live_ext": true,
+      "pin_now_1x2": [
+        1.96,
+        3.59,
+        4.12
+      ],
+      "dk_now_1x2": [
+        1.952,
+        3.5,
+        4.0
+      ],
+      "ext_open_1x2": [
+        1.77,
+        3.62,
+        4.53
+      ],
+      "odds_timeline": {
+        "open": [
+          1.77,
+          3.62,
+          4.53
+        ],
+        "peak_h_pct": 49.98,
+        "peak_a_pct": 23.24
+      },
+      "ext_now_1x2": [
+        1.96,
+        3.59,
+        4.12
+      ],
+      "ext_probs_pct": [
+        49.98,
+        26.78,
+        23.24
+      ],
+      "ah_source": "Pinnacle",
+      "ah": [
+        -0.5,
+        1.96,
+        1.94
+      ],
+      "ou_source": "Pinnacle",
+      "ou": [
+        2.5,
+        2.11,
+        1.8
+      ],
+      "jczq_open_spf": [
+        1.72,
+        3.28,
+        3.95
+      ],
+      "jczq_open_rqspf": [
+        3.4,
+        3.35,
+        1.83
+      ],
+      "jczq_spf": [
+        1.72,
+        3.28,
+        3.95
+      ],
+      "jczq_rqspf": [
+        3.4,
+        3.35,
+        1.83
+      ],
+      "rq": -1,
+      "en_home": "Celta Vigo",
+      "en_away": "Deportivo",
+      "espn_slug": "esp.1",
+      "espn_event_id": "401882755",
+      "espn_home_id": "85",
+      "espn_away_id": "90",
+      "home_record": "2-8-7",
+      "away_record": "4-7-6"
+    },
+    "周日018": {
+      "home_cn": "吉马良斯",
+      "away_cn": "里奥阿维",
+      "league": "葡超",
+      "kickoff_cst": "2027-01-04 04:30",
+      "book": "DraftKings",
+      "ext_source": "DraftKings",
+      "is_live_ext": true,
+      "pin_now_1x2": null,
+      "dk_now_1x2": [
+        1.54,
+        4.2,
+        5.5
+      ],
+      "ext_open_1x2": [
+        1.54,
+        4.1,
+        5.25
+      ],
+      "odds_timeline": {
+        "open": [
+          1.54,
+          4.1,
+          5.25
+        ],
+        "peak_h_pct": 62.79,
+        "peak_a_pct": 15.92
+      },
+      "ext_now_1x2": [
+        1.54,
+        4.2,
+        5.5
+      ],
+      "ext_probs_pct": [
+        62.79,
+        21.29,
+        15.92
+      ],
+      "ah_source": "DraftKings",
+      "ah": [
+        -0.5,
+        1.5,
+        2.35
+      ],
+      "ou_source": "DraftKings",
+      "ou": [
+        2.5,
+        1.667,
+        2.1
+      ],
+      "jczq_open_spf": [
+        1.45,
+        3.9,
+        5.2
+      ],
+      "jczq_open_rqspf": [
+        2.5,
+        3.35,
+        2.27
+      ],
+      "jczq_spf": [
+        1.45,
+        3.9,
+        5.2
+      ],
+      "jczq_rqspf": [
+        2.5,
+        3.35,
+        2.27
+      ],
+      "rq": -1,
+      "en_home": "Vitória de Guimaraes",
+      "en_away": "Rio Ave",
+      "espn_slug": "por.1",
+      "espn_event_id": "401885349",
+      "espn_home_id": "5309",
+      "espn_away_id": "3822",
+      "home_record": "3-6-6",
+      "away_record": "3-3-9"
     }
   },
   "last_silent_seed_cst": "2026-12-31 13:50:33 CST",
-  "last_alert_sent_cst": "2026-12-30 21:00:53 CST",
-  "last_alert_meta": {},
+  "last_alert_sent_cst": "2027-01-01 12:00:49 CST",
+  "last_alert_meta": {
+    "周五004": {
+      "ts_cst": "2027-01-01 12:00:49 CST",
+      "has_official_xi": false,
+      "xi_checked_done": false
+    }
+  },
   "signal_reviews": [
     {
       "sent": "2026-12-26 16:40:50 CST",
