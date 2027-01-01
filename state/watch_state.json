@@ -1,7 +1,7 @@
 {
   "watch_date": "2027-01-01",
   "baseline": {
-    "ts_cst": "2027-01-01 15:00:44 CST",
+    "ts_cst": "2027-01-01 15:10:36 CST",
     "matches": {
       "周五001": {
         "home_cn": "西悉尼",
@@ -9237,7 +9237,7 @@
     "周五001": {
       "ts_cst": "2027-01-01 14:50:29 CST",
       "has_official_xi": false,
-      "xi_checked_done": false
+      "xi_checked_done": true
     }
   },
   "signal_reviews": [
