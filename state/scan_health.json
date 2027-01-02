@@ -1197,12 +1197,31 @@
       "run": "53309689733",
       "event": "workflow_dispatch",
       "attempt": "1"
+    },
+    {
+      "time_cst": "22:30:37",
+      "slot": "22:30",
+      "delay_seconds": 37,
+      "status": "ok",
+      "source": "500竞彩实时全盘",
+      "on_sale": 40,
+      "domestic_live": 40,
+      "external_live": 40,
+      "pinnacle": 31,
+      "draftkings": 38,
+      "eu500": 2,
+      "cached": 0,
+      "alerts": 0,
+      "mail": "silent",
+      "run": "53310858884",
+      "event": "workflow_dispatch",
+      "attempt": "1"
     }
   ],
   "last": {
-    "time_cst": "22:20:28",
-    "slot": "22:20",
-    "delay_seconds": 28,
+    "time_cst": "22:30:37",
+    "slot": "22:30",
+    "delay_seconds": 37,
     "status": "ok",
     "source": "500竞彩实时全盘",
     "on_sale": 40,
@@ -1212,9 +1231,9 @@
     "draftkings": 38,
     "eu500": 2,
     "cached": 0,
-    "alerts": 1,
-    "mail": "accepted",
-    "run": "53309689733",
+    "alerts": 0,
+    "mail": "silent",
+    "run": "53310858884",
     "event": "workflow_dispatch",
     "attempt": "1"
   }
