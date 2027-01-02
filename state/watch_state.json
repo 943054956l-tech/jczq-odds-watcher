@@ -1,7 +1,7 @@
 {
   "watch_date": "2027-01-02",
   "baseline": {
-    "ts_cst": "2027-01-02 12:40:29 CST",
+    "ts_cst": "2027-01-02 12:50:31 CST",
     "matches": {
       "周六001": {
         "home_cn": "悉尼FC",
@@ -5122,7 +5122,7 @@
                 9.0
               ],
               "peak_h_pct": 80.65,
-              "peak_a_pct": 6.95
+              "peak_a_pct": 7.42
             }
           }
         }
