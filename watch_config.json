@@ -1,12 +1,16 @@
 {
-  "title": "竞彩足球全盘跨期实时外盘异动监控与四维自动查因哨兵 (V3.1 跨期锁基线+黄金时间差买点分级)",
+  "title": "竞彩足球全盘实时外盘顺势降赔×竞彩未变赔时间差狙击哨兵 (V5.0 聚焦顺势时间差买点+重大暴雷拦截)",
   "silent_when_unchanged": true,
   "only_current_issue_day": false,
+  "only_alert_lag_buy_or_major_risk": true,
   "match_num_prefixes": [],
   "alert_thresholds": {
     "ext_prob_step_pp": 1.5,
     "ext_prob_cum_from_baseline_pp": 2.0,
-    "ext_prob_min_step_with_cum_pp": 1.2
+    "ext_prob_min_step_with_cum_pp": 1.2,
+    "fav_lag_min_cum_open_pp": 1.75,
+    "fav_lag_min_step_pp": 0.65,
+    "per_match_cooldown_minutes": 35
   },
   "all_slate_matches": []
 }

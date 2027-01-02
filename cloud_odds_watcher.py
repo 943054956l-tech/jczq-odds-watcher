@@ -2685,14 +2685,18 @@ def _evaluate_strict_buy_point(
     a_inj_cnt: int = 0,
     pin_now: Optional[Sequence[Any]] = None,
     dk_now: Optional[Sequence[Any]] = None,
+    lag_sniper_info: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """V4.0 Strict 5-Dimension Buy-Point Confirmation Gate (Aligned with V8.0 + P3/P4 Production Model).
+    """V5.0 Strict 5-Dimension Buy-Point & Favorite-Continuation Sporttery-Lag Sniper Gate.
 
+    Core Alpha Focus:
+      - Captures 'Opening Favorite + Continuing Sharp Odds/AH Drop + Sporttery Unchanged/Lagging SP'
+        time-lag arbitrage windows (1.28 <= SP <= 2.25) BEFORE Sporttery slashes its fixed odds.
     Eliminates 4 classes of false buy alerts:
       1) Dead-cat bounce noise (step >= +1.2pp while cumulative move vs opener <= 0, e.g. Tue005 Lincoln);
       2) Leaky-defense / bottom-table / injury-ravaged +1 underdogs (<60% unbeaten prob, PPG<=1.08, GA>=1.55, >=4 injuries);
       3) Heavy-favorite drop traps where underdog ±1 unbeaten prob is still <50% (e.g. Tue006 Middlesbrough vs Bolton 31.6%);
-      4) Shaved Sporttery odds (cut >= 4.5%) or <52% Home / <56% Away naked wins without draw protection.
+      4) Already-shaved Sporttery odds (cut >= 3.5%~4.5% without remaining CLV) or reversing whipsaw traps.
     """
     h_cn, a_cn = m_cfg.get("home_cn", "主队"), m_cfg.get("away_cn", "客队")
     rq = m_cfg.get("rq")
@@ -2706,6 +2710,14 @@ def _evaluate_strict_buy_point(
     osl = float(open_spf[2]) if len(open_spf) == 3 else sl
     cut_h_pct = ((sw - osw) / max(osw, 1.01)) * 100.0
     cut_a_pct = ((sl - osl) / max(osl, 1.01)) * 100.0
+    cut_h_abs = round(sw - osw, 2)
+    cut_a_abs = round(sl - osl, 2)
+    exp_jczq_h = round(0.878 / max(pw, 0.08), 2)
+    exp_jczq_a = round(0.878 / max(pl, 0.08), 2)
+    cushion_h = round(sw - exp_jczq_h, 2)
+    cushion_a = round(sl - exp_jczq_a, 2)
+    is_lag_sniper = False
+    lag_window_banner = ""
 
     rq_ret_val: Optional[float] = None
     rq_ret_txt = ""
@@ -2748,13 +2760,36 @@ def _evaluate_strict_buy_point(
         if max(abs(pp[0] - dp[0]), abs(pp[2] - dp[2])) * 100.0 >= 5.0:
             dual_diverge = True
 
-    # Step triggers vs Cumulative Opener Steam triggers
-    home_step_in = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0)
-    away_step_in = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0)
+    # Step triggers vs Cumulative Opener Steam & Favorite-Continuation Sporttery-Lag Sniper triggers
+    p_open_h_est = (pw * 100.0) - dh_open
+    p_open_a_est = (pl * 100.0) - da_open
+    was_open_fav_h = p_open_h_est >= p_open_a_est + 4.5 and p_open_h_est >= 39.5
+    was_open_fav_a = p_open_a_est >= p_open_h_est + 4.5 and p_open_a_est >= 39.5
+
+    jczq_h_uncut = (cut_h_pct > -1.8 and cut_h_abs >= -0.03) or (ret_h >= 91.5 and cushion_h >= 0.05 and cut_h_pct > -3.5)
+    jczq_a_uncut = (cut_a_pct > -1.8 and cut_a_abs >= -0.03) or (ret_a >= 91.5 and cushion_a >= 0.05 and cut_a_pct > -3.5)
+
+    lag_h_hit = bool(
+        (lag_sniper_info and lag_sniper_info.get("side_idx") == 0)
+        or (was_open_fav_h and jczq_h_uncut and dh_open >= 1.8 and dh_step >= 0.65 and (not dual_diverge))
+    )
+    lag_a_hit = bool(
+        (lag_sniper_info and lag_sniper_info.get("side_idx") == 2)
+        or (was_open_fav_a and jczq_a_uncut and da_open >= 1.8 and da_step >= 0.65 and (not dual_diverge))
+    )
+
+    home_step_in = dh_step >= 1.2 or (dh_step >= 0.8 and dh_open >= 2.0) or lag_h_hit
+    away_step_in = da_step >= 1.2 or (da_step >= 0.8 and da_open >= 2.0) or lag_a_hit
     draw_only_in = (dd_step >= 1.6 or (dd_step >= 1.0 and dd_open >= 2.2)) and not (home_step_in or away_step_in)
 
-    home_true_steam = ((dh_step >= 1.2 and dh_open >= 1.5) or (dh_step >= 0.8 and dh_open >= 2.4)) and (not dual_diverge)
-    away_true_steam = ((da_step >= 1.2 and da_open >= 1.5) or (da_step >= 0.8 and da_open >= 2.4)) and (not dual_diverge)
+    home_true_steam = (
+        ((dh_step >= 1.2 and dh_open >= 1.5) or (dh_step >= 0.8 and dh_open >= 2.4) or lag_h_hit)
+        and (not dual_diverge)
+    )
+    away_true_steam = (
+        ((da_step >= 1.2 and da_open >= 1.5) or (da_step >= 0.8 and da_open >= 2.4) or lag_a_hit)
+        and (not dual_diverge)
+    )
     home_unb_steam = ((dh_step + dd_step) >= 1.3 and (dh_open + dd_open) >= 1.8 and dh_open >= -0.6) and (not dual_diverge)
     away_unb_steam = ((da_step + dd_step) >= 1.3 and (da_open + dd_open) >= 1.8 and da_open >= -0.6) and (not dual_diverge)
 
@@ -2789,6 +2824,16 @@ def _evaluate_strict_buy_point(
         h_inv = len(ext_now) == 3 and sw > float(ext_now[0])
         harm_hd = 1.0 / (1.0 / sw + 1.0 / sd)
         ret_hd = round((pw + pd) * harm_hd * 100.0, 1)
+        h_lag_value_ok = bool(
+            lag_h_hit
+            and 1.25 <= sw <= 2.30
+            and pw >= 0.48
+            and (
+                (ret_h >= 89.6 and cushion_h >= 0.03)
+                or (sw < 1.48 and pw >= 0.58 and ret_h >= 89.0 and dh_open >= 2.0 and cut_h_pct >= -1.0)
+                or h_inv
+            )
+        )
         if h4.get("low_poss_bubble") and not (rq == 1 and h4.get("iron_counter_shield")):
             alert_tier = "BUBBLE_WARN"
             extra_tier_desc = (
@@ -2797,27 +2842,48 @@ def _evaluate_strict_buy_point(
             )
         elif (
             home_true_steam
-            and pw >= 0.52
-            and sw >= 1.48
-            and (ret_h >= 92.0 or (h_inv and ret_h >= 90.0))
-            and cut_h_pct > -4.5
+            and (
+                h_lag_value_ok
+                or (pw >= 0.52 and sw >= 1.48 and (ret_h >= 92.0 or (h_inv and ret_h >= 90.0)) and cut_h_pct > -4.5)
+            )
             and (not h_slump)
             and (not h_red)
             and (not h_heavy_inj)
             and (not (h4.get("clean_ga_avg") is not None and float(h4["clean_ga_avg"]) >= 1.85))
         ):
-            if severe_wx or draw_squeeze:
-                if ret_hd >= 89.5 and (pw + pd) >= 0.75:
+            ah_note = f" · {lag_sniper_info['ah_note']}" if (lag_sniper_info and lag_sniper_info.get("ah_note")) else ""
+            cut_st = "竞彩较初盘未变!" if abs(cut_h_abs) <= 0.01 else f"竞彩仅微调{cut_h_abs:+.2f}"
+            cush_txt = f"，预计体彩将补砍至~@{exp_jczq_h:.2f}(抢+{cushion_h:.2f}时间差)" if cushion_h >= 0.03 else ""
+            if severe_wx or draw_squeeze or (pw < 0.52 and (pw + pd) >= 0.75 and ret_hd >= 88.8):
+                if ret_hd >= 88.8 and (pw + pd) >= 0.74:
                     alert_tier = "GOLDEN_BUY"
                     result_pick = "HOME"
-                    golden_buy_desc = f"主不败[胜@{sw:.2f}+平@{sd:.2f}](真率{(pw+pd)*100:.1f}%/双选真返{ret_hd}%·🌧️雨战/防平护城河买点)"
+                    is_lag_sniper = bool(jczq_h_uncut)
+                    golden_buy_desc = (
+                        f"主不败[胜@{sw:.2f}+平@{sd:.2f}] / 博单挑主胜@{sw:.2f}"
+                        f"(真率{(pw+pd)*100:.1f}%/主返{ret_h}%·{cut_st})"
+                    )
+                    if is_lag_sniper:
+                        lag_window_banner = (
+                            f"⚡ 顺势时间差窗口：主队[{h_cn}]盘口本就看好且外盘继续降赔(初→现{dh_open:+.1f}pp{ah_note})，"
+                            f"{cut_st}{cush_txt}！"
+                        )
                 else:
                     alert_tier = "WARNING_ONLY"
                     extra_tier_desc = f"主[{h_cn}]遇大雨/平局压缩需配防平，但[胜+平]返还{ret_hd}%偏低，不列买点"
             else:
                 alert_tier = "GOLDEN_BUY"
                 result_pick = "HOME"
-                golden_buy_desc = f"0球主胜@{sw:.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}·已过五维硬审)"
+                is_lag_sniper = bool(jczq_h_uncut)
+                golden_buy_desc = (
+                    f"0球主胜@{sw:.2f}(真率{pw*100:.1f}%/返{ret_h}%{'·倒挂外盘!' if h_inv else ''}"
+                    f"{'·' + cut_st if is_lag_sniper else '·已过五维硬审'})"
+                )
+                if is_lag_sniper:
+                    lag_window_banner = (
+                        f"⚡ 顺势时间差窗口：主队[{h_cn}]盘口本就看好且外盘继续降赔(初→现{dh_open:+.1f}pp{ah_note})，"
+                        f"{cut_st}{cush_txt}！"
+                    )
         elif rq == 1 and rq_ret_val is not None:
             vetoes: List[str] = []
             if not home_unb_steam:
@@ -2853,6 +2919,16 @@ def _evaluate_strict_buy_point(
         a_inv = len(ext_now) == 3 and sl > float(ext_now[2])
         harm_ad = 1.0 / (1.0 / sl + 1.0 / sd)
         ret_ad = round((pl + pd) * harm_ad * 100.0, 1)
+        a_lag_value_ok = bool(
+            lag_a_hit
+            and 1.25 <= sl <= 2.25
+            and pl >= 0.50
+            and (
+                (ret_a >= 89.8 and cushion_a >= 0.03)
+                or (sl < 1.48 and pl >= 0.60 and ret_a >= 89.2 and da_open >= 2.2 and cut_a_pct >= -1.0)
+                or a_inv
+            )
+        )
         if a4.get("low_poss_bubble") and not (rq == -1 and a4.get("iron_counter_shield")):
             alert_tier = "BUBBLE_WARN"
             extra_tier_desc = (
@@ -2861,27 +2937,48 @@ def _evaluate_strict_buy_point(
             )
         elif (
             away_true_steam
-            and pl >= 0.56
-            and sl >= 1.48
-            and (ret_a >= 92.0 or (a_inv and ret_a >= 90.0))
-            and cut_a_pct > -4.5
+            and (
+                a_lag_value_ok
+                or (pl >= 0.56 and sl >= 1.48 and (ret_a >= 92.0 or (a_inv and ret_a >= 90.0)) and cut_a_pct > -4.5)
+            )
             and (not a_slump)
             and (not a_red)
             and (not a_heavy_inj)
             and (not (a4.get("clean_ga_avg") is not None and float(a4["clean_ga_avg"]) >= 1.85))
         ):
-            if severe_wx or draw_squeeze:
-                if ret_ad >= 89.5 and (pl + pd) >= 0.76:
+            ah_note = f" · {lag_sniper_info['ah_note']}" if (lag_sniper_info and lag_sniper_info.get("ah_note")) else ""
+            cut_st = "竞彩较初盘未变!" if abs(cut_a_abs) <= 0.01 else f"竞彩仅微调{cut_a_abs:+.2f}"
+            cush_txt = f"，预计体彩将补砍至~@{exp_jczq_a:.2f}(抢+{cushion_a:.2f}时间差)" if cushion_a >= 0.03 else ""
+            if severe_wx or draw_squeeze or (pl < 0.56 and (pl + pd) >= 0.75 and ret_ad >= 88.8):
+                if ret_ad >= 88.8 and (pl + pd) >= 0.75:
                     alert_tier = "GOLDEN_BUY"
                     result_pick = "AWAY"
-                    golden_buy_desc = f"客不败[负@{sl:.2f}+平@{sd:.2f}](真率{(pl+pd)*100:.1f}%/双选真返{ret_ad}%·🌧️雨战/防平护城河买点)"
+                    is_lag_sniper = bool(jczq_a_uncut)
+                    golden_buy_desc = (
+                        f"客不败[负@{sl:.2f}+平@{sd:.2f}] / 博单挑客胜@{sl:.2f}"
+                        f"(真率{(pl+pd)*100:.1f}%/客返{ret_a}%·{cut_st})"
+                    )
+                    if is_lag_sniper:
+                        lag_window_banner = (
+                            f"⚡ 顺势时间差窗口：客队[{a_cn}]盘口本就看好且外盘继续降赔(初→现{da_open:+.1f}pp{ah_note})，"
+                            f"{cut_st}{cush_txt}！"
+                        )
                 else:
                     alert_tier = "WARNING_ONLY"
                     extra_tier_desc = f"客[{a_cn}]遇大雨/平局压缩需配防平，但[负+平]返还{ret_ad}%偏低，不列买点"
             else:
                 alert_tier = "GOLDEN_BUY"
                 result_pick = "AWAY"
-                golden_buy_desc = f"0球客胜@{sl:.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}·已过五维硬审)"
+                is_lag_sniper = bool(jczq_a_uncut)
+                golden_buy_desc = (
+                    f"0球客胜@{sl:.2f}(真率{pl*100:.1f}%/返{ret_a}%{'·倒挂外盘!' if a_inv else ''}"
+                    f"{'·' + cut_st if is_lag_sniper else '·已过五维硬审'})"
+                )
+                if is_lag_sniper:
+                    lag_window_banner = (
+                        f"⚡ 顺势时间差窗口：客队[{a_cn}]盘口本就看好且外盘继续降赔(初→现{da_open:+.1f}pp{ah_note})，"
+                        f"{cut_st}{cush_txt}！"
+                    )
         elif rq == -1 and rq_ret_val is not None:
             vetoes = []
             if not away_unb_steam:
@@ -2942,6 +3039,8 @@ def _evaluate_strict_buy_point(
         "extra_tier_desc": extra_tier_desc,
         "ev_summary": ev_summary,
         "lag_note": lag_note,
+        "is_lag_sniper": is_lag_sniper,
+        "lag_window_banner": lag_window_banner,
     }
 
 
@@ -2953,6 +3052,7 @@ def investigate_external_move_reason(
     prev: Dict[str, Any],
     now_dt: datetime,
     trigger_label: str = "",
+    lag_sniper_info: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
     """
     Deep Multi-Dimensional Root-Cause Investigator (V3.0 Clean Chinese Causal Engine).
@@ -3308,6 +3408,8 @@ def investigate_external_move_reason(
     golden_buy_desc = ""
     result_pick = None
     extra_tier_desc = ""
+    is_lag_sniper = False
+    lag_window_banner = ""
     if not spf:
         lag_note = "竞彩胜平负当前报价未核实，暂停价差判断"
         alert_tier = "UNVERIFIED"
@@ -3338,6 +3440,7 @@ def investigate_external_move_reason(
             a_inj_cnt=max(a_espn_inj_cnt, a_news_inj * 2),
             pin_now=pin_now,
             dk_now=dk_now,
+            lag_sniper_info=lag_sniper_info,
         )
         alert_tier = bp_eval["alert_tier"]
         result_pick = bp_eval["result_pick"]
@@ -3345,6 +3448,8 @@ def investigate_external_move_reason(
         extra_tier_desc = bp_eval["extra_tier_desc"]
         ev_summary = bp_eval["ev_summary"]
         lag_note = bp_eval["lag_note"]
+        is_lag_sniper = bool(bp_eval.get("is_lag_sniper"))
+        lag_window_banner = str(bp_eval.get("lag_window_banner") or "")
 
     # Synthesize crisp, human-grade Simplified Chinese conclusion (strictly aligned with hard buy-point gate!)
     gemini_summary = ""
@@ -3450,6 +3555,12 @@ def investigate_external_move_reason(
         "gemini_summary": gemini_summary,
         "has_official_xi": has_official_xi,
         "xi_comparable": xi_comparable,
+        "is_lag_sniper": is_lag_sniper,
+        "lag_window_banner": lag_window_banner,
+        "lag_side_idx": (lag_sniper_info or {}).get("side_idx"),
+        "lag_side_prob": p_now[(lag_sniper_info or {}).get("side_idx", 0)] if (lag_sniper_info and len(p_now) == 3) else None,
+        "dh_open": dh_open,
+        "da_open": da_open,
     }
 
 
@@ -3498,6 +3609,7 @@ def _market_frame(base, prev, pin, dk, eu, minutes, stamp):
         if not price:
             continue
         entry = books.setdefault(code, {})
+        prev_seen_tick = _valid_three(entry.get("last_tick"))
         first = entry.setdefault("first", _legacy_quote(base, code) or price)
         entry.setdefault("reference", _legacy_quote(prev, code) or first)
         legacy_open = (_valid_three(base.get("ext_open_1x2"))
@@ -3510,12 +3622,15 @@ def _market_frame(base, prev, pin, dk, eu, minutes, stamp):
                                                          _pct(old), None)
         entry["timeline"] = _update_odds_timeline(entry.get("timeline"), opening, price,
                                                  _pct(price), minutes, stamp)
+        entry["prev_tick"] = prev_seen_tick or first
+        entry["last_tick"] = price
     book = next((k for k, value in prices.items() if value), None)
     point = books.get(book, {})
     current = {
         "book": book, "ext_source": book or "外盘未核实", "is_live_ext": bool(book),
         "pin_now_1x2": prices[PIN], "dk_now_1x2": prices[DK],
-        "ext_open_1x2": point.get("open"), "odds_timeline": point.get("timeline", {}),
+        "ext_open_1x2": point.get("open"), "ext_prev_tick_1x2": point.get("prev_tick"),
+        "odds_timeline": point.get("timeline", {}),
     }
     last = dict(prev)
     original = dict(base)
@@ -3526,7 +3641,13 @@ def _market_frame(base, prev, pin, dk, eu, minutes, stamp):
         origin = next((key for key in (PIN, DK) if raw[key].get(market)), None)
         current[market + "_source"] = last[market + "_source"] = origin
         current[market] = raw[origin][market] if origin else None
-        last[market] = books.setdefault(origin, {}).setdefault(market, current[market]) if origin else None
+        if origin:
+            b_orig = books.setdefault(origin, {})
+            if market == "ah":
+                current["open_ah"] = b_orig.setdefault("open_ah", current[market])
+            last[market] = b_orig.setdefault(market, current[market])
+        else:
+            last[market] = None
     return current, last, original, books
 
 
@@ -3633,6 +3754,167 @@ def detect_external_adjustment(
     return None
 
 
+def detect_favorite_continuation_lag(
+    cur: Dict[str, Any],
+    prev: Dict[str, Any],
+    base: Dict[str, Any],
+    th: Dict[str, Any],
+    last_meta: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, Any]]:
+    """Detect 'Initial Market Favorite + Continuing External Odds/AH Drop + Sporttery Unchanged/Lagging SP'.
+
+    Specifically targets the exact time-lag arbitrage window requested by the user:
+      1) Team was ALREADY favored at external opening (not an underdog dead-cat bounce);
+      2) External sharp market continues to strengthen backing (odds keep dropping monotonically, no whipsaw bounce);
+      3) China Sporttery (竞彩足球) has NOT cut/changed its fixed 0-ball SP yet (or still lags significantly behind).
+    """
+    if not cur.get("is_live_ext") or not _valid_three(cur.get("ext_now_1x2")):
+        return None
+    if not prev or not _valid_three(prev.get("ext_now_1x2")):
+        return None
+    cur_book = _book_of(cur)
+    if not cur_book or cur_book == EU or cur_book != _book_of(prev):
+        return None
+    spf = _valid_three(cur.get("jczq_spf"))
+    if not spf:
+        return None
+    open_spf = _valid_three(cur.get("jczq_open_spf")) or spf
+    last_spf = _valid_three(cur.get("jczq_last_spf")) or open_spf
+
+    has_pinnacle = bool(cur.get("pin_now_1x2"))
+    src_badge = "[Pinnacle顺势时间差]" if has_pinnacle else "[外盘顺势时间差]"
+    e_now = cur["ext_now_1x2"]
+    e_prev = prev["ext_now_1x2"]
+    e_open = _valid_three(cur.get("ext_open_1x2")) or _valid_three((base or {}).get("ext_now_1x2")) or e_prev
+    e_tick = _valid_three(cur.get("ext_prev_tick_1x2")) or e_prev
+
+    p_now = cur.get("ext_probs_pct") or _pct(e_now)
+    p_prev = prev.get("ext_probs_pct") or _pct(e_prev)
+    p_open = _pct(e_open)
+    if len(p_now) != 3 or len(p_prev) != 3 or len(p_open) != 3:
+        return None
+
+    min_cum_pp = float(th.get("fav_lag_min_cum_open_pp", 1.75)) if has_pinnacle else max(2.25, float(th.get("fav_lag_min_cum_open_pp", 1.75)))
+    min_step_pp = float(th.get("fav_lag_min_step_pp", 0.65)) if has_pinnacle else 1.10
+    tl = cur.get("odds_timeline") or {}
+    meta = last_meta or {}
+
+    cur_ah = cur.get("ah") if (cur.get("ah") and len(cur.get("ah")) == 3) else None
+    ref_ah = (cur.get("open_ah") or prev.get("ah")) if ((cur.get("open_ah") or prev.get("ah")) and len(cur.get("open_ah") or prev.get("ah")) == 3) else None
+    same_ah_src = bool(cur.get("ah_source") and (not prev.get("ah_source") or cur["ah_source"] == prev.get("ah_source")))
+
+    for idx, side_cn in ((0, "主胜"), (2, "客胜")):
+        opp = 2 - idx
+        # 1) Must be an opening favorite (盘口本来看好的队伍)
+        is_open_fav = (p_open[idx] >= p_open[opp] + 4.5 and e_open[idx] <= 2.45) or (
+            e_open[idx] < e_open[opp] and p_now[idx] >= 48.0
+        )
+        if not is_open_fav:
+            continue
+
+        # 2) External sharp odds must be continuing downward without whipsaw bounce (继续看好、赔率继续下降)
+        if e_now[idx] >= e_open[idx] - 0.019:
+            continue
+        if e_now[idx] > e_tick[idx] + 0.01 or e_now[idx] > e_prev[idx] + 0.01:
+            continue
+        d_open_pp = round(p_now[idx] - p_open[idx], 2)
+        d_step_pp = round(p_now[idx] - p_prev[idx], 2)
+        dec_open_drop = round(e_open[idx] - e_now[idx], 3)
+        dec_step_drop = round(e_prev[idx] - e_now[idx], 3)
+        if d_open_pp < min_cum_pp and not (dec_open_drop >= 0.08 and d_open_pp >= 1.50):
+            continue
+
+        peak_key = "peak_h_pct" if idx == 0 else "peak_a_pct"
+        peak_val = float(tl.get(peak_key) or max(p_open[idx], p_now[idx]))
+        if (peak_val - p_now[idx]) >= 1.1:
+            continue
+
+        ah_confirmed = False
+        ah_note = ""
+        if cur_ah and ref_ah and same_ah_src:
+            l_now, hw_now, aw_now = float(cur_ah[0]), float(cur_ah[1]), float(cur_ah[2])
+            l_ref, hw_ref, aw_ref = float(ref_ah[0]), float(ref_ah[1]), float(ref_ah[2])
+            if idx == 0:
+                if l_now <= l_ref - 0.25:
+                    ah_confirmed = True
+                    ah_note = f"亚盘升盘({l_ref:+g}→{l_now:+g})"
+                elif abs(l_now - l_ref) < 1e-6 and hw_now <= hw_ref - 0.05:
+                    ah_confirmed = True
+                    ah_note = f"亚盘({l_now:+g})降水({hw_ref:.2f}→{hw_now:.2f})"
+            else:
+                if l_now >= l_ref + 0.25:
+                    ah_confirmed = True
+                    ah_note = f"亚盘客升盘(主{l_ref:+g}→{l_now:+g})"
+                elif abs(l_now - l_ref) < 1e-6 and aw_now <= aw_ref - 0.05:
+                    ah_confirmed = True
+                    ah_note = f"亚盘(主{l_now:+g})客降水({aw_ref:.2f}→{aw_now:.2f})"
+
+        fresh_drop = (
+            d_step_pp >= min_step_pp
+            or (dec_step_drop >= 0.03 and e_now[idx] <= 2.30)
+            or (ah_confirmed and d_step_pp >= 0.25)
+        )
+        prev_lag_prob = float(meta.get(f"lag_sniper_prob_{idx}") or 0.0)
+        unalerted_cum_lag = (
+            prev_lag_prob <= 0.0
+            and d_open_pp >= (2.35 if has_pinnacle else 2.85)
+            and dec_open_drop >= 0.06
+            and e_now[idx] <= e_prev[idx] + 0.005
+        )
+        further_accel = prev_lag_prob > 0.0 and (p_now[idx] - prev_lag_prob) >= 1.5 and fresh_drop
+        if not ((prev_lag_prob <= 0.0 and (fresh_drop or unalerted_cum_lag)) or further_accel):
+            continue
+
+        # 3) Sporttery has NOT changed its SP yet (or still lags heavily behind external drop)
+        sp_fav = float(spf[idx])
+        open_sp_fav = float(open_spf[idx])
+        last_sp_fav = float(last_spf[idx])
+        if not (1.25 <= sp_fav <= 2.30):
+            continue
+        if sp_fav < last_sp_fav - 0.01:
+            # Sporttery just slashed its SP on this tick -> lag window already closing
+            continue
+        cut_pct = ((sp_fav - open_sp_fav) / max(open_sp_fav, 1.01)) * 100.0
+        cut_abs = round(sp_fav - open_sp_fav, 2)
+        sharp_ret = round((p_now[idx] / 100.0) * sp_fav * 100.0, 1)
+        exp_cut_sp = round(0.878 / max(p_now[idx] / 100.0, 0.08), 2)
+        sp_cushion = round(sp_fav - exp_cut_sp, 2)
+
+        uncut_ok = (
+            (cut_pct > -1.8 and cut_abs >= -0.03)
+            and (
+                (sharp_ret >= 89.6 and sp_cushion >= 0.03)
+                or (sp_fav < 1.48 and idx == 0 and sharp_ret >= 89.0 and d_open_pp >= 2.0 and sp_cushion >= 0.02)
+                or sp_fav > e_now[idx]
+            )
+        )
+        frozen_high_clv_ok = (sp_fav >= last_sp_fav) and sharp_ret >= 91.2 and sp_cushion >= 0.05 and cut_pct > -3.5
+        if not (uncut_ok or frozen_high_clv_ok):
+            continue
+
+        jczq_status = "竞彩未改赔" if abs(cut_abs) <= 0.01 else f"竞彩滞后仅微调{cut_abs:+.2f}"
+        accel_tag = "二次加速连降·" if further_accel else ""
+        trig_lbl = (
+            f"⚡{src_badge} {accel_tag}热门{side_cn}继续降赔 {e_open[idx]:.2f}->{e_prev[idx]:.2f}->{e_now[idx]:.2f} "
+            f"(累计+{d_open_pp:.1f}pp/本次{d_step_pp:+.1f}pp{('·' + ah_note) if ah_note else ''}) ｜ "
+            f"{jczq_status}@{sp_fav:.2f}(预计将砍至~@{exp_cut_sp:.2f})"
+        )
+        return {
+            "side_idx": idx,
+            "side_cn": side_cn,
+            "d_open_pp": d_open_pp,
+            "d_step_pp": d_step_pp,
+            "sp_fav": sp_fav,
+            "open_sp_fav": open_sp_fav,
+            "exp_cut_sp": exp_cut_sp,
+            "sp_cushion": sp_cushion,
+            "sharp_ret": sharp_ret,
+            "ah_note": ah_note,
+            "trigger_label": trig_lbl,
+        }
+    return None
+
+
 def send_qq_email(subject: str, text_body: str, html_body: str) -> None:
     qq_email = (os.environ.get("QQ_EMAIL") or "").strip()
     auth_code = (os.environ.get("QQ_SMTP_AUTH_CODE") or "").strip()
@@ -3686,10 +3968,11 @@ def build_adjustment_email(
         trig = trigger_map.get(code, "外盘显著调整")
         tier = inv.get("alert_tier", "NORMAL")
         if tier == "GOLDEN_BUY":
-            tier_badge_txt = f"🔥 [黄金时间差买点] 外盘先动体彩滞后：{inv.get('golden_buy_desc', '')}"
+            badge_prefix = "⚡ [顺势降赔·竞彩未变时间差买点!]" if inv.get("is_lag_sniper") else "🔥 [黄金时间差买点] 外盘先动体彩滞后："
+            tier_badge_txt = f"{badge_prefix} {inv.get('golden_buy_desc', '')}".strip()
             tier_badge_html = (
-                f"<div style='display:inline-block;background:#dcfce7;border:1px solid #16a34a;color:#14532d;"
-                f"font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;margin-top:4px;'>"
+                f"<div style='display:inline-block;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;"
+                f"font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:999px;margin-top:4px;'>"
                 f"{html_lib.escape(tier_badge_txt)}</div>"
             )
             card_border = "#16a34a"
@@ -3745,6 +4028,8 @@ def build_adjustment_email(
         lines.append(f"==================================================")
         lines.append(f"🚨 {inv['match_title']}")
         lines.append(f"▶ 买点分级：{tier_badge_txt}")
+        if inv.get("lag_window_banner"):
+            lines.append(f"▶ {inv['lag_window_banner']}")
         lines.append(f"▶ 触发信号：{trig} ｜ {inv['move_dir_summary']}")
         lines.append(f"▶ {inv['odds_path_line']}")
         if inv.get("gemini_summary"):
@@ -3816,11 +4101,18 @@ def build_adjustment_email(
         )
         inj_html = f"<div style='margin-top:4px;color:#991b1b;'>{html_lib.escape(inv['espn_inj_line'])}</div>" if inv.get("espn_inj_line") else ""
 
+        lag_banner_html = (
+            f"<div style='background:#fef9c3;border:1.5px solid #eab308;border-radius:7px;padding:7px 11px;margin-top:6px;"
+            f"font-size:13px;font-weight:700;color:#713f12;'>{html_lib.escape(inv['lag_window_banner'])}</div>"
+            if inv.get("lag_window_banner")
+            else ""
+        )
         inv_cards_html.append(
             f"""
             <div style="background:#ffffff;border:2px solid {card_border};border-radius:10px;padding:14px 16px;margin:14px 0;box-shadow:0 1px 3px rgba(0,0,0,0.06);">
               <div style="font-size:15.5px;font-weight:700;color:#1e3a8a;">🚨 {html_lib.escape(inv['match_title'])}</div>
               {tier_badge_html}
+              {lag_banner_html}
               <div style="font-size:13px;color:#b91c1c;font-weight:600;margin-top:4px;">触发异动：{html_lib.escape(trig)}</div>
               <div style="font-size:12.5px;color:#374151;background:#f3f4f6;padding:6px 10px;border-radius:6px;margin-top:6px;">{html_lib.escape(inv['odds_path_line'])}</div>
               {gem_box}
@@ -4071,6 +4363,7 @@ def main() -> int:
             **market,
             "jczq_open_spf": b0.get("jczq_open_spf") or b0.get("jczq_spf") or spf,
             "jczq_open_rqspf": b0.get("jczq_open_rqspf") or b0.get("jczq_rqspf") or rqspf,
+            "jczq_last_spf": b0.get("jczq_last_spf") or b0.get("jczq_spf") or spf,
             "jczq_spf": spf,
             "jczq_rqspf": rqspf,
             "rq": m_cfg["rq"],
@@ -4092,8 +4385,14 @@ def main() -> int:
             newly_seeded_codes.append(code)
             state_dirty = True
         else:
-            updated = {**b0, "books": books, "rq": m_cfg["rq"],
-                       "jczq_open_spf": snap["jczq_open_spf"], "jczq_open_rqspf": snap["jczq_open_rqspf"]}
+            updated = {
+                **b0,
+                "books": books,
+                "rq": m_cfg["rq"],
+                "jczq_open_spf": snap["jczq_open_spf"],
+                "jczq_open_rqspf": snap["jczq_open_rqspf"],
+                "jczq_last_spf": spf or b0.get("jczq_last_spf") or b0.get("jczq_spf"),
+            }
             if updated != b0:
                 baseline_matches[code] = updated
                 state_dirty = True
@@ -4103,9 +4402,11 @@ def main() -> int:
         "ext_prob_cum_from_baseline_pp": 2.0,
         "ext_prob_min_step_with_cum_pp": 1.2,
     }
+    only_lag_or_major_risk = bool(cfg.get("only_alert_lag_buy_or_major_risk", False))
 
     adjusted_matches: List[Dict[str, Any]] = []
     trigger_map: Dict[str, str] = {}
+    lag_sniper_map: Dict[str, Dict[str, Any]] = {}
     cooldown_bypass_xi_check: set[str] = set()
     cooldown_min = int(th.get("per_match_cooldown_minutes", 35))
 
@@ -4122,10 +4423,15 @@ def main() -> int:
         cur = snapshots[code]
         prev = comparison_prev[code]
         base = comparison_base[code]
-        trig = detect_external_adjustment(cur, prev, base, th)
+        meta_cur = last_alert_meta.get(code) or {}
+        lag_sig = detect_favorite_continuation_lag(cur, prev, base, th, last_meta=meta_cur)
+        if lag_sig:
+            lag_sniper_map[code] = lag_sig
+            trig = lag_sig["trigger_label"]
+        else:
+            trig = detect_external_adjustment(cur, prev, base, th)
         if not trig and ko_dt and 180 < (ko_dt - now_dt).total_seconds() <= 75 * 60:
-            meta_xi = last_alert_meta.get(code) or {}
-            if not meta_xi.get("xi_checked_done"):
+            if not meta_cur.get("xi_checked_done"):
                 xi_ready, xi_trig = _probe_official_xi_rotation(sess, m_cfg, cur)
                 if xi_ready:
                     last_alert_meta.setdefault(code, {})["xi_checked_done"] = True
@@ -4190,21 +4496,50 @@ def main() -> int:
         cur = snapshots[code]
         base = comparison_base[code]
         prev = comparison_prev[code]
-        inv = investigate_external_move_reason(sess, m_cfg, cur, base, prev, now_dt, trigger_label=trigger_map.get(code, ""))
+        inv = investigate_external_move_reason(
+            sess,
+            m_cfg,
+            cur,
+            base,
+            prev,
+            now_dt,
+            trigger_label=trigger_map.get(code, ""),
+            lag_sniper_info=lag_sniper_map.get(code),
+        )
         if not is_test_mode and code in cooldown_bypass_xi_check and not inv.get("has_official_xi"):
             print(f"[{now_str}] Cooldown hold ({code}): official XI not yet released, suppressing repeat alert.")
             continue
+
+        is_xi_trig = "官宣11v11首发首次出炉" in (trigger_map.get(code, ""))
+        is_major_fav_crash = (
+            inv.get("alert_tier") == "FAV_DROP_NO_BET"
+            and min(float(inv.get("dh_open") or 0.0), float(inv.get("da_open") or 0.0)) <= -3.0
+        )
+        is_actionable_alert = (inv.get("alert_tier") == "GOLDEN_BUY") or is_xi_trig or is_major_fav_crash
+
+        if not is_test_mode and only_lag_or_major_risk and not is_actionable_alert:
+            # Consume non-buy noise reference silently so we don't spam "无买点" emails every 10 minutes
+            _remember_market(baseline_matches[code]["books"], cur)
+            last_alerted[code] = cur
+            state_dirty = True
+            print(f"[{now_str}] Silent non-buy noise filtered ({code}): tier={inv.get('alert_tier')}.")
+            continue
+
         investigations.append(inv)
         final_adjusted.append(m_cfg)
         if not is_test_mode:
-            prev_m = last_alert_meta.get(code) or {}
+            prev_m = dict(last_alert_meta.get(code) or {})
             _remember_market(baseline_matches[code]["books"], cur)
             last_alerted[code] = cur
-            last_alert_meta[code] = {
+            new_meta = {
+                **prev_m,
                 "ts_cst": now_str,
                 "has_official_xi": bool(inv.get("has_official_xi")),
                 "xi_checked_done": bool(prev_m.get("xi_checked_done") or inv.get("xi_comparable")),
             }
+            if inv.get("alert_tier") == "GOLDEN_BUY" and inv.get("lag_side_idx") in (0, 2) and inv.get("lag_side_prob"):
+                new_meta[f"lag_sniper_prob_{inv['lag_side_idx']}"] = float(inv["lag_side_prob"])
+            last_alert_meta[code] = new_meta
 
     if not investigations and not is_test_mode:
         if state_dirty:
@@ -4218,9 +4553,14 @@ def main() -> int:
 
     has_xi_rot_trig = any("官宣11v11首发首次出炉" in (trigger_map.get(inv["code"], "")) for inv in investigations)
     golden_invs = [inv for inv in investigations if inv.get("alert_tier") == "GOLDEN_BUY"]
+    lag_sniper_invs = [inv for inv in golden_invs if inv.get("is_lag_sniper")]
     veto_cnt = len(investigations) - len(golden_invs)
     if is_test_mode:
         subject = f"🧪 [自检样例] 竞足外盘异动自动查因报告 ({moved_brief})"
+    elif lag_sniper_invs:
+        sniper_tags = " / ".join(f"{inv['code']}{inv.get('golden_buy_desc', '')}" for inv in lag_sniper_invs)
+        extra_v = f" (另含{veto_cnt}场排雷)" if veto_cnt > 0 else ""
+        subject = f"⚡ [时间差下单提醒!] {sniper_tags} 外盘继续降赔·竞彩未变{extra_v}"
     elif golden_invs:
         golden_tags = " / ".join(f"{inv['code']}{inv.get('golden_buy_desc', '')}" for inv in golden_invs)
         extra_v = f" (另含{veto_cnt}场排雷不买)" if veto_cnt > 0 else ""

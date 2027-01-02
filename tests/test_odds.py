@@ -292,6 +292,80 @@ class StrictBuyPointTests(unittest.TestCase):
         self.assertIn("不建议购买", html)
         self.assertNotIn("帮我拍板这场能不能买", html)
 
+    def test_fav_continuation_drop_with_uncut_sporttery_sp_triggers_lag_sniper(self):
+        # Case A: Medium Home Favorite (like Sat010 Nottingham Forest: Pin 1.93 -> 1.90 -> 1.86, AH -0.5 water 1.94->1.88, JCZQ frozen @1.80)
+        p_open = [1.93, 3.45, 3.93]
+        p_mid = [1.88, 3.52, 4.35]
+        p_now = [1.85, 3.56, 4.55]
+        first, _, _, books = frame({}, {}, {"open_1x2": p_open, "now_1x2": p_mid, "ah": [-0.5, 1.94, 1.90]}, None)
+        b_state = dict(first, books=books)
+        cur, prev, orig, books = frame(b_state, first, {"open_1x2": p_open, "now_1x2": p_now, "ah": [-0.5, 1.88, 1.98]}, None)
+        cur.update(jczq_open_spf=[1.80, 3.20, 3.70], jczq_last_spf=[1.80, 3.20, 3.70], jczq_spf=[1.80, 3.20, 3.70])
+
+        # Single step is <1.5pp so old generic detector misses it, but Fav-Continuation Lag Sniper catches it!
+        self.assertIsNone(w.detect_external_adjustment(cur, prev, orig, {}))
+        sig = w.detect_favorite_continuation_lag(cur, prev, orig, {}, last_meta={})
+        self.assertIsNotNone(sig)
+        self.assertEqual(sig["side_idx"], 0)
+        self.assertGreaterEqual(sig["sp_cushion"], 0.08)
+        self.assertIn("竞彩未改赔@1.80", sig["trigger_label"])
+
+        # Confirm _evaluate_strict_buy_point marks it GOLDEN_BUY + is_lag_sniper=True
+        res = self._eval(
+            m_cfg={"jczq_num": "周六010", "league": "英超", "home_cn": "诺丁汉", "away_cn": "富勒姆", "rq": -1},
+            p_now=cur["ext_probs_pct"],
+            dh_step=sig["d_step_pp"], dd_step=-0.3, da_step=-sig["d_step_pp"] + 0.3,
+            dh_open=sig["d_open_pp"], dd_open=-0.4, da_open=-sig["d_open_pp"] + 0.4,
+            spf=[1.80, 3.20, 3.70], open_spf=[1.80, 3.20, 3.70],
+            rqspf=[3.35, 3.35, 1.90], ext_now=p_now,
+            h4={"clean_ga_avg": 1.1, "avg_shots_against": 12.5, "low_poss_bubble": False, "last_red_cards": []},
+            home_record="7-5-6", away_record="4-7-7",
+            lag_sniper_info=sig,
+        )
+        self.assertEqual(res["alert_tier"], "GOLDEN_BUY")
+        self.assertTrue(res["is_lag_sniper"])
+        self.assertEqual(res["result_pick"], "HOME")
+        self.assertIn("顺势时间差窗口", res["lag_window_banner"])
+
+        # Deduplication: once alerted at cur["ext_probs_pct"][0], same price does NOT re-trigger!
+        dedup_meta = {"lag_sniper_prob_0": cur["ext_probs_pct"][0]}
+        self.assertIsNone(w.detect_favorite_continuation_lag(cur, prev, orig, {}, last_meta=dedup_meta))
+
+        # Once Sporttery slashes SP from 1.80 -> 1.71, lag window closes immediately!
+        cur_cut = dict(cur, jczq_spf=[1.71, 3.30, 3.97], jczq_last_spf=[1.80, 3.20, 3.70])
+        self.assertIsNone(w.detect_favorite_continuation_lag(cur_cut, prev, orig, {}, last_meta={}))
+
+    def test_strong_sub_148_home_favorite_uncut_lag_unlocked_and_rebound_blocked(self):
+        # Case B: Strong <1.48 Home Favorite (like Sat007 Brentford: Pin 1.60 -> 1.54, JCZQ uncut @1.46 before cutting to 1.41)
+        p_open = [1.60, 4.32, 4.86]
+        p_mid = [1.57, 4.40, 5.60]
+        p_now = [1.53, 4.48, 6.25]
+        first, _, _, books = frame({}, {}, {"open_1x2": p_open, "now_1x2": p_mid, "ah": [-1.0, 1.99, 1.85]}, None)
+        cur, prev, orig, books = frame(dict(first, books=books), first, {"open_1x2": p_open, "now_1x2": p_now, "ah": [-1.0, 1.88, 2.02]}, None)
+        cur.update(jczq_open_spf=[1.46, 4.00, 4.90], jczq_last_spf=[1.46, 4.00, 4.90], jczq_spf=[1.46, 4.00, 4.90])
+
+        sig = w.detect_favorite_continuation_lag(cur, prev, orig, {}, last_meta={})
+        self.assertIsNotNone(sig)
+        res = self._eval(
+            m_cfg={"jczq_num": "周六007", "league": "英超", "home_cn": "布伦特", "away_cn": "水晶宫", "rq": -1},
+            p_now=cur["ext_probs_pct"],
+            dh_step=sig["d_step_pp"], dd_step=-0.2, da_step=-sig["d_step_pp"] + 0.2,
+            dh_open=sig["d_open_pp"], dd_open=-0.3, da_open=-sig["d_open_pp"] + 0.3,
+            spf=[1.46, 4.00, 4.90], open_spf=[1.46, 4.00, 4.90],
+            rqspf=[2.35, 3.50, 2.40], ext_now=p_now,
+            h4={"clean_ga_avg": 0.9, "avg_shots_against": 13.0, "low_poss_bubble": False, "last_red_cards": []},
+            home_record="9-5-4", away_record="3-5-10",
+            lag_sniper_info=sig,
+        )
+        self.assertEqual(res["alert_tier"], "GOLDEN_BUY")
+        self.assertTrue(res["is_lag_sniper"])
+        self.assertEqual(res["result_pick"], "HOME")
+
+        # Rebound / whipsaw check: if odds bounce back up (1.53 -> 1.58), MUST NOT trigger lag sniper!
+        cur_bounce, prev_b, orig_b, _ = frame(dict(first, books=books), cur, {"open_1x2": p_open, "now_1x2": [1.58, 4.40, 5.50]}, None)
+        cur_bounce.update(jczq_open_spf=[1.46, 4.00, 4.90], jczq_last_spf=[1.46, 4.00, 4.90], jczq_spf=[1.46, 4.00, 4.90])
+        self.assertIsNone(w.detect_favorite_continuation_lag(cur_bounce, prev_b, orig_b, {}, last_meta={}))
+
 
 if __name__ == "__main__":
     unittest.main()
