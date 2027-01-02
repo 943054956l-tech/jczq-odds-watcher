@@ -1,7 +1,7 @@
 {
   "watch_date": "2027-01-02",
   "baseline": {
-    "ts_cst": "2027-01-02 20:00:46 CST",
+    "ts_cst": "2027-01-02 20:10:33 CST",
     "matches": {
       "周六002": {
         "home_cn": "卡利亚里",
@@ -730,7 +730,7 @@
                 2.9
               ],
               "peak_h_pct": 42.64,
-              "peak_a_pct": 29.6,
+              "peak_a_pct": 30.64,
               "t6h": [
                 2.2,
                 3.15,
@@ -1828,7 +1828,7 @@
                 5.75
               ],
               "peak_h_pct": 65.11,
-              "peak_a_pct": 15.01
+              "peak_a_pct": 15.2
             }
           }
         }
@@ -2272,7 +2272,7 @@
                 3.6
               ],
               "peak_h_pct": 50.62,
-              "peak_a_pct": 26.33
+              "peak_a_pct": 27.12
             }
           }
         }
@@ -10224,6 +10224,9 @@
     "周六002": {
       "ts_cst": "2027-01-02 18:50:28 CST",
       "has_official_xi": false,
+      "xi_checked_done": true
+    },
+    "周六003": {
       "xi_checked_done": true
     }
   },
