@@ -1,147 +1,8 @@
 {
   "watch_date": "2027-01-02",
   "baseline": {
-    "ts_cst": "2027-01-02 18:30:39 CST",
+    "ts_cst": "2027-01-02 18:40:30 CST",
     "matches": {
-      "周六001": {
-        "home_cn": "悉尼FC",
-        "away_cn": "布里斯班",
-        "league": "澳超",
-        "kickoff_cst": "2027-01-02 16:40",
-        "book": "DraftKings",
-        "ext_source": "DraftKings",
-        "is_live_ext": true,
-        "pin_now_1x2": null,
-        "dk_now_1x2": [
-          1.741,
-          3.8,
-          4.4
-        ],
-        "ext_open_1x2": [
-          1.909,
-          3.6,
-          3.65
-        ],
-        "odds_timeline": {
-          "open": [
-            1.909,
-            3.6,
-            3.65
-          ],
-          "peak_h_pct": 55.35,
-          "peak_a_pct": 20.58
-        },
-        "ext_now_1x2": [
-          1.741,
-          3.8,
-          4.4
-        ],
-        "ext_probs_pct": [
-          55.35,
-          24.07,
-          20.58
-        ],
-        "ah_source": "DraftKings",
-        "ah": [
-          -0.5,
-          1.667,
-          2.0
-        ],
-        "ou_source": "DraftKings",
-        "ou": [
-          2.5,
-          1.769,
-          1.952
-        ],
-        "jczq_open_spf": [
-          1.61,
-          3.52,
-          4.27
-        ],
-        "jczq_open_rqspf": [
-          3.0,
-          3.35,
-          1.97
-        ],
-        "jczq_spf": [
-          1.61,
-          3.52,
-          4.27
-        ],
-        "jczq_rqspf": [
-          3.0,
-          3.35,
-          1.97
-        ],
-        "rq": -1,
-        "en_home": "Sydney FC",
-        "en_away": "Brisbane Roar FC",
-        "espn_slug": "aus.1",
-        "espn_event_id": "401892106",
-        "espn_home_id": "5327",
-        "espn_away_id": "5326",
-        "home_record": "4-4-1",
-        "away_record": "4-2-2",
-        "books": {
-          "DraftKings": {
-            "first": [
-              1.741,
-              3.8,
-              4.4
-            ],
-            "reference": [
-              1.556,
-              4.2,
-              5.75
-            ],
-            "open": [
-              1.909,
-              3.6,
-              3.65
-            ],
-            "timeline": {
-              "open": [
-                1.909,
-                3.6,
-                3.65
-              ],
-              "peak_h_pct": 63.67,
-              "peak_a_pct": 20.58,
-              "t2h": [
-                1.714,
-                3.8,
-                4.7
-              ],
-              "t2h_minutes": 119.5,
-              "t2h_cst": "2027-01-02 14:40:28 CST",
-              "t60m": [
-                1.69,
-                3.85,
-                4.9
-              ],
-              "t60m_minutes": 59.5,
-              "t60m_cst": "2027-01-02 15:40:32 CST",
-              "t15m": [
-                1.69,
-                3.85,
-                4.9
-              ],
-              "t15m_minutes": 19.5,
-              "t15m_cst": "2027-01-02 16:20:29 CST"
-            },
-            "ah": [
-              -0.5,
-              1.513,
-              2.4
-            ],
-            "ou": [
-              2.5,
-              1.69,
-              2.1
-            ]
-          }
-        }
-      },
       "周六002": {
         "home_cn": "卡利亚里",
         "away_cn": "热那亚",
@@ -306,7 +167,7 @@
                 2.6
               ],
               "peak_h_pct": 35.78,
-              "peak_a_pct": 32.45,
+              "peak_a_pct": 34.2,
               "t6h": [
                 2.6,
                 2.9,
@@ -1255,8 +1116,8 @@
                 5.86,
                 6.57
               ],
-              "t6h_minutes": 389.3,
-              "t6h_cst": "2027-01-02 18:30:39 CST"
+              "t6h_minutes": 379.5,
+              "t6h_cst": "2027-01-02 18:40:30 CST"
             },
             "ah": [
               -1.5,
@@ -1298,8 +1159,8 @@
                 5.5,
                 5.75
               ],
-              "t6h_minutes": 389.3,
-              "t6h_cst": "2027-01-02 18:30:39 CST"
+              "t6h_minutes": 379.5,
+              "t6h_cst": "2027-01-02 18:40:30 CST"
             }
           }
         }
@@ -5156,7 +5017,7 @@
                 3.85
               ],
               "peak_h_pct": 48.51,
-              "peak_a_pct": 22.18,
+              "peak_a_pct": 22.64,
               "t6h": [
                 2.0,
                 3.2,
@@ -6515,107 +6376,6 @@
     }
   },
   "last_alerted_matches": {
-    "周六001": {
-      "home_cn": "悉尼FC",
-      "away_cn": "布里斯班",
-      "league": "澳超",
-      "kickoff_cst": "2027-01-02 16:40",
-      "book": "DraftKings",
-      "ext_source": "DraftKings",
-      "is_live_ext": true,
-      "pin_now_1x2": null,
-      "dk_now_1x2": [
-        1.556,
-        4.2,
-        5.75
-      ],
-      "ext_open_1x2": [
-        1.909,
-        3.6,
-        3.65
-      ],
-      "odds_timeline": {
-        "open": [
-          1.909,
-          3.6,
-          3.65
-        ],
-        "peak_h_pct": 63.67,
-        "peak_a_pct": 20.58,
-        "t2h": [
-          1.714,
-          3.8,
-          4.7
-        ],
-        "t2h_minutes": 119.5,
-        "t2h_cst": "2027-01-02 14:40:28 CST",
-        "t60m": [
-          1.69,
-          3.85,
-          4.9
-        ],
-        "t60m_minutes": 59.5,
-        "t60m_cst": "2027-01-02 15:40:32 CST",
-        "t15m": [
-          1.69,
-          3.85,
-          4.9
-        ],
-        "t15m_minutes": 19.5,
-        "t15m_cst": "2027-01-02 16:20:29 CST"
-      },
-      "ext_now_1x2": [
-        1.556,
-        4.2,
-        5.75
-      ],
-      "ext_probs_pct": [
-        62.56,
-        21.81,
-        15.63
-      ],
-      "ah_source": "DraftKings",
-      "ah": [
-        -0.5,
-        1.513,
-        2.4
-      ],
-      "ou_source": "DraftKings",
-      "ou": [
-        2.5,
-        1.69,
-        2.1
-      ],
-      "jczq_open_spf": [
-        1.61,
-        3.52,
-        4.27
-      ],
-      "jczq_open_rqspf": [
-        3.0,
-        3.35,
-        1.97
-      ],
-      "jczq_spf": [
-        1.45,
-        3.9,
-        5.17
-      ],
-      "jczq_rqspf": [
-        2.47,
-        3.3,
-        2.32
-      ],
-      "rq": -1,
-      "en_home": "Sydney FC",
-      "en_away": "Brisbane Roar FC",
-      "espn_slug": "aus.1",
-      "espn_event_id": "401892106",
-      "espn_home_id": "5327",
-      "espn_away_id": "5326",
-      "home_record": "4-4-1",
-      "away_record": "4-2-2"
-    },
     "周六002": {
       "home_cn": "卡利亚里",
       "away_cn": "热那亚",
@@ -10309,11 +10069,6 @@
       "ts_cst": "2027-01-02 17:30:59 CST",
       "has_official_xi": false,
       "xi_checked_done": false
-    },
-    "周六001": {
-      "ts_cst": "2027-01-02 16:30:40 CST",
-      "has_official_xi": true,
-      "xi_checked_done": true
     },
     "周六014": {
       "ts_cst": "2027-01-02 16:20:29 CST",
